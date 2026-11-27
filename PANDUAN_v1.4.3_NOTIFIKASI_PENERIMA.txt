@@ -1,0 +1,23 @@
+WAREHOUSE MANAGER v1.4.3 – INCOMING TRANSFER NOTIFICATION FIX
+===============================================================
+
+PERUBAHAN
+- Listener pengiriman masuk dipisahkan dan difokuskan pada toDepartmentId gudang penerima.
+- Pengiriman baru yang masuk memunculkan toast pada perangkat penerima.
+- Jika sudah ada pengiriman menunggu saat penerima login, aplikasi menampilkan pemberitahuan jumlahnya.
+- Jika listener Firestore gagal membaca data, aplikasi menampilkan pesan error, bukan hanya mencatat ke console.
+- Rules Firestore tetap menggunakan FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.2.txt.
+
+PEMASANGAN
+1. Ekstrak ZIP ke folder baru, jangan menimpa v1.4.2.
+2. Tidak perlu mengganti Rules jika FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.2.txt sudah dipublikasikan.
+3. Jalankan:
+   npx -y http-server "%USERPROFILE%\Desktop\Warehouse_Manager_v1.4.3_Incoming_Transfer_Notification_Fix\public" -p 5500 -c-1
+
+UJI
+1. Login akun karyawan penerima pada perangkat kedua.
+2. Kirim satu barang percobaan dari perangkat asal.
+3. Pastikan toast "Pengiriman baru dari ..." muncul dan item masuk ke daftar penerimaan.
+4. Jika muncul pesan "Notifikasi pengiriman gagal dimuat", catat pesan/kode error tersebut dan kirim tangkapan layar.
+
+Catatan: perubahan ini memperbaiki deteksi dan pemberitahuan UI. Validasi langsung Firebase tetap harus dilakukan pada dua perangkat. Gunakan stok percobaan.

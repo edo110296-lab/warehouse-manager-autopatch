@@ -1,0 +1,38 @@
+{
+  "product": "Warehouse Manager",
+  "from_version": "1.4.7.2",
+  "to_version": "1.4.7.3",
+  "release_status": "RELEASE_CANDIDATE_NOT_DEPLOYED",
+  "patch_scope": "Admin Utama: direct access to Kelola Departemen & Hak Admin from admin gate",
+  "firebase_project": "warehouse-manager-d5ed7",
+  "changed_files": [
+    "public/index.html",
+    "public/sw.js"
+  ],
+  "unchanged_critical_files": [
+    "firebase.json",
+    ".firebaserc",
+    "public/manifest.webmanifest",
+    "public/icons/icon-192.png",
+    "public/icons/icon-512.png",
+    "Firestore rules files"
+  ],
+  "base_sha256": {
+    "public/index.html": "4b80cea5288f8ac64e0e67093a078f48ad11c835650caf6c0a819a96cc650234",
+    "public/sw.js": "386dbd1b20263a08e8152656edc8914db59fec05c3041a7df7d804d21fd3d9d7"
+  },
+  "release_sha256": {
+    "firebase.json": "d1b10f401ea0e2463dd2aace016b7551a3fd6c139b7f7f92e4f798e2802809ea",
+    ".firebaserc": "f0a24ee4b4eaa2b60e2d7a5361a7323e9a5dbd9e2cd0996190e5f5ec9959bbe1",
+    "public/index.html": "ecb0a2627f586655cd248dc88c638125cb5c149649f713a04abf8c961f3d02bc",
+    "public/sw.js": "a1ff52ec74716a87b6e829ff7d5bb69278cfc1b2d05ae2b11c86f71b5b9ff0d5",
+    "public/manifest.webmanifest": "cea3125dc45b961b00589fe4916092e3c22fe6afb764c8df4159e7625ffc3e68",
+    "public/icons/icon-192.png": "0724d891ee75f8b9217d1e613780a79adae57ec0ec544b6135e78b1be6ad7dac",
+    "public/icons/icon-512.png": "b5f0989b9a117903c7f3757b9882339125c235fa05c618e03302bd11365cd203"
+  },
+  "notes": [
+    "No Firestore data or rules are modified by this frontend patch.",
+    "Preview Hosting channel uses the same Firebase project; do not perform write operations during initial smoke test.",
+    "Production deployment is gated manually; upload/push can deploy preview automatically, but live release requires explicit approval."
+  ]
+}

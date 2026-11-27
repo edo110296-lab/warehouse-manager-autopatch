@@ -1,0 +1,66 @@
+WAREHOUSE MANAGER v1.4.0 — ADMIN MONITORING GUDANG (UJI)
+
+FITUR BARU v1.4.0
+- Setelah login sebagai Admin Utama, tersedia tombol "Pantau Stok & Aktivitas Semua Gudang" pada halaman pemilihan gudang.
+- Dashboard membaca snapshot cloud seluruh departemen aktif secara realtime (Firestore onSnapshot).
+- Ringkasan menampilkan jumlah gudang aktif, jenis barang, total stok, dan jumlah transaksi per gudang.
+- Tabel aktivitas menampilkan hingga 30 transaksi terbaru dari seluruh gudang, termasuk waktu, gudang, jenis transaksi, barang, jumlah, dan keterangan.
+- Dashboard bersifat read-only; tidak mengubah stok, barang, lokasi, atau transaksi.
+- Admin dapat kembali ke halaman pemilihan gudang untuk membuka workspace seperti biasa.
+
+FITUR CLOUD SYNC YANG DIPERTAHANKAN DARI v1.3.0
+- Cloud state terpisah untuk setiap departemen/gudang (Firestore: departments/{departmentId}/cloudState/current).
+- Inventaris cloud gudang dibuat kosong saat dokumen cloud belum ada.
+- Penyimpanan lokal versi lama wm-prototype-v02 tetap dipertahankan dan tidak otomatis diunggah.
+- Perubahan stok/lokasi/barang/transaksi pada perangkat karyawan disimpan lokal lalu disinkronkan ke cloud.
+- Perangkat lain menerima pembaruan melalui listener Firestore.
+- Jika dua perangkat mengubah data sebelum sinkronisasi selesai, versi cloud diperiksa secara atomik. Konflik ditolak dan tidak menimpa data cloud; muat ulang aplikasi untuk mengambil data terbaru.
+
+BATASAN UJI (PENTING)
+- Dashboard Admin membaca data cloud snapshot per gudang; halaman ini belum menyediakan pengeditan stok lintas gudang.
+- Untuk menjaga konsistensi, satu gudang disimpan sebagai satu dokumen snapshot. Batas aman payload 850 KB; ini bukan rancangan final untuk inventaris sangat besar.
+- Pada konflik, aplikasi menghentikan penulisan cloud pada perangkat yang konflik. Muat ulang halaman dan login kembali untuk menerima data terbaru. Perubahan lokal yang belum tersinkron tetap berada pada cache perangkat, jangan lanjut mengedit sebelum memeriksa konflik.
+- Perubahan cloud diterima secara realtime jika perangkat tidak sedang memiliki perubahan lokal yang menunggu dikirim.
+- Foto dari IndexedDB perangkat tidak disinkronkan oleh pilot ini. Data foto Master Barang Pusat tetap melalui fitur Master Barang yang sudah ada.
+- Pengiriman antar-gudang lintas departemen belum dijadikan transaksi atomik lintas gudang dalam pilot ini. Uji dulu transaksi dalam satu gudang.
+
+PERSIAPAN FIREBASE (WAJIB SEBELUM UJI)
+1. Ekstrak ZIP v1.4.0 ke folder baru. Jangan hapus ZIP v1.3.0 yang sudah berhasil diuji.
+2. Tidak perlu mengganti Firestore Rules dari v1.3.0 untuk fitur monitoring ini; Rules v1.3.0 sudah mengizinkan Admin Utama membaca cloudState semua departemen.
+3. Pastikan akun Admin Utama adalah UID yang terdaftar sebagai SUPER_ADMIN dan APPROVED.
+4. Pastikan departemen yang ingin dipantau berstatus ACTIVE.
+5. Jalankan server lokal dari folder hasil ekstrak. Contoh jika folder bernama Warehouse_Manager_v1.4.0_Admin_Monitoring_Gudang:
+   npx -y http-server "%USERPROFILE%\Desktop\Warehouse_Manager_v1.4.0_Admin_Monitoring_Gudang\public" -p 5500 -c-1
+6. Buka http://localhost:5500 dan login sebagai Admin Utama.
+7. Pada halaman Pilih Gudang, tekan "Pantau Stok & Aktivitas Semua Gudang".
+
+SKENARIO UJI ADMIN MONITORING
+1. Login sebagai Admin Utama.
+2. Tekan tombol Pantau Stok & Aktivitas Semua Gudang.
+3. Pastikan semua departemen ACTIVE muncul pada tabel, termasuk yang belum memiliki snapshot cloud.
+4. Dari perangkat lain, login sebagai karyawan APPROVED dan lakukan transaksi uji pada salah satu gudang.
+5. Dashboard Admin harus memperbarui jumlah stok dan aktivitas transaksi secara otomatis.
+6. Tekan Pilih Gudang untuk memastikan alur membuka gudang tetap tersedia.
+7. Login sebagai karyawan biasa dan pastikan tombol monitoring Admin tidak tampil.
+
+PEMERIKSAAN DAN KETERBATASAN
+- ZIP dan sintaks JavaScript diperiksa sebelum dibagikan.
+- Pemeriksaan ini bukan pengganti uji langsung ke Firebase, karena Rules dan akses project hanya dapat diverifikasi dari akun Firebase pengguna.
+- Jangan gunakan data produksi dahulu. Gunakan beberapa barang dan transaksi uji.
+- Jika status menunjukkan Cloud belum aktif, periksa Rules yang dipublikasikan, koneksi internet, status APPROVED, dan departmentId akun.
+
+VERSI SEBELUMNYA
+Warehouse Manager v1.3.0 Cloud Stock Sync tetap menjadi dasar sinkronisasi yang sudah dikonfirmasi pengguna. ZIP v1.3.0 tidak diubah. v1.2.1 tetap dipertahankan sebagai versi sebelumnya.
+
+
+FITUR v1.4.2:
+Lihat PANDUAN_v1.4.2_TRANSFER_CLOUD.txt dan publikasikan FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.2.txt untuk mengaktifkan pengiriman antar-gudang lintas perangkat.
+
+
+v1.4.3: Perbaikan notifikasi pengiriman masuk. Gunakan Rules v1.4.2 yang sudah dipublikasikan; tidak perlu mengganti Rules lagi.
+
+
+v1.4.4: Perbaikan tindak lanjut selisih berbasis Firestore. Gunakan FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.4.txt.
+
+
+v1.4.5: Cek stok antar-gudang menggunakan Firestore stockView realtime. Publikasikan FIRESTORE_RULES_CLOUD_CROSS_STOCK_v1.4.5.txt dan ikuti PANDUAN_v1.4.5_CROSS_STOCK_CLOUD.txt.

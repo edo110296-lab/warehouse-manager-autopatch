@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSuperAdmin() {
+      return request.auth != null
+        && request.auth.uid == "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
+    }
+
+    function isOwnUser(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function selectedDepartmentIsActive(departmentId) {
+      return exists(/databases/$(database)/documents/departments/$(departmentId))
+        && get(/databases/$(database)/documents/departments/$(departmentId)).data.status == "ACTIVE";
+    }
+
+    function isApprovedEmployee() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "EMPLOYEE"
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == "APPROVED"
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departmentId is string
+        && selectedDepartmentIsActive(get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departmentId);
+    }
+
+    match /departments/{departmentId} {
+      allow get, list: if isSuperAdmin() || resource.data.status == "ACTIVE";
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isSuperAdmin() || isOwnUser(userId);
+      allow create: if isOwnUser(userId)
+        && request.resource.data.keys().hasOnly([
+          "fullName", "nik", "email", "departmentId", "departmentName",
+          "role", "status", "createdAt", "updatedAt"
+        ])
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 2
+        && request.resource.data.nik is string
+        && request.resource.data.nik.matches("^[0-9]{4,30}$")
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.departmentId is string
+        && selectedDepartmentIsActive(request.resource.data.departmentId)
+        && request.resource.data.departmentName
+          == get(/databases/$(database)/documents/departments/$(request.resource.data.departmentId)).data.name
+        && request.resource.data.role == "EMPLOYEE"
+        && request.resource.data.status == "PENDING";
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // Master Barang Pusat: semua pengguna yang disetujui dapat membaca.
+    // Admin Utama dan karyawan APPROVED boleh membuat master baru.
+    // Hanya Admin Utama boleh mengubah/menghapus master yang sudah ada.
+    match /masterItems/{code} {
+      allow get, list: if isSuperAdmin() || isApprovedEmployee();
+
+      allow create: if (isSuperAdmin() || isApprovedEmployee())
+        && request.resource.data.keys().hasOnly([
+          "code", "name", "category", "unit", "photo",
+          "createdBy", "createdByRole", "departmentId", "departmentName",
+          "createdAt", "updatedAt"
+        ])
+        && request.resource.data.code is string
+        && request.resource.data.code.size() >= 1
+        && request.resource.data.code == code
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.category is string
+        && request.resource.data.unit is string
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() <= 90000
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && (
+          isSuperAdmin()
+          || (
+            request.resource.data.createdByRole == "EMPLOYEE"
+            && request.resource.data.departmentId
+              == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departmentId
+            && request.resource.data.departmentName
+              == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departmentName
+          )
+        );
+
+      allow update: if isSuperAdmin()
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.photo is string
+        && request.resource.data.photo.size() <= 90000;
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // Cloud Stock Sync pilot v1.3.0.
+    // Karyawan APPROVED hanya boleh membaca/menulis ruang cloud gudangnya sendiri.
+    // Admin Utama dapat mengakses cloud state semua gudang.
+    match /departments/{departmentId}/cloudState/{stateId} {
+      allow read: if isSuperAdmin() || (
+        request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "EMPLOYEE"
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == "APPROVED"
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departmentId == departmentId
+        && selectedDepartmentIsActive(departmentId)
+      );
+      allow create, update: if (isSuperAdmin() || (
+        request.auth != null
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "EMPLOYEE"
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == "APPROVED"
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.departmentId == departmentId
+        && selectedDepartmentIsActive(departmentId)
+      ))
+      && request.resource.data.keys().hasOnly(["version", "payload", "writerId", "updatedAt"])
+      && request.resource.data.version is int
+      && request.resource.data.version >= 0
+      && request.resource.data.payload is string
+      && request.resource.data.payload.size() <= 850000
+      && request.resource.data.writerId is string
+      && request.resource.data.updatedAt is timestamp;
+    }
+
+    // Data operasional lain tetap hanya Admin Utama sampai tahap sinkronisasi stok.
+    match /{document=**} {
+      allow read, write: if isSuperAdmin();
+    }
+  }
+}

@@ -1,0 +1,39 @@
+WAREHOUSE MANAGER v1.4.5 – CROSS-WAREHOUSE CLOUD STOCK VIEW
+===========================================================
+
+PERBAIKAN
+- Halaman "Cek stok antar-gudang" sekarang membaca data dari Firestore, bukan localStorage perangkat.
+- Semua gudang aktif dimuat melalui dokumen stockView/current secara realtime.
+- Pencarian nama/kode, jumlah stok, foto, dan rincian lokasi memakai snapshot cloud.
+- Karyawan APPROVED hanya mendapat akses baca stockView gudang aktif mana pun.
+- Data operasional lengkap cloudState (termasuk transaksi) tetap dibatasi ke gudang pemilik dan Admin.
+- Penulisan stockView hanya boleh dilakukan Admin atau karyawan pemilik gudang tersebut.
+- Admin melakukan backfill stockView untuk gudang yang sudah memiliki cloudState tetapi belum memiliki stockView.
+- Perubahan stok normal, pengiriman, penerimaan, dan pengiriman susulan ikut memperbarui stockView.
+
+PENTING SEBELUM UJI
+1. Simpan ZIP v1.4.4 sebagai cadangan. Jangan timpa.
+2. Ekstrak v1.4.5 ke folder baru.
+3. Firebase Console > Firestore Database > Rules.
+4. Ganti Rules dengan isi FIRESTORE_RULES_CLOUD_CROSS_STOCK_v1.4.5.txt, lalu Publish.
+   Rules ini mempertahankan aturan sebelumnya; cloudState tetap privat untuk gudang pemilik
+   dan Admin. Collection stockView hanya berisi katalog, saldo, dan lokasi.
+5. Login Admin Utama sekali setelah Rules dipublikasikan agar stockView gudang-gudang
+   yang sudah ada dapat dibuat dari cloudState yang sudah tersimpan.
+6. Jalankan:
+   npx -y http-server "%USERPROFILE%\Desktop\Warehouse_Manager_v1.4.5_Cross_Warehouse_Cloud_Stock_View\public" -p 5500 -c-1
+
+UJI
+A. Login karyawan Gudang A di perangkat 1 dan Gudang B di perangkat 2.
+B. Pastikan masing-masing gudang sudah memiliki data stok di cloud.
+C. Buka menu Cek stok antar-gudang pada perangkat A.
+D. Pilih Semua gudang atau Gudang B; cari kode barang.
+E. Pastikan stok Gudang B terlihat walau browser/perangkat A tidak pernah menyimpan localStorage Gudang B.
+F. Ubah jumlah stok di Gudang B; setelah sinkronisasi cloud, angka di perangkat A harus ikut berubah otomatis.
+G. Pastikan karyawan A hanya dapat melihat dan tidak dapat mengubah stok Gudang B.
+
+CATATAN
+- Dokumen stockView pertama kali dibuat/backfill saat Admin Utama login pada versi ini.
+- StockView sengaja tidak memuat riwayat transaksi atau data operasional penuh.
+- ZIP integrity dan JavaScript syntax diperiksa lokal; belum ada pengujian langsung pada Firebase project Anda.
+- Uji dengan data gudang yang aman; jangan menghapus stok produksi.

@@ -1,0 +1,38 @@
+name: Deploy Warehouse Manager to Production
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Confirm release version
+        required: true
+        type: choice
+        options:
+          - v1.4.7.3
+permissions:
+  contents: read
+concurrency:
+  group: wm-hosting-production
+  cancel-in-progress: false
+jobs:
+  deploy-production:
+    if: ${{ inputs.release_version == 'v1.4.7.3' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify release files
+        run: bash tools/verify_release.sh
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Configure Firebase service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WAREHOUSE_MANAGER_D5ED7 }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "Missing Firebase service-account secret"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Deploy live Hosting
+        run: firebase deploy --only hosting --project warehouse-manager-d5ed7

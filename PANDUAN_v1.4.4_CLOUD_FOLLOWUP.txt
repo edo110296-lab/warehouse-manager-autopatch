@@ -1,0 +1,29 @@
+WAREHOUSE MANAGER v1.4.4 – CLOUD FOLLOW-UP RESOLUTION
+======================================================
+
+Perbaikan:
+- Laporan selisih dibaca dari dokumen pengiriman Firestore, bukan localStorage notifikasi perangkat.
+- Gudang pengirim dapat membuat pengiriman susulan dari stok cloud. Pengurangan stok dan pembuatan dokumen susulan serta perubahan status pengiriman asal dilakukan dalam satu transaksi Firestore.
+- Gudang pengirim dapat mengajukan penyelesaian tanpa pengiriman susulan.
+- Gudang penerima dapat menyetujui atau menolak usulan tersebut dari perangkatnya.
+- Jika pengiriman susulan diterima, status pengiriman asal ikut diperbarui di cloud.
+- Aksi tindak lanjut dibatasi oleh Rules berdasarkan gudang asal/tujuan.
+
+Pemasangan:
+1. Ekstrak ZIP ke folder baru.
+2. Firebase Console > Firestore Database > Rules.
+3. Publish isi FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.4.txt.
+4. Jalankan:
+   npx -y http-server "%USERPROFILE%\Desktop\Warehouse_Manager_v1.4.4_Cloud_Followup_Resolution\public" -p 5500 -c-1
+
+Uji:
+A. Buat pengiriman kecil dari Gudang A ke Gudang B.
+B. Di Gudang B, laporkan jumlah kurang (misalnya kirim 5, baik 4, kurang 1).
+C. Di Gudang A, buka Notifikasi selisih. Pilih Kirim kekurangan; stok cloud A harus berkurang dan pengiriman susulan muncul di B.
+D. Gudang B terima susulan; cek status pengiriman asal dan susulan di kedua perangkat.
+E. Uji jalur alternatif: Gudang A Ajukan selesai tanpa pengiriman; Gudang B harus melihat permintaan dan dapat menyetujui/menolak.
+
+Catatan:
+- Gunakan data dan stok percobaan. Jangan uji pertama kali dengan stok produksi.
+- Jika sudah ada dokumen pengiriman lama yang hanya tersimpan di localStorage dan belum memiliki fromDepartmentId/toDepartmentId di Firestore, dokumen itu tidak akan muncul sebagai dokumen cloud.
+- Pemeriksaan ZIP dan sintaks bukan pengujian langsung terhadap Firebase project Anda.

@@ -1,0 +1,26 @@
+WAREHOUSE MANAGER v1.4.7 - PERBAIKAN SALDO KEKURANGAN
+Basis: v1.4.5 Cross Warehouse Cloud Stock View.
+
+PERUBAHAN
+1. Saat pengiriman awal dibuat, sistem menyimpan alokasi jumlah yang diambil dari setiap lokasi stok pengirim (sourceAllocations).
+2. Jika penerima melaporkan kekurangan, pengirim menerima notifikasi dan dapat memilih:
+   a. Kirim kekurangan: jumlah otomatis mengikuti angka kekurangan; stok pengirim dikurangi saat pengiriman susulan dibuat; penerima tetap harus memeriksa penerimaan.
+   b. Konfirmasi barang habis/tidak dikirim: keterangan wajib diisi. Setelah pengirim mengonfirmasi, transaksi ditutup dan saldo kekurangan dikembalikan ke lokasi stok asal pengirim.
+3. Pengembalian saldo dilakukan dalam satu transaksi Firestore bersama perubahan cloudState, stockView, dan status transfer. Penanda shortageReturnApplied mencegah pengembalian ganda.
+4. Jika transfer lama tidak memiliki sourceAllocations, sistem menolak pengembalian otomatis demi mencegah saldo masuk ke lokasi yang salah. Admin perlu menangani data lama tersebut.
+
+CONTOH
+A mengirim 10, B menerima 8 dan melaporkan kurang 2:
+- Jika A memilih barang habis/tidak dikirim dan mengonfirmasi: A kembali +2, B tetap +8, laporan ditutup.
+- Jika A memilih kirim ulang: A dikurangi 2 untuk transfer susulan; B menerima 2 setelah pemeriksaan, sehingga B menjadi 10.
+
+PENTING FIREBASE
+Rules di file FIRESTORE_RULES_CLOUD_CROSS_STOCK_v1.4.5.txt telah diperbarui untuk mengizinkan status penutupan dan metadata pengembalian saldo. Karena Rules aktif sebelumnya mungkin masih versi lama, PUBLIKASIKAN Rules dari file tersebut ke Firebase Console sebelum menguji aksi barang habis.
+
+UJI
+- Uji dengan barang khusus dan dua akun/gudang.
+- Pastikan status laporan menjadi "Selesai - barang habis dikembalikan" dan saldo pengirim bertambah tepat sebesar kekurangan.
+- Ulangi klik/refresh: saldo tidak boleh bertambah lagi.
+- Uji juga jalur kirim ulang secara terpisah.
+
+Pemeriksaan ZIP dan sintaks JavaScript bukan pengujian langsung pada Firebase/browser/perangkat scanner.

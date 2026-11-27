@@ -1,0 +1,35 @@
+WAREHOUSE MANAGER v1.4.7.2 — PWA & FIREBASE HOSTING
+
+Tujuan:
+- Aplikasi dapat dibuka melalui URL HTTPS tanpa menjalankan CMD/server lokal setiap hari.
+- Mendukung instalasi ke layar utama Android (PWA).
+- Firebase Authentication dan Firestore tetap menggunakan konfigurasi project yang sudah ada.
+- Service worker hanya menyimpan app shell; permintaan Firebase/Auth/data tidak di-cache.
+
+PENTING:
+Paket ini belum dipublikasikan ke Firebase Hosting. Publikasi pertama memerlukan akses pemilik/admin Firebase. Setelah dipublikasikan, pengguna cukup membuka URL Hosting; tidak perlu CMD pada penggunaan harian.
+
+Publikasi satu kali dari komputer admin:
+1. Ekstrak ZIP.
+2. Pastikan Firebase CLI tersedia:
+   npm install -g firebase-tools
+3. Login:
+   firebase login
+4. Dari folder hasil ekstrak (folder yang berisi firebase.json), jalankan:
+   firebase deploy --only hosting
+
+Project default sudah diarahkan ke warehouse-manager-d5ed7.
+Perintah deploy hanya untuk publikasi/pembaruan. Pengguna aplikasi tidak menjalankan CMD.
+
+Cara Android:
+1. Setelah publikasi, buka URL HTTPS Firebase Hosting di Chrome Android.
+2. Login seperti biasa.
+3. Menu Chrome (tiga titik) > Install app / Tambahkan ke layar utama.
+4. Buka ikon Warehouse Manager dari layar utama.
+
+Catatan keamanan dan penggunaan:
+- Jangan mengubah Firestore Rules hanya untuk mengaktifkan PWA/Hosting.
+- PWA tidak membuat aplikasi dapat dipakai offline untuk transaksi cloud. Login dan sinkronisasi tetap memerlukan internet.
+- Uji kamera/barcode pada HTTPS dan berikan izin kamera saat diminta.
+- Jika project belum mengaktifkan Firebase Hosting, proses deploy pertama akan membuat target Hosting.
+- Tidak ada data Firebase yang diubah oleh pembuatan paket ini.

@@ -1,0 +1,32 @@
+WAREHOUSE MANAGER v1.4.2 – INTERWAREHOUSE CLOUD TRANSFER
+========================================================
+
+SEBELUM UJI
+1. Simpan ZIP v1.4.0 sebagai cadangan. Jangan menimpa versi lama.
+2. Ekstrak ZIP ini ke folder baru di Desktop.
+3. Firebase Console > Firestore Database > Rules.
+4. Ganti seluruh Rules dengan isi FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.2.txt, lalu Publish.
+   Rules mempertahankan akses v1.3.0 (akun, departemen, Master Barang, cloudState) dan
+   menambahkan akses terbatas untuk dokumen interwarehouseTransfers.
+5. Jalankan CMD:
+   npx -y http-server "%USERPROFILE%\Desktop\Warehouse_Manager_v1.4.2_Interwarehouse_Cloud_Transfer\public" -p 5500 -c-1
+
+UJI DUA PERANGKAT
+A. Perangkat 1: login karyawan gudang asal.
+B. Perangkat 2: login karyawan gudang tujuan.
+C. Pastikan kedua gudang ACTIVE dan akun karyawan APPROVED.
+D. Dari perangkat asal, buat pengiriman barang ke gudang tujuan.
+E. Perangkat tujuan seharusnya melihat pengiriman muncul otomatis.
+F. Dari perangkat tujuan, pilih lokasi bila diperlukan, periksa jumlah baik/rusak/kurang,
+   lalu klik Konfirmasi Penerimaan.
+G. Periksa stok gudang tujuan dan status pengiriman pada perangkat asal.
+
+PENTING
+- Uji dengan barang percobaan dan jumlah kecil; jangan langsung gunakan stok produksi.
+- Pembuatan pengiriman mengurangi stok asal dan membuat dokumen pengiriman dalam satu transaksi Firestore.
+- Penerimaan menambah stok tujuan dan mengubah status pengiriman dalam satu transaksi Firestore.
+- Foto tetap mengikuti mekanisme penyimpanan yang sudah ada; transfer membawa metadata foto.
+- Alur tindak lanjut selisih/kerusakan dan persetujuan penyelesaian lanjutan masih perlu diuji
+  agar seluruh notifikasi turunannya dipastikan lintas perangkat.
+- Jika ada konflik, jangan klik kirim/terima berulang kali. Muat ulang dan periksa status.
+- Pemeriksaan lokal ZIP dan sintaks bukan pengujian langsung Firebase project Anda.
