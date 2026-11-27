@@ -59,3 +59,9 @@ This is a frontend compatibility step, not the completed Admin Utama security mi
 Preview Hosting shares the same Firebase project as Production. Use read-only smoke tests initially. Do not perform write operations against Production data during Preview testing.
 
 Production deployment remains manual and requires separate explicit approval.
+
+
+## v1.4.8.0 Preview Candidate
+- Pusat Kendali Admin Utama dan pengelolaan definisi grup/hak akses dasar.
+- Definisi grup tersimpan di Firestore `adminGroups`; belum diterapkan ke akses operasional akun.
+- Lihat `RELEASE-NOTES-v1.4.8.0.md` untuk batasan dan catatan keamanan.

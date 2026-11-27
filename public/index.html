@@ -521,6 +521,10 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 .wm-developer-credit .wm-developer-name[hidden]{display:none}
 @media(max-width:600px){.wm-developer-credit{left:12px;bottom:9px;font-size:10px}.wm-developer-credit button{font-size:10px}}
 @media(max-width:600px){.wm-auth-card{width:min(100%,440px);max-height:calc(100dvh - 20px);padding:21px 18px;border-radius:18px}.wm-auth-brand{margin-bottom:20px;gap:10px}.wm-auth-mark{width:48px;height:48px;border-radius:14px;font-size:27px}.wm-auth-brand b{font-size:17px}.wm-auth-brand small{font-size:11px}.wm-auth-view h1{font-size:23px}.wm-auth-intro{font-size:13px}.wm-auth-grid{grid-template-columns:1fr}.wm-auth-field.full{grid-column:auto}.wm-auth-links{font-size:12px}.wm-auth-link{font-size:12px}#wmOfflinePreviewGate .wm-gate-card{padding:22px 18px}.wm-gate-add-row{flex-direction:column}.wm-gate-add button{padding:12px}}
+
+/* Admin Utama Foundation v1.4.8.0 */
+.wm-admin-center-hero{background:linear-gradient(120deg,#102a43,#1769aa);color:#fff;border-radius:16px;padding:22px 24px;margin-bottom:17px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.wm-admin-center-hero h1{font:800 23px Manrope;margin:5px 0;color:#fff}.wm-admin-center-hero p{font-size:11px;color:#d6e8f5;margin:0;max-width:650px;line-height:1.6}.wm-admin-center-hero .eyebrow{color:#a9d4f2}.wm-admin-center-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:15px}.wm-admin-center-stat{display:flex;gap:12px;align-items:center;padding:15px;border:1px solid #e7edf3;border-radius:11px;background:#fff}.wm-admin-center-stat b{display:block;font:800 21px Manrope;color:#18354f}.wm-admin-center-stat small{font-size:10px;color:#8192a3}.wm-admin-group-form{display:grid;gap:12px;max-width:760px}.wm-admin-group-form label{display:grid;gap:6px;font-size:10px;font-weight:700;color:#52677b}.wm-admin-group-form input,.wm-admin-group-form textarea{border:1px solid #dce6ef;border-radius:8px;padding:11px;font:inherit;font-size:11px;color:#29465f;background:#fff}.wm-admin-permission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wm-admin-permission{display:flex!important;align-items:flex-start;gap:8px!important;border:1px solid #e7edf3;border-radius:8px;padding:10px;background:#fbfcfd;font-weight:600!important}.wm-admin-permission input{margin:1px 0 0;accent-color:#1769aa}.wm-admin-permission small{display:block;color:#8b9aaa;font-size:9px;font-weight:400;margin-top:3px}.wm-admin-group-actions{display:flex;gap:7px;flex-wrap:wrap}.wm-admin-status{display:inline-block;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:800}.wm-admin-status.active{background:#e6f6ef;color:#16805e}.wm-admin-status.inactive{background:#f2f4f6;color:#75869a}.wm-admin-note{font-size:10px;line-height:1.6;color:#718398;background:#f6f9fc;border:1px solid #e8eef4;border-radius:9px;padding:12px;margin-top:13px}.wm-admin-center-message{font-size:10px;min-height:16px;margin:8px 0 0;color:#24735d}
+@media(max-width:800px){.wm-admin-center-grid{grid-template-columns:1fr}.wm-admin-permission-grid{grid-template-columns:1fr}.wm-admin-center-hero{padding:18px}.wm-admin-center-hero h1{font-size:20px}}
 </style>
 <section id="wmAuthGate" aria-label="Autentikasi Warehouse Manager">
   <div class="wm-auth-card">
@@ -604,7 +608,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <div class="wm-offline-inner">
     <div class="wm-offline-title">Pratinjau Offline</div>
     <p>Gunakan ruang kerja lokal yang tersimpan pada perangkat ini. Pratinjau offline tidak menggunakan akun Firebase.</p>
-  </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div></div>
+  </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div><div id="wmAdminCenterLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-primary" id="wmOpenAdminCenterFromGate" style="width:100%">▣ Buka Pusat Kendali Admin Utama</button></div></div>
   <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div style="margin:18px 0 9px;font:800 13px Manrope;color:#1a344c">Aktivitas Transaksi Terbaru</div><div class="wm-admin-monitor-table"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>BARANG</th><th>JUMLAH</th><th>KETERANGAN</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="6" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><div class="wm-admin-monitor-note">Pemantauan ini hanya membaca data cloud. Tidak mengubah stok atau riwayat transaksi. Foto barang yang tersimpan lokal tidak ditampilkan di halaman ini.</div></div>
 </section>
 <div id="wmAppShell" style="display:block">
@@ -627,6 +631,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <button class="nav-item" data-view="reports"><span>▧</span> Laporan</button>
       <button class="nav-item" data-view="departments" id="wmDepartmentsNav"><span>▤</span> Kelola Departemen</button>
       <button class="nav-item" data-view="employeeApprovals" id="wmEmployeeApprovalsNav"><span>✓</span> Persetujuan Karyawan <b class="nav-tag" id="wmPendingEmployeeCount" hidden>0</b></button>
+      <button class="nav-item" data-view="adminCenter" id="wmAdminCenterNav" style="display:none"><span>▣</span> Pusat Kendali Admin Utama</button>
       <div class="sidebar-bottom"><div class="offline-card"><span class="offline-dot"></span><div><b>Mode perangkat</b><small>Siap digunakan offline</small></div></div><small class="version">PROTOTIPE · V2.2</small></div>
     </aside>
     <main class="main-content">
@@ -879,6 +884,26 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     <div class="table-wrap"><table><thead><tr><th>Nama departemen</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="wmDepartmentRows"><tr><td colspan="4">Memuat data departemen…</td></tr></tbody></table></div>
     <p class="field-hint" style="margin-top:12px">Departemen yang sudah pernah digunakan tidak dihapus permanen. Nonaktifkan departemen agar tidak dapat dipilih untuk pendaftaran baru, tanpa menghilangkan riwayat.</p>
   </section>
+</section>
+<section class="view" id="adminCenter">
+  <div class="wm-admin-center-hero"><div><div class="eyebrow">AREA EKSKLUSIF ADMINISTRATOR</div><h1>Pusat Kendali Admin Utama</h1><p>Fondasi pengelolaan grup dan definisi hak akses. Hanya Admin Utama yang dapat membuka dan mengelola konfigurasi ini.</p></div><button class="button button-secondary" type="button" id="wmAdminCenterBack">Kembali ke ruang kerja</button></div>
+  <div class="wm-admin-center-grid">
+    <section class="surface"><div class="section-heading"><div><h2>Grup dan hak akses</h2><p>Buat grup khusus dengan kombinasi izin modul.</p></div><button class="button button-secondary" type="button" id="wmAdminGroupsRefresh">↻ Muat ulang</button></div>
+      <div class="wm-admin-center-stat"><span class="stat-icon blue">♙</span><div><b id="wmAdminGroupCount">—</b><small>Grup terdaftar</small></div></div>
+      <div class="table-scroll" style="margin-top:14px"><table><thead><tr><th>NAMA GRUP</th><th>HAK AKSES</th><th>STATUS</th><th>DIPERBARUI</th><th>TINDAKAN</th></tr></thead><tbody id="wmAdminGroupRows"><tr><td colspan="5" class="empty-cell">Memuat grup…</td></tr></tbody></table></div>
+      <p class="wm-admin-center-message" id="wmAdminGroupsMessage" role="status"></p>
+    </section>
+    <section class="surface"><div class="section-heading"><div><h2 id="wmAdminGroupFormTitle">Buat grup baru</h2><p>Nama dan izin dapat disesuaikan oleh Admin Utama.</p></div></div>
+      <form id="wmAdminGroupForm" class="wm-admin-group-form">
+        <label>Nama grup<input id="wmAdminGroupName" maxlength="50" required placeholder="Contoh: Supervisor Gudang"></label>
+        <label>Keterangan<textarea id="wmAdminGroupDescription" rows="2" maxlength="180" placeholder="Tujuan atau tanggung jawab grup"></textarea></label>
+        <div><div style="font-size:10px;font-weight:800;color:#52677b;margin-bottom:8px">PILIHAN IZIN MODUL</div><div class="wm-admin-permission-grid" id="wmAdminPermissionGrid"></div></div>
+        <div class="wm-admin-group-actions"><button class="button button-primary" id="wmAdminGroupSave" type="submit">Simpan grup</button><button class="button button-secondary" id="wmAdminGroupCancel" type="button" hidden>Batal edit</button></div>
+      </form>
+      <p class="wm-admin-center-message" id="wmAdminGroupFormMessage" role="status"></p>
+    </section>
+  </div>
+  <div class="wm-admin-note"><b>Catatan tahap fondasi:</b> Grup yang dibuat di sini menyimpan definisi izin modul. Penetapan grup ke akun, pembatasan akses operasional berdasarkan izin, audit append-only, dan migrasi penuh Firestore Custom Claims akan dikerjakan pada tahap berikutnya setelah skema serta aturan backend diuji. Saat ini Firestore Rules aktif tetap mengandalkan UID Admin Utama awal.</div>
 </section>
 <section class="view" id="reports">
         <div class="page-heading"><div><div class="eyebrow">ANALISIS</div><h1>Laporan stok</h1><p>Ringkasan jumlah barang berdasarkan lokasi penyimpanan.</p></div><button class="button button-primary" id="csvBtn">↓ Unduh CSV</button></div>
@@ -1237,7 +1262,8 @@ function showView(view){
  const employee=window.wmEmployeeSession;
  const employeeAllowedViews=new Set(['dashboard','inventory','crossStock','scan','locations','transactions','shipping','receiving','reports']);
  if(employee && !employeeAllowedViews.has(view)){showToast('Akses ini hanya tersedia untuk Admin Utama.');return;}
- document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();return}render();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmLoadDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();window.scrollTo({top:0,behavior:'smooth'})}
+ if(view==='adminCenter' && window.wmIsSuperAdmin!==true){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;}
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();return}render();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmLoadDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter')wmLoadAdminGroups();window.scrollTo({top:0,behavior:'smooth'})}
 
 let appliedTransactionDateFrom='',appliedTransactionDateTo='',appliedTransactionType='',appliedTransactionWarehouse='';
 timeFilterDetails.addEventListener('toggle',()=>{if(timeFilterDetails.open){transactionDateFrom.value=appliedTransactionDateFrom;transactionDateTo.value=appliedTransactionDateTo}});
@@ -2363,7 +2389,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.7.4";
+const WM_APP_VERSION = "1.4.8.0";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -2390,6 +2416,48 @@ const auth = getAuth(firebaseApp);
 
 const firestore = getFirestore(firebaseApp);
 window.wmActiveDepartments = window.wmActiveDepartments || [];
+
+// Admin Utama Foundation: group definitions and permission catalog.
+const WM_ADMIN_PERMISSION_CATALOG = [
+  {id:"dashboard",label:"Ringkasan",detail:"Melihat ringkasan workspace"},
+  {id:"inventory",label:"Inventaris",detail:"Melihat dan mengelola katalog barang"},
+  {id:"crossStock",label:"Stok antar-gudang",detail:"Melihat ringkasan stok lintas gudang"},
+  {id:"scan",label:"Scan inventaris",detail:"Menggunakan pemindaian barang"},
+  {id:"locations",label:"Lokasi gudang",detail:"Mengelola lokasi penyimpanan"},
+  {id:"transactions",label:"Transaksi stok",detail:"Melihat dan mencatat pergerakan stok"},
+  {id:"shipping",label:"Pengiriman",detail:"Mengelola pengiriman antar-gudang"},
+  {id:"receiving",label:"Penerimaan",detail:"Memproses penerimaan barang"},
+  {id:"reports",label:"Laporan",detail:"Melihat laporan inventaris"},
+  {id:"departments",label:"Departemen",detail:"Mengelola data departemen"},
+  {id:"employeeApprovals",label:"Persetujuan karyawan",detail:"Meninjau permintaan akun"}
+];
+let wmAdminGroupsCache = [];
+let wmAdminGroupEditingId = null;
+const wmAdminGroupsCollection = collection(firestore,"adminGroups");
+const wmAdminGroupRows = document.getElementById("wmAdminGroupRows");
+const wmAdminGroupsMessage = document.getElementById("wmAdminGroupsMessage");
+const wmAdminGroupFormMessage = document.getElementById("wmAdminGroupFormMessage");
+const wmAdminGroupForm = document.getElementById("wmAdminGroupForm");
+const wmAdminGroupName = document.getElementById("wmAdminGroupName");
+const wmAdminGroupDescription = document.getElementById("wmAdminGroupDescription");
+const wmAdminPermissionGrid = document.getElementById("wmAdminPermissionGrid");
+function wmAdminEsc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function wmAdminDate(value){const d=value?.toDate?value.toDate():(value?new Date(value):null);return d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("id-ID"):"—"}
+function wmAdminGroupMessage(el,message,isError=false){if(!el)return;el.textContent=message;el.style.color=isError?"#a33b32":"#24735d"}
+function wmAdminRenderPermissionCatalog(selected=[]){if(!wmAdminPermissionGrid)return;const chosen=new Set(selected);wmAdminPermissionGrid.innerHTML=WM_ADMIN_PERMISSION_CATALOG.map(item=>`<label class="wm-admin-permission"><input type="checkbox" value="${item.id}" ${chosen.has(item.id)?"checked":""}><span>${wmAdminEsc(item.label)}<small>${wmAdminEsc(item.detail)}</small></span></label>`).join("")}
+function wmAdminSelectedPermissions(){return [...(wmAdminPermissionGrid?.querySelectorAll('input[type="checkbox"]:checked')||[])].map(el=>el.value).filter(id=>WM_ADMIN_PERMISSION_CATALOG.some(item=>item.id===id))}
+function wmAdminResetGroupForm(){wmAdminGroupEditingId=null;if(wmAdminGroupForm)wmAdminGroupForm.reset();wmAdminRenderPermissionCatalog();const title=document.getElementById("wmAdminGroupFormTitle"),save=document.getElementById("wmAdminGroupSave"),cancel=document.getElementById("wmAdminGroupCancel");if(title)title.textContent="Buat grup baru";if(save)save.textContent="Simpan grup";if(cancel)cancel.hidden=true;wmAdminGroupMessage(wmAdminGroupFormMessage,"")}
+function wmAdminRenderGroups(){if(!wmAdminGroupRows)return;const rows=wmAdminGroupsCache.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));document.getElementById("wmAdminGroupCount").textContent=String(rows.length);wmAdminGroupRows.innerHTML=rows.map(group=>`<tr><td><b>${wmAdminEsc(group.name)}</b><br><small>${wmAdminEsc(group.description||"Tanpa keterangan")}</small></td><td>${(Array.isArray(group.permissions)?group.permissions.length:0)} izin</td><td><span class="wm-admin-status ${group.status==="ACTIVE"?"active":"inactive"}">${group.status==="ACTIVE"?"Aktif":"Nonaktif"}</span></td><td>${wmAdminDate(group.updatedAt||group.createdAt)}</td><td><div class="wm-admin-group-actions"><button class="text-button" type="button" data-admin-group-edit="${group.id}">Edit</button><button class="text-button" type="button" data-admin-group-toggle="${group.id}">${group.status==="ACTIVE"?"Nonaktifkan":"Aktifkan"}</button></div></td></tr>`).join("")||'<tr><td colspan="5" class="empty-cell">Belum ada grup. Buat grup pertama di formulir sebelah.</td></tr>'}
+async function wmLoadAdminGroups(){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){wmAdminGroupMessage(wmAdminGroupsMessage,"Akses ditolak.",true);return}if(wmAdminGroupRows)wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Memuat grup…</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Memuat definisi grup dari Firestore…");try{const snap=await getDocs(wmAdminGroupsCollection);wmAdminGroupsCache=snap.docs.map(item=>({id:item.id,...item.data()}));wmAdminRenderGroups();wmAdminGroupMessage(wmAdminGroupsMessage,`Berhasil memuat ${wmAdminGroupsCache.length} grup.`)}catch(error){console.error("Load Admin groups failed:",error);wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Grup tidak dapat dimuat.</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Gagal membaca adminGroups. Periksa koneksi dan izin Firestore untuk Admin Utama.",true)}}
+wmAdminRenderPermissionCatalog();
+document.getElementById("wmAdminGroupsRefresh")?.addEventListener("click",wmLoadAdminGroups);
+document.getElementById("wmAdminGroupCancel")?.addEventListener("click",wmAdminResetGroupForm);
+wmAdminGroupForm?.addEventListener("submit",async event=>{event.preventDefault();if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){wmAdminGroupMessage(wmAdminGroupFormMessage,"Akses ditolak.",true);return}const name=wmAdminGroupName.value.trim(),description=wmAdminGroupDescription.value.trim(),permissions=wmAdminSelectedPermissions();if(name.length<2){wmAdminGroupMessage(wmAdminGroupFormMessage,"Nama grup minimal 2 karakter.",true);return}if(!permissions.length){wmAdminGroupMessage(wmAdminGroupFormMessage,"Pilih minimal satu izin modul.",true);return}if(wmAdminGroupsCache.some(item=>item.id!==wmAdminGroupEditingId&&String(item.name||"").trim().toLocaleLowerCase("id-ID")===name.toLocaleLowerCase("id-ID"))){wmAdminGroupMessage(wmAdminGroupFormMessage,"Nama grup sudah digunakan.",true);return}const save=document.getElementById("wmAdminGroupSave");save.disabled=true;try{const now=serverTimestamp();const existing=wmAdminGroupsCache.find(item=>item.id===wmAdminGroupEditingId);const payload={name,description,permissions,status:existing?.status||"ACTIVE",updatedAt:now,updatedBy:auth.currentUser?.uid||""};if(wmAdminGroupEditingId){await setDoc(doc(firestore,"adminGroups",wmAdminGroupEditingId),payload,{merge:true});wmAdminGroupMessage(wmAdminGroupFormMessage,"Grup berhasil diperbarui.")}else{const ref=doc(wmAdminGroupsCollection);await setDoc(ref,{...payload,createdAt:now,createdBy:auth.currentUser?.uid||""});wmAdminGroupMessage(wmAdminGroupFormMessage,"Grup berhasil dibuat.")}wmAdminResetGroupForm();await wmLoadAdminGroups()}catch(error){console.error("Save Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupFormMessage,"Grup gagal disimpan. Periksa koneksi dan izin Firestore.",true)}finally{save.disabled=false}});
+wmAdminGroupRows?.addEventListener("click",async event=>{const edit=event.target.closest("[data-admin-group-edit]"),toggle=event.target.closest("[data-admin-group-toggle]");if(edit){const group=wmAdminGroupsCache.find(item=>item.id===edit.dataset.adminGroupEdit);if(!group)return;wmAdminGroupEditingId=group.id;wmAdminGroupName.value=String(group.name||"");wmAdminGroupDescription.value=String(group.description||"");wmAdminRenderPermissionCatalog(Array.isArray(group.permissions)?group.permissions:[]);document.getElementById("wmAdminGroupFormTitle").textContent="Edit grup";document.getElementById("wmAdminGroupSave").textContent="Simpan perubahan";document.getElementById("wmAdminGroupCancel").hidden=false;wmAdminGroupMessage(wmAdminGroupFormMessage,"Mengedit grup: "+group.name);wmAdminGroupForm.scrollIntoView({behavior:"smooth",block:"start"});return}if(toggle){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession)return;const group=wmAdminGroupsCache.find(item=>item.id===toggle.dataset.adminGroupToggle);if(!group)return;const next=group.status==="ACTIVE"?"INACTIVE":"ACTIVE";if(!confirm(`${next==="ACTIVE"?"Aktifkan":"Nonaktifkan"} grup ${group.name}?`))return;toggle.disabled=true;try{await setDoc(doc(firestore,"adminGroups",group.id),{status:next,updatedAt:serverTimestamp(),updatedBy:auth.currentUser?.uid||""},{merge:true});await wmLoadAdminGroups()}catch(error){console.error("Toggle Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupsMessage,"Status grup gagal diperbarui. Periksa izin Firestore.",true)}finally{toggle.disabled=false}}});
+function wmOpenAdminCenter(){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){showToast("Pusat Kendali hanya tersedia untuk Admin Utama.");return}const gate=document.getElementById("wmOfflinePreviewGate"),app=document.getElementById("wmAppShell");if(gate){gate.classList.remove("active");gate.style.setProperty("display","none","important")}if(app){app.style.setProperty("display","block","important");app.style.visibility="visible";app.style.opacity="1"}showView("adminCenter")}
+document.getElementById("wmOpenAdminCenterFromGate")?.addEventListener("click",wmOpenAdminCenter);
+document.getElementById("wmAdminCenterBack")?.addEventListener("click",()=>showView("dashboard"));
+
 
 // Cloud Sync pilot v1.4.0: satu dokumen per gudang, optimistic concurrency.
 // Konflik ditolak (bukan ditimpa diam-diam); ukuran dokumen dibatasi agar tidak mendekati limit Firestore.
@@ -2828,6 +2896,8 @@ function enterAdminWorkspace() {
   if (toggle) toggle.setAttribute("aria-label", "Pilih gudang untuk dibuka");
   const launch=document.getElementById("wmAdminMonitorLaunch");if(launch)launch.style.display="block";
   const departmentLaunch=document.getElementById("wmAdminDepartmentLaunch");if(departmentLaunch)departmentLaunch.style.display="block";
+  const centerLaunch=document.getElementById("wmAdminCenterLaunch");if(centerLaunch)centerLaunch.style.display="block";
+  const centerNav=document.getElementById("wmAdminCenterNav");if(centerNav)centerNav.style.display="flex";
   const monitor=document.getElementById("wmAdminMonitor");if(monitor)monitor.classList.remove("active");
   const card=document.querySelector("#wmOfflinePreviewGate .wm-gate-card");if(card)card.style.display="";
 }
