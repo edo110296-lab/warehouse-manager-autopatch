@@ -23,7 +23,7 @@
   },
   "release_sha256": {
     "firebase.json": "d1b10f401ea0e2463dd2aace016b7551a3fd6c139b7f7f92e4f798e2802809ea",
-    ".firebaserc": "4bf77a05f1a3ee45ccec0671520010e3430fae94ec39701baa977baade1eac1d",
+    ".firebaserc": "f0a24ee4b4eaa2b60e2d7a5361a7323e9a5dbd9e2cd0996190e5f5ec9959bbe1",
     "public/index.html": "78231cca591cd5b96ad6ac04609ceca7a5088369f5e72f7f9fb334487e382206",
     "public/sw.js": "7ed22f666c566555ab84671b5f6401e6404cd79cca0386a2e6b0321ea763e0bf",
     "public/manifest.webmanifest": "cea3125dc45b961b00589fe4916092e3c22fe6afb764c8df4159e7625ffc3e68",
