@@ -2351,7 +2351,7 @@ wmRenderWarehouseChoices();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getAuth, getIdTokenResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, setDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -2363,6 +2363,28 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
+const WM_APP_VERSION = "1.4.7.4";
+async function wmIsAdminUser(user) {
+  if (!user) return false;
+  // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
+  if (user.uid === ADMIN_UID) return true;
+  try {
+    const tokenResult = await getIdTokenResult(user);
+    return tokenResult.claims?.wmAdmin === true;
+  } catch (error) {
+    console.warn("Tidak dapat memverifikasi Custom Claims Admin:", error);
+    return false;
+  }
+}
+function wmApplyVersionLabel() {
+  document.querySelectorAll(".wm-login-version").forEach(el => {
+    el.textContent = `Versi ${WM_APP_VERSION}`;
+  });
+  document.querySelectorAll(".sidebar-bottom .version").forEach(el => {
+    el.textContent = `WAREHOUSE MANAGER · V${WM_APP_VERSION}`;
+  });
+}
+wmApplyVersionLabel();
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 
@@ -2691,7 +2713,7 @@ function wmMasterDocId(code){
 async function wmCurrentApprovedProfile(){
   const u=auth.currentUser;
   if(!u) throw new Error("Silakan login terlebih dahulu.");
-  if(u.uid===ADMIN_UID) return {uid:u.uid,role:"SUPER_ADMIN",departmentId:null,departmentName:"Admin Utama"};
+  if(await wmIsAdminUser(u)) return {uid:u.uid,role:"SUPER_ADMIN",departmentId:null,departmentName:"Admin Utama"};
   const snap=await getDoc(doc(firestore,"users",u.uid));
   if(!snap.exists()) throw new Error("Profil karyawan tidak ditemukan.");
   const p=snap.data();
@@ -3095,7 +3117,7 @@ function wmRenderApprovalTables() {
   }
 }
 async function wmLoadEmployeeApprovals() {
-  if (!wmEmployeeApprovalReady || auth.currentUser?.uid!==ADMIN_UID) {
+  if (!wmEmployeeApprovalReady || !(await wmIsAdminUser(auth.currentUser))) {
     wmApprovalRows.innerHTML='<tr><td colspan="6">Akses Admin Utama diperlukan.</td></tr>';
     wmApprovalHistoryRows.innerHTML='<tr><td colspan="5">Akses Admin Utama diperlukan.</td></tr>';
     return;
@@ -3116,7 +3138,7 @@ async function wmLoadEmployeeApprovals() {
 document.getElementById("wmApprovalRefresh").addEventListener("click",wmLoadEmployeeApprovals);
 wmApprovalRows.addEventListener("click",async event=>{
   const button=event.target.closest("button[data-approval-action]");
-  if(!button||!wmEmployeeApprovalReady||auth.currentUser?.uid!==ADMIN_UID)return;
+  if(!button||!wmEmployeeApprovalReady||!(await wmIsAdminUser(auth.currentUser)))return;
   const uid=button.dataset.approvalUid;
   const item=wmApprovalCache.find(row=>row.id===uid&&row.role==="EMPLOYEE"&&row.status==="PENDING");
   if(!item)return;
@@ -3332,7 +3354,7 @@ loginForm.addEventListener("submit", async (event) => {
     }
     const profile = snap.data();
 
-    if (result.user.uid === ADMIN_UID) {
+    if (await wmIsAdminUser(result.user)) {
       if (profile.role !== "SUPER_ADMIN" || profile.status !== "APPROVED") {
         await signOut(auth);
         setMessage(loginMessage, "Profil Admin harus memiliki role SUPER_ADMIN dan status APPROVED.");
