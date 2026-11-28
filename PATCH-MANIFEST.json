@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.7.4",
-  "to_version": "1.4.8.0",
+  "from_version": "1.4.8.0",
+  "to_version": "1.4.9.0",
   "release_status": "PREVIEW_CANDIDATE_NOT_DEPLOYED",
-  "patch_scope": "Admin Utama Control Center foundation with Firestore-backed custom group definitions and module-permission catalog; no account assignment or operational permission enforcement yet",
+  "patch_scope": "Admin Utama employee account group assignment metadata; no permission enforcement, Custom Claims, or Firestore Rules changes",
   "firebase_project": "warehouse-manager-d5ed7",
   "changed_files": [
     "public/index.html",
@@ -18,25 +18,25 @@
     "Firestore rules files"
   ],
   "base_sha256": {
-    "public/index.html": "5887bf29e743df71704a6e9cec1a3cc76d1df8dade8a2f95e2f7fefa0a168784",
-    "public/sw.js": "bbecf5101fd5eae360cfd1bb740d01f3ce83629215ba964cc1df3642c4f4c15f"
+    "public/index.html": "78231cca591cd5b96ad6ac04609ceca7a5088369f5e72f7f9fb334487e382206",
+    "public/sw.js": "7ed22f666c566555ab84671b5f6401e6404cd79cca0386a2e6b0321ea763e0bf"
   },
   "release_sha256": {
     "firebase.json": "d1b10f401ea0e2463dd2aace016b7551a3fd6c139b7f7f92e4f798e2802809ea",
     ".firebaserc": "f0a24ee4b4eaa2b60e2d7a5361a7323e9a5dbd9e2cd0996190e5f5ec9959bbe1",
-    "public/index.html": "78231cca591cd5b96ad6ac04609ceca7a5088369f5e72f7f9fb334487e382206",
-    "public/sw.js": "7ed22f666c566555ab84671b5f6401e6404cd79cca0386a2e6b0321ea763e0bf",
+    "public/index.html": "b20b60ecc86dadf0da674b647b33ad60741c815d604d8bd7ff5d81b1b0ad8bd3",
+    "public/sw.js": "3fe1980955acf417caba75cc7fb19d4d9925c2074aad2a383e6d2910f3ca8b52",
     "public/manifest.webmanifest": "cea3125dc45b961b00589fe4916092e3c22fe6afb764c8df4159e7625ffc3e68",
     "public/icons/icon-192.png": "0724d891ee75f8b9217d1e613780a79adae57ec0ec544b6135e78b1be6ad7dac",
     "public/icons/icon-512.png": "b5f0989b9a117903c7f3757b9882339125c235fa05c618e03302bd11365cd203"
   },
   "notes": [
-    "Adds a visible Pusat Kendali Admin Utama entry point from the Admin workspace gate and sidebar.",
-    "Adds Firestore-backed adminGroups create, edit, activate, and deactivate flows for the designated initial Admin UID.",
-    "Group permission catalog is a stored definition only; it does not yet enforce operational module access or assign groups to accounts.",
-    "Existing Firestore Rules remain unchanged; current catch-all grants this collection only to the initial UID-based Super Admin.",
-    "No Firebase data, Firestore Rules, Auth claims, or Hosting deployment is changed by preparing this candidate.",
-    "Preview Hosting shares the production Firebase project; validate group CRUD carefully because writes affect the shared Firestore project.",
+    "Adds a read-only employee account list and search to Pusat Kendali Admin Utama.",
+    "Allows the designated Admin Utama to assign one ACTIVE adminGroups entry to an EMPLOYEE profile.",
+    "Stores adminGroupId, adminGroupName, adminGroupAssignedAt, and adminGroupAssignedBy on users/{uid}.",
+    "Assignment is metadata only; it does not grant or restrict operational permissions.",
+    "Firestore Rules, Firebase Auth Custom Claims, account roles, approval status, and department membership remain unchanged.",
+    "Preview and Production share Firebase project warehouse-manager-d5ed7; assignment writes affect shared Firestore data. Use read-only smoke tests unless data-write testing is explicitly approved.",
     "Production deployment remains manually gated and requires separate explicit approval."
   ]
 }
