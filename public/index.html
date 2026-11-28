@@ -875,6 +875,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     <div class="section-heading"><div><h2 id="wmDepartmentFormTitle">Tambah departemen</h2><p>Departemen nonaktif tidak akan tersedia untuk pendaftaran baru.</p></div></div>
     <form id="wmDepartmentForm" class="form-grid" style="max-width:720px">
       <label>Nama departemen<input id="wmDepartmentName" type="text" maxlength="60" placeholder="Contoh: Gudang Sparepart" required></label>
+      <label>Grup hak akses departemen<select id="wmDepartmentAdminGroup"><option value="">— Belum ditetapkan —</option></select></label>
       <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap">
         <button class="button button-primary" id="wmDepartmentSave" type="submit">＋ Tambah Departemen</button>
         <button class="button button-secondary" id="wmDepartmentCancel" type="button" hidden>Batal Edit</button>
@@ -884,12 +885,19 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   </section>
   <section class="surface">
     <div class="section-heading"><div><h2>Daftar departemen</h2><p>Perubahan disimpan di Firestore pada proyek Warehouse Manager.</p></div><button class="button button-secondary" id="wmDepartmentRefresh" type="button">↻ Muat ulang</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Nama departemen</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="wmDepartmentRows"><tr><td colspan="4">Memuat data departemen…</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>Nama departemen</th><th>Grup hak akses</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="wmDepartmentRows"><tr><td colspan="5">Memuat data departemen…</td></tr></tbody></table></div>
     <p class="field-hint" style="margin-top:12px">Departemen yang sudah pernah digunakan tidak dihapus permanen. Nonaktifkan departemen agar tidak dapat dipilih untuk pendaftaran baru, tanpa menghilangkan riwayat.</p>
   </section>
 </section>
 <section class="view" id="adminCenter">
   <div class="wm-admin-center-hero"><div><div class="eyebrow">AREA EKSKLUSIF ADMINISTRATOR</div><h1>Pusat Kendali Admin Utama</h1><p>Fondasi pengelolaan grup dan definisi hak akses. Hanya Admin Utama yang dapat membuka dan mengelola konfigurasi ini.</p></div><button class="button button-secondary" type="button" id="wmAdminCenterBack">Kembali ke ruang kerja</button></div>
+  <section class="surface wm-master-approval" style="margin-bottom:16px">
+    <div class="section-heading"><div><h2>Persetujuan Master Barang Pusat</h2><p>Periksa barang baru yang diajukan karyawan atau Admin Gudang sebelum masuk katalog pusat.</p></div><button class="button button-secondary" type="button" id="wmMasterPendingRefresh">↻ Muat pengajuan</button></div>
+    <div class="wm-admin-center-stat"><span class="stat-icon amber">✓</span><div><b id="wmMasterPendingCount">—</b><small>Pengajuan menunggu persetujuan</small></div></div>
+    <div class="table-scroll" style="margin-top:14px"><table><thead><tr><th>KODE</th><th>NAMA BARANG</th><th>KATEGORI</th><th>SATUAN</th><th>PENGAJU</th><th>DEPARTEMEN</th><th>DIAJUKAN</th><th>AKSI</th></tr></thead><tbody id="wmMasterPendingRows"><tr><td colspan="8" class="empty-cell">Tekan “Muat pengajuan” untuk membaca daftar pending.</td></tr></tbody></table></div>
+    <p class="wm-admin-center-message" id="wmMasterPendingMessage" role="status"></p>
+    <p class="field-hint" style="margin-top:8px">Persetujuan hanya mengubah status Master Barang Pusat menjadi APPROVED. Stok gudang tidak dibuat otomatis; pengaju perlu mencatat barang masuk setelah barang disetujui.</p>
+  </section>
   <div class="wm-admin-center-grid">
     <section class="surface"><div class="section-heading"><div><h2>Grup dan hak akses</h2><p>Buat grup khusus dengan kombinasi izin modul.</p></div><button class="button button-secondary" type="button" id="wmAdminGroupsRefresh">↻ Muat ulang</button></div>
       <div class="wm-admin-center-stat"><span class="stat-icon blue">♙</span><div><b id="wmAdminGroupCount">—</b><small>Grup terdaftar</small></div></div>
@@ -1270,10 +1278,11 @@ window.addEventListener('wm-cross-stock-cloud-error',event=>{
 
 function showView(view){
  const employee=window.wmEmployeeSession;
- const employeeAllowedViews=new Set(['dashboard','inventory','crossStock','scan','locations','transactions','shipping','receiving','reports']);
- if(employee && !employeeAllowedViews.has(view)){showToast('Akses ini hanya tersedia untuk Admin Utama.');return;}
+ const requiredPermission=window.wmViewPermissionMap?.[view] || null;
+ if(employee && view==='adminCenter'){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;}
+ if(employee && requiredPermission && !window.wmRequirePermission(requiredPermission))return;
  if(view==='adminCenter' && window.wmIsSuperAdmin!==true){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;}
- document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();return}render();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmLoadDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter')wmLoadAdminGroups();window.scrollTo({top:0,behavior:'smooth'})}
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();return}render();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmPrepareDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter'){wmLoadAdminGroups();window.wmLoadPendingMasterItems?.();}window.scrollTo({top:0,behavior:'smooth'})}
 
 let appliedTransactionDateFrom='',appliedTransactionDateTo='',appliedTransactionType='',appliedTransactionWarehouse='';
 timeFilterDetails.addEventListener('toggle',()=>{if(timeFilterDetails.open){transactionDateFrom.value=appliedTransactionDateFrom;transactionDateTo.value=appliedTransactionDateTo}});
@@ -1441,8 +1450,8 @@ function renderShipHistoryDetail(){
  panel.style.display='block';
  panel.innerHTML=`<div class="ship-history-head"><div><small>RIWAYAT PENGIRIMAN · RINCIAN</small><h3>${esc(x.id)}</h3><p>${esc(x.from)} → ${esc(x.to)}</p><p>Dikirim: ${new Date(x.createdAt).toLocaleString('id-ID')}${x.receivedAt?' · Diterima: '+new Date(x.receivedAt).toLocaleString('id-ID'):''}</p></div><span class="status-pending">${esc(x.status)}</span></div><div class="ship-history-items">${x.items.map(it=>`<div class="ship-history-item"><div><b>${esc(it.name)}</b><small>Kode: ${esc(it.code||'-')} · Jumlah dikirim: ${Number(it.qty)||0} ${esc(it.unit||'pcs')}</small></div>${inspected?`<div class="ship-history-breakdown"><span>Baik <b>${Number(it.good)||0}</b></span><span>Rusak <b>${Number(it.damaged)||0}</b></span><span>Kurang <b>${Number(it.short)||0}</b></span></div>`:'<small class="ship-history-pending">Belum ada hasil pemeriksaan dari gudang penerima.</small>'}</div>`).join('')}</div>${inspected?`<div class="ship-history-totals"><span>Baik <b>${good}</b></span><span>Rusak <b>${damaged}</b></span><span>Kurang <b>${short}</b></span></div>${x.receiveNote?`<p class="ship-history-note"><b>Catatan penerima:</b> ${esc(x.receiveNote)}</p>`:''}${x.followupNote?`<p class="ship-history-note"><b>Catatan tindak lanjut pengirim:</b> ${esc(x.followupNote)}</p>`:''}${x.resolutionNote?`<p class="ship-history-note"><b>Keterangan tidak dikirim / hilang:</b> ${esc(x.resolutionNote)}</p>`:''}${x.items.some(it=>Number(it.damaged)>0||Number(it.short)>0)?`<div class="ship-history-alert"><b>Perlu tindak lanjut</b>${x.items.filter(it=>Number(it.damaged)>0||Number(it.short)>0).map(it=>`<p>${esc(it.name)} — rusak ${Number(it.damaged)||0} ${esc(it.unit||'pcs')}, kurang ${Number(it.short)||0} ${esc(it.unit||'pcs')}</p>`).join('')}</div>`:'<p class="ship-history-ok">Tidak ada kekurangan atau kerusakan yang dilaporkan.</p>'}`:'<p class="ship-history-pending">Rincian hasil penerimaan akan tampil setelah gudang tujuan melakukan pemeriksaan.</p>'}`;
 }
-function createShortageShipment(noticeId){const notices=noticeRead(),n=notices.find(z=>z.id===noticeId);if(!n)return;const original=recvShipments.find(z=>z.id===n.transferId);if(!original)return showToast('Data pengiriman asal tidak ditemukan.');const shortage=original.items.filter(it=>Number(it.short)>0);if(!shortage.length)return showToast('Tidak ada barang kurang untuk dikirim susulan. Untuk barang rusak, gunakan penyelesaian tanpa pengiriman atau klarifikasi.');const planned=[];for(const it of shortage){const item=db.items.find(z=>z.id===it.itemId)||db.items.find(z=>String(z.code).toUpperCase()===String(it.code).toUpperCase());const qty=db.balances.filter(b=>b.itemId===(item?.id||it.itemId)&&b.qty>0).reduce((a,b)=>a+(Number(b.qty)||0),0);if(!item||qty<it.short)return showToast(`Stok ${it.name} tidak cukup untuk kirim susulan. Tersedia ${qty}.`);planned.push({item,qty:it.short,source:it})}if(!confirm(`Kirim susulan ${planned.map(x=>x.source.name+' '+x.qty+' '+x.source.unit).join(', ')} ke ${original.to}? Stok gudang ini akan dikurangi.`))return;for(const x of planned){let left=x.qty;db.balances.filter(b=>b.itemId===x.item.id&&b.qty>0).forEach(b=>{if(left>0){const take=Math.min(left,b.qty);b.qty-=take;left-=take}});db.transactions.push({id:uid(),type:'out',itemId:x.item.id,qty:x.qty,stockAfter:totalItemStock(x.item.id),from:'Pengiriman susulan ke '+original.to,to:'',date:new Date().toISOString(),note:'Susulan untuk '+original.id})}persist();const id='TRF-'+new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)+'-'+String(recvShipments.length+1).padStart(3,'0');const follow={id,from:original.from,to:original.to,createdAt:new Date().toISOString(),status:'Menunggu pengecekan',parentTransferId:original.id,items:planned.map(x=>({itemId:x.item.id,code:x.item.code,name:x.item.name,unit:x.item.unit||'pcs',qty:x.qty,good:x.qty,damaged:0,short:0,photo:x.item.photo||''})),note:'Pengiriman susulan untuk '+original.id};recvShipments.unshift(follow);original.followupTransferId=id;n.resolutionStatus='Menunggu penerimaan susulan';n.followupTransferId=id;n.read=true;noticeSave(notices);transferSave();renderShipList();renderRecvList();showToast('Pengiriman susulan dibuat. Gudang penerima harus memeriksa dan mengonfirmasi barang.');}
-function closeShortageWithoutShipment(noticeId){const notices=noticeRead(),n=notices.find(z=>z.id===noticeId);if(!n)return;const reason=prompt('Alasan mengajukan penyelesaian tanpa pengiriman susulan:');if(!reason||!reason.trim())return;const original=recvShipments.find(z=>z.id===n.transferId);if(!original)return showToast('Pengiriman asal tidak ditemukan.');n.resolutionStatus='Menunggu persetujuan penerima';n.resolutionNote=reason.trim();n.proposedAt=new Date().toISOString();n.read=false;original.status='Menunggu persetujuan penerima';noticeSave(notices);transferSave();renderShipList();renderRecvList();showToast('Usulan dikirim. Laporan belum selesai sampai gudang penerima menyetujuinya.')}
+function createShortageShipment(noticeId){if(!window.wmRequirePermission('shipping'))return;const notices=noticeRead(),n=notices.find(z=>z.id===noticeId);if(!n)return;const original=recvShipments.find(z=>z.id===n.transferId);if(!original)return showToast('Data pengiriman asal tidak ditemukan.');const shortage=original.items.filter(it=>Number(it.short)>0);if(!shortage.length)return showToast('Tidak ada barang kurang untuk dikirim susulan. Untuk barang rusak, gunakan penyelesaian tanpa pengiriman atau klarifikasi.');const planned=[];for(const it of shortage){const item=db.items.find(z=>z.id===it.itemId)||db.items.find(z=>String(z.code).toUpperCase()===String(it.code).toUpperCase());const qty=db.balances.filter(b=>b.itemId===(item?.id||it.itemId)&&b.qty>0).reduce((a,b)=>a+(Number(b.qty)||0),0);if(!item||qty<it.short)return showToast(`Stok ${it.name} tidak cukup untuk kirim susulan. Tersedia ${qty}.`);planned.push({item,qty:it.short,source:it})}if(!confirm(`Kirim susulan ${planned.map(x=>x.source.name+' '+x.qty+' '+x.source.unit).join(', ')} ke ${original.to}? Stok gudang ini akan dikurangi.`))return;for(const x of planned){let left=x.qty;db.balances.filter(b=>b.itemId===x.item.id&&b.qty>0).forEach(b=>{if(left>0){const take=Math.min(left,b.qty);b.qty-=take;left-=take}});db.transactions.push({id:uid(),type:'out',itemId:x.item.id,qty:x.qty,stockAfter:totalItemStock(x.item.id),from:'Pengiriman susulan ke '+original.to,to:'',date:new Date().toISOString(),note:'Susulan untuk '+original.id})}persist();const id='TRF-'+new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)+'-'+String(recvShipments.length+1).padStart(3,'0');const follow={id,from:original.from,to:original.to,createdAt:new Date().toISOString(),status:'Menunggu pengecekan',parentTransferId:original.id,items:planned.map(x=>({itemId:x.item.id,code:x.item.code,name:x.item.name,unit:x.item.unit||'pcs',qty:x.qty,good:x.qty,damaged:0,short:0,photo:x.item.photo||''})),note:'Pengiriman susulan untuk '+original.id};recvShipments.unshift(follow);original.followupTransferId=id;n.resolutionStatus='Menunggu penerimaan susulan';n.followupTransferId=id;n.read=true;noticeSave(notices);transferSave();renderShipList();renderRecvList();showToast('Pengiriman susulan dibuat. Gudang penerima harus memeriksa dan mengonfirmasi barang.');}
+function closeShortageWithoutShipment(noticeId){if(!window.wmRequirePermission('shipping'))return;const notices=noticeRead(),n=notices.find(z=>z.id===noticeId);if(!n)return;const reason=prompt('Alasan mengajukan penyelesaian tanpa pengiriman susulan:');if(!reason||!reason.trim())return;const original=recvShipments.find(z=>z.id===n.transferId);if(!original)return showToast('Pengiriman asal tidak ditemukan.');n.resolutionStatus='Menunggu persetujuan penerima';n.resolutionNote=reason.trim();n.proposedAt=new Date().toISOString();n.read=false;original.status='Menunggu persetujuan penerima';noticeSave(notices);transferSave();renderShipList();renderRecvList();showToast('Usulan dikirim. Laporan belum selesai sampai gudang penerima menyetujuinya.')}
 function renderResolutionRequests(){
  const w=activeWarehouseName(),pending=recvShipments.filter(n=>n.to===w&&n.status==='Menunggu persetujuan penerima');
  const host=document.getElementById('recvResolutionList');if(!host)return;
@@ -1479,6 +1488,7 @@ function openShipConfirmation(plan){
  document.getElementById('shipConfirmDialog').showModal();
 }
 async function commitShipPlan(){
+ if(!window.wmRequirePermission('shipping'))return;
  const fresh=collectShipPlan();
  if(!fresh)return;
  const from=fresh.from,to=fresh.to,planned=fresh.planned;
@@ -1525,7 +1535,7 @@ function renderRecvDetail(){const x=selectedShipment();if(!x){document.getElemen
 function updateRecvTotal(){let n=0;document.querySelectorAll('#recvItems [data-good]').forEach(i=>n+=Math.max(0,Number(i.value)||0));document.getElementById('recvGoodTotal').textContent=n+' unit'}document.getElementById('recvItems').addEventListener('input',updateRecvTotal);
 document.getElementById('recvShipmentList').addEventListener('click',event=>{const button=event.target.closest('[data-view-receive]');if(!button)return;event.preventDefault();recvSelectedId=button.dataset.viewReceive;renderRecvList();document.getElementById('recvTransferId').scrollIntoView({behavior:'smooth',block:'start'})});document.querySelectorAll('[data-recv-tab]').forEach(b=>b.addEventListener('click',()=>{recvActiveTab=b.dataset.recvTab;document.querySelectorAll('[data-recv-tab]').forEach(x=>x.classList.toggle('active',x===b));renderRecvList()}));
 function collectReceive(){const x=selectedShipment();if(!x)return null;let valid=true;x.items.forEach((it,i)=>{const good=Number(document.querySelector(`[data-good="${i}"]`)?.value),damaged=Number(document.querySelector(`[data-damaged="${i}"]`)?.value),short=Number(document.querySelector(`[data-short="${i}"]`)?.value);if(![good,damaged,short].every(Number.isInteger)||good<0||damaged<0||short<0||good+damaged+short!==it.qty)valid=false;it.good=good;it.damaged=damaged;it.short=short});if(!valid){showToast('Jumlah baik + rusak + kurang harus sama dengan jumlah dikirim.');return null}x.receiveNote=document.getElementById('recvNotes').value.trim();return x}
-function addReceivedStock(x){const fallbackLocationId=document.getElementById('recvLocation').value;const missing=x.items.filter(it=>it.good>0&&!autoReceivingLocation(it));if(missing.length&&!fallbackLocationId){showToast('Pilih rak untuk barang yang belum memiliki lokasi di gudang ini.');return false}x.items.forEach(it=>{if(it.good<=0)return;let item=findReceivingItem(it);if(!item){const catalog=wmReadSharedCatalog().find(z=>z.id===it.itemId)||{id:it.itemId,code:it.code,name:it.name,unit:it.unit,photo:it.photo||''};item={...catalog};db.items.push(item)}const detected=autoReceivingLocation(it);const locationId=detected?.location?.id||fallbackLocationId;let b=db.balances.find(z=>z.itemId===item.id&&z.locationId===locationId);if(b)b.qty+=it.good;else db.balances.push({itemId:item.id,locationId,qty:it.good});db.transactions.push({id:uid(),type:'in',itemId:item.id,qty:it.good,stockAfter:totalItemStock(item.id),department:x.from+' - '+x.id,unit:'Antar-gudang',from:'Pengiriman '+x.from,to:locLabel(db.locations.find(l=>l.id===locationId)),date:new Date().toISOString(),note:'Penerimaan antar-gudang '+x.id+(detected?' · rak terdeteksi otomatis':'')})});persist();return true}
+function addReceivedStock(x){if(!window.wmRequirePermission('receiving'))return false;const fallbackLocationId=document.getElementById('recvLocation').value;const missing=x.items.filter(it=>it.good>0&&!autoReceivingLocation(it));if(missing.length&&!fallbackLocationId){showToast('Pilih rak untuk barang yang belum memiliki lokasi di gudang ini.');return false}x.items.forEach(it=>{if(it.good<=0)return;let item=findReceivingItem(it);if(!item){const catalog=wmReadSharedCatalog().find(z=>z.id===it.itemId)||{id:it.itemId,code:it.code,name:it.name,unit:it.unit,photo:it.photo||''};item={...catalog};db.items.push(item)}const detected=autoReceivingLocation(it);const locationId=detected?.location?.id||fallbackLocationId;let b=db.balances.find(z=>z.itemId===item.id&&z.locationId===locationId);if(b)b.qty+=it.good;else db.balances.push({itemId:item.id,locationId,qty:it.good});db.transactions.push({id:uid(),type:'in',itemId:item.id,qty:it.good,stockAfter:totalItemStock(item.id),department:x.from+' - '+x.id,unit:'Antar-gudang',from:'Pengiriman '+x.from,to:locLabel(db.locations.find(l=>l.id===locationId)),date:new Date().toISOString(),note:'Penerimaan antar-gudang '+x.id+(detected?' · rak terdeteksi otomatis':'')})});persist();return true}
 document.getElementById('recvConfirm').addEventListener('click',async()=>{
  const x=collectReceive();if(!x)return;
  const fallbackLocationId=document.getElementById('recvLocation').value;
@@ -1622,9 +1632,10 @@ function render(){
  locationGrid.querySelector('[data-open="location"]')?.addEventListener('click',()=>locationDialog.showModal());
  locationGrid.querySelectorAll('[data-cabinet-group]').forEach(btn=>btn.addEventListener('click',()=>{expandedCabinetKey=expandedCabinetKey===btn.dataset.cabinetGroup?'':btn.dataset.cabinetGroup;selectedLocationId='';render()}));
  locationGrid.querySelectorAll('[data-location-rack]').forEach(btn=>btn.addEventListener('click',()=>{selectedLocationId=selectedLocationId===btn.dataset.locationRack?'':btn.dataset.locationRack;render()}));
- locationGrid.querySelectorAll('[data-edit-warehouse]').forEach(btn=>btn.addEventListener('click',()=>openLocationNameEditor('warehouse',btn.dataset.editWarehouse)));
- locationGrid.querySelectorAll('[data-edit-cabinet]').forEach(btn=>btn.addEventListener('click',()=>openLocationNameEditor('cabinet',btn.dataset.editCabinet)));
+ locationGrid.querySelectorAll('[data-edit-warehouse]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('locations'))openLocationNameEditor('warehouse',btn.dataset.editWarehouse)}));
+ locationGrid.querySelectorAll('[data-edit-cabinet]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('locations'))openLocationNameEditor('cabinet',btn.dataset.editCabinet)}));
  locationGrid.querySelectorAll('[data-delete-cabinet]').forEach(btn=>btn.addEventListener('click',()=>{
+  if(!window.wmRequirePermission('locations.delete'))return;
   let parts;
   try{parts=JSON.parse(btn.dataset.deleteCabinet)}catch(e){return}
   const [warehouse,cabinet]=parts;
@@ -1643,8 +1654,9 @@ function render(){
   if(!persist())return;
   showToast(`Lemari ${cabinet} beserta rak kosong di dalamnya berhasil dihapus.`);
  }));
- locationGrid.querySelectorAll('[data-edit-rack-location]').forEach(btn=>btn.addEventListener('click',()=>openLocationNameEditor('rack',btn.dataset.editRackLocation)));
+ locationGrid.querySelectorAll('[data-edit-rack-location]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('locations'))openLocationNameEditor('rack',btn.dataset.editRackLocation)}));
  locationGrid.querySelectorAll('[data-delete-rack-location]').forEach(btn=>btn.addEventListener('click',()=>{
+  if(!window.wmRequirePermission('locations.delete'))return;
   const rackId=btn.dataset.deleteRackLocation;
   const loc=db.locations.find(l=>l.id===rackId);
   if(!loc)return;
@@ -1658,7 +1670,7 @@ function render(){
   if(!persist())return;
   showToast(`Rak ${loc.rack} berhasil dihapus.`);
  }));
- locationGrid.querySelectorAll('[data-edit-rack-item]').forEach(btn=>btn.addEventListener('click',()=>openEditItemDialog(btn.dataset.editRackItem,btn.dataset.rackId)));
+ locationGrid.querySelectorAll('[data-edit-rack-item]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('inventory'))openEditItemDialog(btn.dataset.editRackItem,btn.dataset.rackId)}));
  locationGrid.querySelectorAll('[data-view-rack-qr]').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.viewRackQr)));
  makeOptions(scanLocation,'Pilih gudang / lemari / rak');makeOptions(locationFilter,'Semua lokasi');
  const selectedRack=stockRackFilter.value||'';
@@ -1710,6 +1722,7 @@ function render(){
 
 document.getElementById('exportTransactionExcel').addEventListener('click',(event)=>{
  event.preventDefault();
+ if(!window.wmRequirePermission('transactions.export'))return;
  // Pengaman global: mencegah unduhan ganda meskipun listener terpasang lebih dari sekali.
  if(window.__warehouseExcelDownloadLock) return;
  window.__warehouseExcelDownloadLock=true;
@@ -1792,8 +1805,8 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
 }
 function fillItemLocationSelect(selected=''){itemLocation.innerHTML='<option value="">Pilih lokasi</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');if(selected)itemLocation.value=selected;}
 document.getElementById('sharedCatalogPick')?.addEventListener('change',e=>{const x=wmReadSharedCatalog().find(v=>v.id===e.target.value);const fields=['itemCode','itemName','itemCategory','itemUnit'];if(x){itemCode.value=x.code||'';itemName.value=x.name||'';itemCategory.value=x.category||'';itemUnit.value=x.unit||'pcs';itemCode.readOnly=true;itemName.readOnly=true;itemCategory.readOnly=true;itemUnit.disabled=true;qrPreview.textContent=x.code||'Barang katalog bersama';}else{itemCode.readOnly=false;itemName.readOnly=false;itemCategory.readOnly=false;itemUnit.disabled=false;itemCode.value='';itemName.value='';itemCategory.value='';itemUnit.value='pcs';qrPreview.textContent='QR Code akan dibuat dari Kode Barang';}});
-function openItemDialog(){if(!db.locations.length){showToast('Buat lokasi rak terlebih dahulu.');showView('locations');setTimeout(()=>locationDialog.showModal(),120);return}editingItemId=null;editingSourceLocationId=null;itemForm.reset();wmRefreshSharedCatalog();document.getElementById('sharedCatalogPick').value='';itemCode.readOnly=false;itemName.readOnly=false;itemCategory.readOnly=false;itemUnit.disabled=false;itemQty.value=1;itemCode.value='';fillItemLocationSelect(scanLocation.value||db.locations[0].id);itemDialogHeading.textContent='Daftarkan barang baru';itemSubmitBtn.textContent='Simpan & buat QR';qrPreview.textContent='QR Code akan dibuat dari Kode Barang';itemDialog.showModal()}
-function openEditItemDialog(id,sourceLocId=null){const item=itemById(id);if(!item)return;editingItemId=id;editingSourceLocationId=null;itemForm.reset();itemCode.value=item.code||'';itemName.value=item.name;itemCategory.value=item.category||'';itemUnit.value=item.unit||'pcs';itemPhoto.value='';const balances=db.balances.filter(b=>b.itemId===id);const locId=(sourceLocId&&balances.some(b=>b.locationId===sourceLocId))?sourceLocId:((scanLocation.value&&balances.some(b=>b.locationId===scanLocation.value))?scanLocation.value:(balances[0]?.locationId||db.locations[0]?.id||''));editingSourceLocationId=locId;fillItemLocationSelect(locId);itemQty.value=locationStock(id,locId);itemDialogHeading.textContent='Edit data barang';itemSubmitBtn.textContent='Simpan perubahan';qrPreview.textContent=item.code||'Kode barang belum diisi';itemDialog.showModal()}
+function openItemDialog(){if(!window.wmRequirePermission('inventory'))return;if(!db.locations.length){showToast('Buat lokasi rak terlebih dahulu.');showView('locations');setTimeout(()=>locationDialog.showModal(),120);return}editingItemId=null;editingSourceLocationId=null;itemForm.reset();wmRefreshSharedCatalog();document.getElementById('sharedCatalogPick').value='';itemCode.readOnly=false;itemName.readOnly=false;itemCategory.readOnly=false;itemUnit.disabled=false;itemQty.value=1;itemCode.value='';fillItemLocationSelect(scanLocation.value||db.locations[0].id);itemDialogHeading.textContent='Daftarkan barang baru';itemSubmitBtn.textContent='Simpan & buat QR';qrPreview.textContent='QR Code akan dibuat dari Kode Barang';itemDialog.showModal()}
+function openEditItemDialog(id,sourceLocId=null){if(!window.wmRequirePermission('inventory'))return;const item=itemById(id);if(!item)return;if(item.masterId&&window.wmIsSuperAdmin!==true){showToast('Master Barang Pusat hanya dapat diubah oleh Admin Utama.');return}editingItemId=id;editingSourceLocationId=null;itemForm.reset();itemCode.value=item.code||'';itemName.value=item.name;itemCategory.value=item.category||'';itemUnit.value=item.unit||'pcs';itemPhoto.value='';const balances=db.balances.filter(b=>b.itemId===id);const locId=(sourceLocId&&balances.some(b=>b.locationId===sourceLocId))?sourceLocId:((scanLocation.value&&balances.some(b=>b.locationId===scanLocation.value))?scanLocation.value:(balances[0]?.locationId||db.locations[0]?.id||''));editingSourceLocationId=locId;fillItemLocationSelect(locId);itemQty.value=locationStock(id,locId);itemDialogHeading.textContent='Edit data barang';itemSubmitBtn.textContent='Simpan perubahan';qrPreview.textContent=item.code||'Kode barang belum diisi';itemDialog.showModal()}
 function codeIsUsed(code,exceptId=null){const normalized=String(code||'').trim().toUpperCase();return db.items.some(i=>i.id!==exceptId&&String(i.code||'').trim().toUpperCase()===normalized)}
 itemCode.addEventListener('input',()=>{itemCode.value=itemCode.value.toUpperCase();if(itemCode.value.trim())createQr(qrPreview,itemCode.value.trim());else qrPreview.textContent='Masukkan kode barang manual'});
 function createQr(target,text){target.innerHTML='';if(window.QRCode){new QRCode(target,{text:String(text??''),width:target.clientWidth||110,height:target.clientHeight||110,colorDark:'#102a43',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}else{target.textContent=text;target.classList.add('qr-fallback')}}
@@ -1819,9 +1832,9 @@ async function compressImageForStorage(file){
  if(bytes>60*1024)throw new Error('Foto tidak dapat dikompres hingga batas 60 KB tanpa terlalu menurunkan kualitas');
  return data;
 }
-itemForm.addEventListener('submit',async e=>{e.preventDefault();if(itemSubmitBtn.dataset.busy==='1')return;itemSubmitBtn.dataset.busy='1';itemSubmitBtn.disabled=true;const originalSubmitText=itemSubmitBtn.textContent;itemSubmitBtn.textContent='Menyimpan…';try{const name=itemName.value.trim(),code=itemCode.value.trim().toUpperCase(),activeLocation=itemLocation.value;if(!code){showToast('Kode barang wajib diisi secara manual.');itemCode.focus();return}if(codeIsUsed(code,editingItemId)){showToast('Kode barang sudah digunakan. Masukkan kode lain.');itemCode.focus();return}if(!activeLocation){showToast('Pilih lokasi penyimpanan.');return}const qty=Math.max(0,Number(itemQty.value)||0),unit=itemUnit.value;let photo=editingItemId?itemById(editingItemId)?.photo||'':'';const f=itemPhoto.files[0];if(f){try{photo=await compressImageForStorage(f)}catch(err){showToast('Foto tidak dapat diproses. Coba gunakan foto JPG atau PNG lain.');return}}
+itemForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission('inventory'))return;if(itemSubmitBtn.dataset.busy==='1')return;itemSubmitBtn.dataset.busy='1';itemSubmitBtn.disabled=true;const originalSubmitText=itemSubmitBtn.textContent;itemSubmitBtn.textContent='Menyimpan…';try{const name=itemName.value.trim(),code=itemCode.value.trim().toUpperCase(),activeLocation=itemLocation.value;if(!code){showToast('Kode barang wajib diisi secara manual.');itemCode.focus();return}if(codeIsUsed(code,editingItemId)){showToast('Kode barang sudah digunakan. Masukkan kode lain.');itemCode.focus();return}if(!activeLocation){showToast('Pilih lokasi penyimpanan.');return}const qty=Math.max(0,Number(itemQty.value)||0),unit=itemUnit.value;let photo=editingItemId?itemById(editingItemId)?.photo||'':'';const f=itemPhoto.files[0];if(f){try{photo=await compressImageForStorage(f)}catch(err){showToast('Foto tidak dapat diproses. Coba gunakan foto JPG atau PNG lain.');return}}
  if(editingItemId){const item=itemById(editingItemId);if(!item)return;if(f){/* Foto terkompresi disimpan di Master Barang Pusat agar tersedia lintas perangkat. */}const oldCode=item.code||'',oldName=item.name;item.code=code;item.name=name;item.category=itemCategory.value.trim();item.unit=unit;item.photo=photo;if(item.masterId){try{await window.wmMasterItems.update(oldCode||code,{name,category:itemCategory.value.trim(),unit,photo:photo&&String(photo).startsWith('data:image/')?photo:undefined});}catch(err){showToast(err.message||'Perubahan Master Barang Pusat gagal.');return}}wmSaveSharedCatalogItem(item);const sourceLocationId=editingSourceLocationId||activeLocation;const sourceBalance=db.balances.find(x=>x.itemId===item.id&&x.locationId===sourceLocationId);const oldQty=sourceBalance?.qty||0;if(sourceLocationId!==activeLocation){if(qty>oldQty){showToast(`Jumlah yang dipindahkan melebihi stok asal (${oldQty}).`);itemQty.focus();return;}if(qty>0){if(sourceBalance)sourceBalance.qty-=qty;const targetBalance=db.balances.find(x=>x.itemId===item.id&&x.locationId===activeLocation);if(targetBalance)targetBalance.qty+=qty;else db.balances.push({itemId:item.id,locationId:activeLocation,qty});db.transactions.push({id:uid(),type:'move',itemId:item.id,qty,stockAfter:totalItemStock(item.id),from:locLabel(db.locations.find(l=>l.id===sourceLocationId)),to:locLabel(db.locations.find(l=>l.id===activeLocation)),date:new Date().toISOString(),note:'Pemindahan lokasi melalui edit barang'});}}else{const balance=sourceBalance;const delta=qty-oldQty;if(balance)balance.qty=qty;else if(qty>0)db.balances.push({itemId:item.id,locationId:activeLocation,qty});if(delta!==0)db.transactions.push({id:uid(),type:'adjust',itemId:item.id,qty:Math.abs(delta),stockAfter:totalItemStock(item.id),from:delta<0?locLabel(db.locations.find(l=>l.id===activeLocation)):'',to:delta>0?locLabel(db.locations.find(l=>l.id===activeLocation)):'',date:new Date().toISOString(),note:`Koreksi stok (${delta>0?'+':''}${delta}) saat edit barang`});}if(oldCode!==code&&item.masterId){showToast('Kode barang Master Pusat tidak boleh diubah karena menjadi identitas global.');item.code=oldCode;return}if(oldCode!==code)db.transactions.push({id:uid(),type:'adjust',itemId:item.id,qty:0,stockAfter:totalItemStock(item.id),from:'',to:'',date:new Date().toISOString(),note:`Kode barang diubah dari ${oldCode||'(kosong)'} menjadi ${code}`});itemDialog.close();editingItemId=null;editingSourceLocationId=null;persist();showToast(sourceLocationId!==activeLocation?'Lokasi barang berhasil dipindahkan.':'Perubahan barang berhasil disimpan.');return;}
- const sharedId=document.getElementById('sharedCatalogPick').value;const sharedItem=sharedId?wmReadSharedCatalog().find(x=>x.id===sharedId):null;const newItemId=sharedItem?sharedItem.id:uid();if(sharedItem){photo=sharedItem.photo||'';}else if(!f){showToast('Tambahkan foto barang untuk mendaftarkan Master Barang Pusat.');return}let item;if(sharedItem){item={...sharedItem,createdAt:new Date().toISOString()};}else{try{const master=await window.wmMasterItems.create({code,name,category:itemCategory.value.trim(),unit,photo:photo&&photo.startsWith('data:image/')?photo:''});item={id:master.id,code:master.code,name:master.name,category:master.category||'',unit:master.unit||unit,photo:master.photo||photo,masterId:master.id,createdAt:new Date().toISOString()};}catch(err){showToast(err.message||'Pendaftaran Master Barang Pusat gagal.');return}}if(!db.items.some(x=>x.id===item.id))db.items.push(item);if(!sharedItem)wmSaveSharedCatalogItem(item);if(qty){const b=db.balances.find(x=>x.itemId===item.id&&x.locationId===activeLocation);if(b)b.qty+=qty;else db.balances.push({itemId:item.id,locationId:activeLocation,qty})}db.transactions.push({id:uid(),type:'in',itemId:item.id,qty,from:'',to:locLabel(db.locations.find(l=>l.id===activeLocation)),date:new Date().toISOString(),note:'Pendataan awal'});sessionItems.add(item.id);sessionUnitCount+=qty;itemDialog.close();document.getElementById('sharedCatalogPick').value='';persist();showQr(item.id);showToast(sharedItem?'Barang katalog bersama ditambahkan ke gudang ini.':'Barang tersimpan dan masuk katalog bersama.');}catch(err){console.error(err);showToast('Gagal menyimpan perubahan. Periksa foto dan ruang penyimpanan.')}finally{itemSubmitBtn.dataset.busy='0';itemSubmitBtn.disabled=false;itemSubmitBtn.textContent=originalSubmitText}});
+ const sharedId=document.getElementById('sharedCatalogPick').value;const sharedItem=sharedId?wmReadSharedCatalog().find(x=>x.id===sharedId):null;const newItemId=sharedItem?sharedItem.id:uid();if(sharedItem){photo=sharedItem.photo||'';}else if(!f){showToast('Tambahkan foto barang untuk mendaftarkan Master Barang Pusat.');return}let item;if(sharedItem){item={...sharedItem,createdAt:new Date().toISOString()};}else{try{const master=await window.wmMasterItems.create({code,name,category:itemCategory.value.trim(),unit,photo:photo&&photo.startsWith('data:image/')?photo:''});if(master.status==='PENDING'){itemDialog.close();showToast('Barang berhasil diajukan ke Master Barang Pusat. Stok belum dicatat sampai disetujui Admin Utama.');return;}item={id:master.id,code:master.code,name:master.name,category:master.category||'',unit:master.unit||unit,photo:master.photo||photo,masterId:master.id,createdAt:new Date().toISOString()};}catch(err){showToast(err.message||'Pendaftaran Master Barang Pusat gagal.');return}}if(!db.items.some(x=>x.id===item.id))db.items.push(item);if(!sharedItem)wmSaveSharedCatalogItem(item);if(qty){const b=db.balances.find(x=>x.itemId===item.id&&x.locationId===activeLocation);if(b)b.qty+=qty;else db.balances.push({itemId:item.id,locationId:activeLocation,qty})}db.transactions.push({id:uid(),type:'in',itemId:item.id,qty,from:'',to:locLabel(db.locations.find(l=>l.id===activeLocation)),date:new Date().toISOString(),note:'Pendataan awal'});sessionItems.add(item.id);sessionUnitCount+=qty;itemDialog.close();document.getElementById('sharedCatalogPick').value='';persist();showQr(item.id);showToast(sharedItem?'Barang katalog bersama ditambahkan ke gudang ini.':'Barang tersimpan dan masuk katalog bersama.');}catch(err){console.error(err);showToast('Gagal menyimpan perubahan. Periksa foto dan ruang penyimpanan.')}finally{itemSubmitBtn.dataset.busy='0';itemSubmitBtn.disabled=false;itemSubmitBtn.textContent=originalSubmitText}});
 let editingLocationNameTarget=null;
 function openLocationNameEditor(type,target){
  editingLocationNameTarget={type,target};
@@ -1839,6 +1852,7 @@ function openLocationNameEditor(type,target){
 }
 editLocationForm.addEventListener('submit',e=>{
  e.preventDefault();
+ if(!window.wmRequirePermission('locations'))return;
  if(!editingLocationNameTarget)return;
  const {type,target}=editingLocationNameTarget;
  if(type==='warehouse'){
@@ -1856,7 +1870,7 @@ editLocationForm.addEventListener('submit',e=>{
  }
  editingLocationNameTarget=null;editLocationDialog.close();persist();showToast('Nama lokasi berhasil diperbarui.');
 });
-locationForm.addEventListener('submit',e=>{e.preventDefault();const warehouse=warehouseName.value.trim(),cabinet=cabinetCode.value.trim().toUpperCase(),rack=rackCode.value.trim().toUpperCase();if(db.locations.some(l=>l.warehouse===warehouse&&l.cabinet===cabinet&&l.rack===rack)){showToast('Lokasi tersebut sudah terdaftar.');return}db.locations.push({id:uid(),warehouse,cabinet,rack});locationDialog.close();persist();scanLocation.value=db.locations.at(-1).id;activeLocationLabel.textContent=locLabel(db.locations.at(-1));showToast('Lokasi rak berhasil dibuat.');});
+locationForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequirePermission('locations'))return;const warehouse=warehouseName.value.trim(),cabinet=cabinetCode.value.trim().toUpperCase(),rack=rackCode.value.trim().toUpperCase();if(db.locations.some(l=>l.warehouse===warehouse&&l.cabinet===cabinet&&l.rack===rack)){showToast('Lokasi tersebut sudah terdaftar.');return}db.locations.push({id:uid(),warehouse,cabinet,rack});locationDialog.close();persist();scanLocation.value=db.locations.at(-1).id;activeLocationLabel.textContent=locLabel(db.locations.at(-1));showToast('Lokasi rak berhasil dibuat.');});
 scanLocation.addEventListener('change',()=>{const l=db.locations.find(x=>x.id===scanLocation.value);activeLocationLabel.textContent=l?locLabel(l):'Belum ada lokasi dipilih';sessionItems.clear();sessionUnitCount=0;renderSession()});
 function renderSession(){scanCount.textContent=sessionItems.size;document.getElementById('sessionUnits').textContent=`${sessionUnitCount} unit`;const current=scanLocation.value;const list=db.items.filter(i=>sessionItems.has(i.id));scanSessionList.innerHTML=list.map(i=>`<div class="scan-result"><span class="scan-result-icon">▤</span><span><b>${esc(i.name)}</b><small>${esc(i.code)}</small></span><strong>${locationStock(i.id,current)} ${esc(i.unit||'pcs')}</strong></div>`).join('')||'<div class="mini-empty">Barang yang didaftarkan pada rak ini akan tampil di sini.</div>'}
 manualScanBtn.addEventListener('click',()=>{
@@ -1909,6 +1923,7 @@ async function resolveScannedBarcode(rawValue,barcodeImage=''){
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="button button-primary" id="addMasterItemToWarehouse">＋ Tambahkan ke gudang ini</button></div>`;
     if(item.photo){loadPhoto(item.photo).then(src=>{const im=document.getElementById('masterMatchedItemPhoto');if(im&&src)im.src=src;}).catch(()=>{});}
     document.getElementById('addMasterItemToWarehouse')?.addEventListener('click',()=>{
+      if(!window.wmRequirePermission('inventory'))return;
       if(!db.locations.length){showToast('Buat lokasi gudang dan rak terlebih dahulu.');showView('locations');return}
       const locOptions=db.locations.map((l,i)=>`${i+1}. ${locLabel(l)}`).join('\n');
       const chosen=prompt('Pilih nomor lokasi untuk stok barang ini:\n'+locOptions,'1');
@@ -2308,7 +2323,7 @@ stockInQrPreview.addEventListener('click',()=>{
 });
 
 stockInNewItem.addEventListener('click',()=>{if(!db.locations.length){showToast('Buat lokasi rak terlebih dahulu.');showView('locations');return}showView('transactions');txType.value='in';switchTransactionMode();stockInCode.value='';stockInSetItem(null);stockInName.focus()});
-stockInForm.addEventListener('submit',async e=>{e.preventDefault();const code=stockInCode.value.trim().toUpperCase(),name=stockInName.value.trim(),locationId=stockInLocation.value,qty=Number(stockInQty.value),note=stockInNote.value.trim(),source=stockInSource.value.trim();if(!code||!name||!locationId||!Number.isInteger(qty)||qty<1){showToast('Lengkapi kode, nama barang, lokasi, dan jumlah masuk.');return}let item=stockInMatchedItemId?itemById(stockInMatchedItemId):db.items.find(i=>String(i.code||'').trim().toUpperCase()===code);let photoRef=item?.photo||'';const file=stockInPhoto.files[0];if(!item&&db.items.some(i=>String(i.code||'').trim().toUpperCase()===code)){showToast('Kode barang sudah digunakan.');return}if(!item){if(codeIsUsed(code)){showToast('Kode barang sudah terdaftar. Pilih barang tersebut dari daftar.');return}if(!file){showToast('Tambahkan foto barang baru terlebih dahulu.');return}item={id:uid(),code,name,category:'',unit:'pcs',photo:'',createdAt:new Date().toISOString()};if(!file){showToast('Tambahkan foto barang baru terlebih dahulu.');return}try{const data=await compressImageForStorage(file);const master=await window.wmMasterItems.create({code,name,category:'',unit:'pcs',photo:data});item={...item,...master,photo:data,masterId:master.id};photoRef=data;}catch(err){showToast(err.message||'Pendaftaran Master Barang Pusat gagal.');return}item.photo=photoRef;db.items.push(item);stockInQrPreview.innerHTML='';createQr(stockInQrPreview,item.code||item.id);}else{if(item.name!==name&&stockInName.readOnly===false){showToast('Nama barang terdaftar tidak boleh diubah dari formulir barang masuk.');return}if(file){try{const data=await compressImageForStorage(file);photoRef=await savePhoto(item.id,data);item.photo=photoRef}catch(err){showToast('Foto barang gagal diperbarui.');return}}}const balance=db.balances.find(b=>b.itemId===item.id&&b.locationId===locationId);if(balance)balance.qty+=qty;else db.balances.push({itemId:item.id,locationId,qty});const loc=db.locations.find(l=>l.id===locationId);db.transactions.push({id:uid(),type:'in',itemId:item.id,qty,stockAfter:totalItemStock(item.id),department:source,unit:'',from:'',to:locLabel(loc),date:new Date().toISOString(),note:note||'Barang masuk'});if(source)saveStockInSource(source);if(note){let notes=[];try{notes=JSON.parse(localStorage.getItem('wm-stockin-notes')||'[]')}catch(e){}if(!notes.includes(note)){notes.unshift(note);localStorage.setItem('wm-stockin-notes',JSON.stringify(notes.slice(0,30)))}}persist();stockInForm.reset();stockInSetItem(null);stockInQty.value=1;stockInNotePreset.value='';fillDedicatedStockSelects();showToast('Barang masuk berhasil disimpan. Stok dan riwayat telah diperbarui.')});
+stockInForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission('inventory'))return;const code=stockInCode.value.trim().toUpperCase(),name=stockInName.value.trim(),locationId=stockInLocation.value,qty=Number(stockInQty.value),note=stockInNote.value.trim(),source=stockInSource.value.trim();if(!code||!name||!locationId||!Number.isInteger(qty)||qty<1){showToast('Lengkapi kode, nama barang, lokasi, dan jumlah masuk.');return}let item=stockInMatchedItemId?itemById(stockInMatchedItemId):db.items.find(i=>String(i.code||'').trim().toUpperCase()===code);let photoRef=item?.photo||'';const file=stockInPhoto.files[0];if(!item&&db.items.some(i=>String(i.code||'').trim().toUpperCase()===code)){showToast('Kode barang sudah digunakan.');return}if(!item){if(codeIsUsed(code)){showToast('Kode barang sudah terdaftar. Pilih barang tersebut dari daftar.');return}if(!file){showToast('Tambahkan foto barang baru terlebih dahulu.');return}item={id:uid(),code,name,category:'',unit:'pcs',photo:'',createdAt:new Date().toISOString()};if(!file){showToast('Tambahkan foto barang baru terlebih dahulu.');return}try{const data=await compressImageForStorage(file);const master=await window.wmMasterItems.create({code,name,category:'',unit:'pcs',photo:data});if(master.status==="PENDING"){showToast("Barang berhasil diajukan ke Master Barang Pusat dan menunggu persetujuan Admin Utama. Stok belum dicatat.");stockInForm.reset();stockInSetItem(null);return}item={...item,...master,photo:data,masterId:master.id};photoRef=data;}catch(err){showToast(err.message||'Pendaftaran Master Barang Pusat gagal.');return}item.photo=photoRef;db.items.push(item);stockInQrPreview.innerHTML='';createQr(stockInQrPreview,item.code||item.id);}else{if(item.name!==name&&stockInName.readOnly===false){showToast('Nama barang terdaftar tidak boleh diubah dari formulir barang masuk.');return}if(file){try{const data=await compressImageForStorage(file);photoRef=await savePhoto(item.id,data);item.photo=photoRef}catch(err){showToast('Foto barang gagal diperbarui.');return}}}const balance=db.balances.find(b=>b.itemId===item.id&&b.locationId===locationId);if(balance)balance.qty+=qty;else db.balances.push({itemId:item.id,locationId,qty});const loc=db.locations.find(l=>l.id===locationId);db.transactions.push({id:uid(),type:'in',itemId:item.id,qty,stockAfter:totalItemStock(item.id),department:source,unit:'',from:'',to:locLabel(loc),date:new Date().toISOString(),note:note||'Barang masuk'});if(source)saveStockInSource(source);if(note){let notes=[];try{notes=JSON.parse(localStorage.getItem('wm-stockin-notes')||'[]')}catch(e){}if(!notes.includes(note)){notes.unshift(note);localStorage.setItem('wm-stockin-notes',JSON.stringify(notes.slice(0,30)))}}persist();stockInForm.reset();stockInSetItem(null);stockInQty.value=1;stockInNotePreset.value='';fillDedicatedStockSelects();showToast('Barang masuk berhasil disimpan. Stok dan riwayat telah diperbarui.')});
 stockOutItem.addEventListener('change',()=>{const itemId=stockOutItem.value;stockOutLocation.innerHTML='<option value="">Pilih lokasi</option>'+db.balances.filter(b=>b.itemId===itemId&&b.qty>0).map(b=>{const l=db.locations.find(x=>x.id===b.locationId);return `<option value="${b.locationId}">${esc(locLabel(l))} · ${b.qty} ${esc(itemById(itemId)?.unit||'pcs')}</option>`}).join('')});
 function readSavedStockOutList(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function saveStockOutChoice(key,value){const clean=String(value||'').trim();if(!clean)return;const values=readSavedStockOutList(key);if(!values.some(x=>x.toLowerCase()===clean.toLowerCase())){values.unshift(clean);localStorage.setItem(key,JSON.stringify(values.slice(0,100)))}}
@@ -2324,11 +2339,11 @@ bindSearchableSavedChoice(stockOutDepartment,stockOutDepartmentChoices,'wm-stock
 stockOutDepartment.addEventListener('input',()=>stockOutDepartment.setCustomValidity(''));
 bindSearchableSavedChoice(stockOutUnit,stockOutUnitChoices,'wm-stockout-units');
 stockOutUnit.addEventListener('input',()=>stockOutUnit.setCustomValidity(''));
-stockOutForm.addEventListener('submit',e=>{e.preventDefault();const itemId=stockOutItem.value,locationId=stockOutLocation.value,qty=Number(stockOutQty.value),purpose=stockOutPurpose.value.trim(),department=stockOutDepartment.value.trim(),unit=stockOutUnit.value.trim();if(!department){showToast('Departemen yang menggunakan wajib diisi. Transaksi barang keluar belum dapat disimpan.');stockOutDepartment.setCustomValidity('Departemen wajib diisi.');stockOutDepartment.reportValidity();stockOutDepartment.focus();return}else{stockOutDepartment.setCustomValidity('')}if(!unit){showToast('Unit yang menggunakan wajib diisi. Transaksi barang keluar belum dapat disimpan.');stockOutUnit.setCustomValidity('Unit wajib diisi.');stockOutUnit.reportValidity();stockOutUnit.focus();return}else{stockOutUnit.setCustomValidity('')}if(!itemId||!locationId||!Number.isInteger(qty)||qty<1){showToast('Lengkapi barang, lokasi, dan jumlah keluar.');return}const balance=db.balances.find(b=>b.itemId===itemId&&b.locationId===locationId);if(!balance||balance.qty<qty){showToast('Stok pada lokasi tersebut tidak mencukupi.');return}const item=itemById(itemId),loc=db.locations.find(l=>l.id===locationId);balance.qty-=qty;if(department)saveStockOutChoice('wm-stockout-departments',department);if(unit)saveStockOutChoice('wm-stockout-units',unit);const detail=[department?`Departemen: ${department}`:'',unit?`Unit: ${unit}`:'',purpose?`Penggunaan: ${purpose}`:'',stockOutNote.value.trim()];db.transactions.push({id:uid(),type:'out',itemId,qty,stockAfter:totalItemStock(itemId),department,unit,from:locLabel(loc),to:'',date:new Date().toISOString(),note:detail.filter(Boolean).join(' · ')});persist();stockOutForm.reset();fillDedicatedStockSelects();stockOutLocation.innerHTML='<option value="">Pilih lokasi</option>';stockOutDepartmentChoices.classList.add('hidden');stockOutUnitChoices.classList.add('hidden');showToast('Barang keluar berhasil dicatat. Departemen dan unit tersimpan untuk transaksi berikutnya.')});
-transactionForm.addEventListener('submit',e=>{e.preventDefault();const type=txType.value,itemId=txItem.value,qty=Number(txQty.value),from=txFrom.value,to=txTo.value;if(!itemId||!Number.isInteger(qty)||qty<1){showToast('Pilih barang dan masukkan jumlah bulat minimal 1.');return}if(type==='in'&&!to){showToast('Pilih lokasi tujuan.');return}if(type!=='in'&&!from){showToast('Pilih lokasi asal.');return}if(type==='move'&&!to){showToast('Pilih lokasi tujuan.');return}const item=itemById(itemId),fromLoc=db.locations.find(l=>l.id===from),toLoc=db.locations.find(l=>l.id===to);if(type!=='in'&&locationStock(itemId,from)<qty){showToast('Stok pada lokasi asal tidak mencukupi.');return}if(type==='move'&&from===to){showToast('Lokasi asal dan tujuan harus berbeda.');return}if(type==='in'){const b=db.balances.find(x=>x.itemId===itemId&&x.locationId===to);if(b)b.qty+=qty;else db.balances.push({itemId,locationId:to,qty})}else{db.balances.find(x=>x.itemId===itemId&&x.locationId===from).qty-=qty;if(type==='move'){const b=db.balances.find(x=>x.itemId===itemId&&x.locationId===to);if(b)b.qty+=qty;else db.balances.push({itemId,locationId:to,qty})}}db.transactions.push({id:uid(),type,itemId,qty,stockAfter:totalItemStock(itemId),department:'',unit:'',from:type==='in'?'':locLabel(fromLoc),to:type==='out'?'':locLabel(toLoc),date:new Date().toISOString(),note:txNote.value.trim()});persist();transactionForm.reset();fillTransactionSelects();showToast('Transaksi stok berhasil disimpan.');});
+stockOutForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequirePermission('transactions'))return;const itemId=stockOutItem.value,locationId=stockOutLocation.value,qty=Number(stockOutQty.value),purpose=stockOutPurpose.value.trim(),department=stockOutDepartment.value.trim(),unit=stockOutUnit.value.trim();if(!department){showToast('Departemen yang menggunakan wajib diisi. Transaksi barang keluar belum dapat disimpan.');stockOutDepartment.setCustomValidity('Departemen wajib diisi.');stockOutDepartment.reportValidity();stockOutDepartment.focus();return}else{stockOutDepartment.setCustomValidity('')}if(!unit){showToast('Unit yang menggunakan wajib diisi. Transaksi barang keluar belum dapat disimpan.');stockOutUnit.setCustomValidity('Unit wajib diisi.');stockOutUnit.reportValidity();stockOutUnit.focus();return}else{stockOutUnit.setCustomValidity('')}if(!itemId||!locationId||!Number.isInteger(qty)||qty<1){showToast('Lengkapi barang, lokasi, dan jumlah keluar.');return}const balance=db.balances.find(b=>b.itemId===itemId&&b.locationId===locationId);if(!balance||balance.qty<qty){showToast('Stok pada lokasi tersebut tidak mencukupi.');return}const item=itemById(itemId),loc=db.locations.find(l=>l.id===locationId);balance.qty-=qty;if(department)saveStockOutChoice('wm-stockout-departments',department);if(unit)saveStockOutChoice('wm-stockout-units',unit);const detail=[department?`Departemen: ${department}`:'',unit?`Unit: ${unit}`:'',purpose?`Penggunaan: ${purpose}`:'',stockOutNote.value.trim()];db.transactions.push({id:uid(),type:'out',itemId,qty,stockAfter:totalItemStock(itemId),department,unit,from:locLabel(loc),to:'',date:new Date().toISOString(),note:detail.filter(Boolean).join(' · ')});persist();stockOutForm.reset();fillDedicatedStockSelects();stockOutLocation.innerHTML='<option value="">Pilih lokasi</option>';stockOutDepartmentChoices.classList.add('hidden');stockOutUnitChoices.classList.add('hidden');showToast('Barang keluar berhasil dicatat. Departemen dan unit tersimpan untuk transaksi berikutnya.')});
+transactionForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequirePermission('transactions'))return;const type=txType.value,itemId=txItem.value,qty=Number(txQty.value),from=txFrom.value,to=txTo.value;if(!itemId||!Number.isInteger(qty)||qty<1){showToast('Pilih barang dan masukkan jumlah bulat minimal 1.');return}if(type==='in'&&!to){showToast('Pilih lokasi tujuan.');return}if(type!=='in'&&!from){showToast('Pilih lokasi asal.');return}if(type==='move'&&!to){showToast('Pilih lokasi tujuan.');return}const item=itemById(itemId),fromLoc=db.locations.find(l=>l.id===from),toLoc=db.locations.find(l=>l.id===to);if(type!=='in'&&locationStock(itemId,from)<qty){showToast('Stok pada lokasi asal tidak mencukupi.');return}if(type==='move'&&from===to){showToast('Lokasi asal dan tujuan harus berbeda.');return}if(type==='in'){const b=db.balances.find(x=>x.itemId===itemId&&x.locationId===to);if(b)b.qty+=qty;else db.balances.push({itemId,locationId:to,qty})}else{db.balances.find(x=>x.itemId===itemId&&x.locationId===from).qty-=qty;if(type==='move'){const b=db.balances.find(x=>x.itemId===itemId&&x.locationId===to);if(b)b.qty+=qty;else db.balances.push({itemId,locationId:to,qty})}}db.transactions.push({id:uid(),type,itemId,qty,stockAfter:totalItemStock(itemId),department:'',unit:'',from:type==='in'?'':locLabel(fromLoc),to:type==='out'?'':locLabel(toLoc),date:new Date().toISOString(),note:txNote.value.trim()});persist();transactionForm.reset();fillTransactionSelects();showToast('Transaksi stok berhasil disimpan.');});
 function download(name,data,mime){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500)}
-csvBtn.addEventListener('click',()=>{const rows=[['Kode','Nama barang','Gudang','Lemari','Rak','Jumlah','Satuan']];db.items.forEach(i=>db.balances.filter(b=>b.itemId===i.id).forEach(b=>{const l=db.locations.find(x=>x.id===b.locationId);rows.push([i.code,i.name,l?.warehouse,l?.cabinet,l?.rack,b.qty,i.unit])}));download('laporan-inventaris.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')});
-backupBtn.addEventListener('click',()=>download('backup-warehouse.json',JSON.stringify(db,null,2),'application/json'));
+csvBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('reports.export'))return;const rows=[['Kode','Nama barang','Gudang','Lemari','Rak','Jumlah','Satuan']];db.items.forEach(i=>db.balances.filter(b=>b.itemId===i.id).forEach(b=>{const l=db.locations.find(x=>x.id===b.locationId);rows.push([i.code,i.name,l?.warehouse,l?.cabinet,l?.rack,b.qty,i.unit])}));download('laporan-inventaris.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')});
+backupBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('backup.export'))return;download('backup-warehouse.json',JSON.stringify(db,null,2),'application/json')});
 itemSearch.addEventListener('input',render);document.getElementById('reportSearch')?.addEventListener('input',render);locationFilter.addEventListener('change',render);stockRackFilter.addEventListener('change',render);
 window.addEventListener('online',()=>{syncState.innerHTML='<i></i> Online · data lokal tersimpan';});window.addEventListener('offline',()=>{syncState.innerHTML='<i></i> Offline · data lokal tersimpan';});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
@@ -2391,7 +2406,7 @@ wmRenderWarehouseChoices();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, getIdTokenResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, setDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, setDoc, deleteDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBn-G_An15ZerUYmbzhKEBjHs0JqGyZmeM",
@@ -2402,7 +2417,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.9.1";
+const WM_APP_VERSION = "1.4.10.0";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -2434,16 +2449,127 @@ window.wmActiveDepartments = window.wmActiveDepartments || [];
 const WM_ADMIN_PERMISSION_CATALOG = [
   {id:"dashboard",label:"Ringkasan",detail:"Melihat ringkasan workspace"},
   {id:"inventory",label:"Inventaris",detail:"Melihat dan mengelola katalog barang"},
+  {id:"inventory.delete",label:"Hapus barang",detail:"Menghapus barang dari inventaris"},
   {id:"crossStock",label:"Stok antar-gudang",detail:"Melihat ringkasan stok lintas gudang"},
   {id:"scan",label:"Scan inventaris",detail:"Menggunakan pemindaian barang"},
   {id:"locations",label:"Lokasi gudang",detail:"Mengelola lokasi penyimpanan"},
+  {id:"locations.delete",label:"Hapus lokasi",detail:"Menghapus lokasi penyimpanan"},
   {id:"transactions",label:"Transaksi stok",detail:"Melihat dan mencatat pergerakan stok"},
   {id:"shipping",label:"Pengiriman",detail:"Mengelola pengiriman antar-gudang"},
   {id:"receiving",label:"Penerimaan",detail:"Memproses penerimaan barang"},
   {id:"reports",label:"Laporan",detail:"Melihat laporan inventaris"},
+  {id:"reports.export",label:"Ekspor laporan CSV",detail:"Mengunduh laporan stok dalam format CSV"},
+  {id:"transactions.export",label:"Ekspor transaksi",detail:"Mengunduh data transaksi atau snapshot Excel"},
+  {id:"backup.export",label:"Cadangkan data",detail:"Membuat backup sesuai lingkup departemen atau Admin Utama"},
   {id:"departments",label:"Departemen",detail:"Mengelola data departemen"},
   {id:"employeeApprovals",label:"Persetujuan karyawan",detail:"Meninjau permintaan akun"}
 ];
+// Permission Engine v1.4.10.0 — client-side guard layer.
+// Firestore Rules/Custom Claims enforcement remains a separate v1.5.0.0 migration.
+window.wmAccessContext = null;
+let wmAccessUnsubscribers = [];
+const WM_ADMIN_ONLY_PERMISSIONS = new Set(["departments","employeeApprovals"]);
+const WM_VIEW_PERMISSION_MAP = {
+  dashboard:"dashboard", inventory:"inventory", crossStock:"crossStock",
+  scan:"scan", locations:"locations", transactions:"transactions",
+  stockIn:"inventory", stockOut:"transactions", shipping:"shipping",
+  receiving:"receiving", reports:"reports", departments:"departments",
+  employeeApprovals:"employeeApprovals", adminCenter:"adminCenter"
+};
+window.wmViewPermissionMap = WM_VIEW_PERMISSION_MAP;
+function wmResetAccessContext(){
+  wmAccessUnsubscribers.forEach(unsub=>{try{unsub()}catch(e){}});
+  wmAccessUnsubscribers=[];
+  window.wmAccessContext=null;
+}
+function wmBuildAccessContext(profile, department, group){
+  if(profile.role==="SUPER_ADMIN") return {
+    uid:profile.uid, role:"SUPER_ADMIN", departmentId:null,
+    departmentName:"Admin Utama", permissions:["*"], verifiedAt:Date.now()
+  };
+  if(!["EMPLOYEE","ADMIN_GUDANG"].includes(profile.role)) throw new Error("Role akun tidak didukung.");
+  if(profile.status!=="APPROVED") throw new Error("Akun belum disetujui.");
+  if(!profile.departmentId || !department || department.status!=="ACTIVE") throw new Error("Departemen akun tidak aktif atau belum ditetapkan.");
+  if(!department.adminGroupId) throw new Error("Departemen belum memiliki grup izin aktif. Hubungi Admin Utama.");
+  if(!group || group.status!=="ACTIVE") throw new Error("Grup izin departemen tidak ditemukan atau tidak aktif.");
+  const permissions=[...new Set(Array.isArray(group.permissions)?group.permissions:[])].filter(id=>!WM_ADMIN_ONLY_PERMISSIONS.has(id));
+  return {
+    uid:profile.uid, role:profile.role, departmentId:profile.departmentId,
+    departmentName:profile.departmentName||department.name||"",
+    groupId:department.adminGroupId, permissions, verifiedAt:Date.now()
+  };
+}
+async function wmResolveAccessContext(user, suppliedProfile){
+  if(!user) throw new Error("Sesi login tidak ditemukan.");
+  if(await wmIsAdminUser(user)){
+    const adminProfile=suppliedProfile||{uid:user.uid,role:"SUPER_ADMIN",status:"APPROVED"};
+    if(adminProfile.role!=="SUPER_ADMIN"||adminProfile.status!=="APPROVED") throw new Error("Profil Admin Utama tidak valid.");
+    const context=wmBuildAccessContext({...adminProfile,uid:user.uid});
+    window.wmAccessContext=context;
+    return context;
+  }
+  const profile=suppliedProfile||((await getDoc(doc(firestore,"users",user.uid))).data());
+  if(!profile) throw new Error("Profil pengguna tidak ditemukan.");
+  if(!["EMPLOYEE","ADMIN_GUDANG"].includes(profile.role)) throw new Error("Role akun tidak diizinkan.");
+  if(profile.status!=="APPROVED") throw new Error("Akun belum disetujui.");
+  if(!profile.departmentId) throw new Error("Akun harus ditugaskan ke satu departemen.");
+  const deptSnap=await getDoc(doc(firestore,"departments",profile.departmentId));
+  if(!deptSnap.exists()) throw new Error("Departemen akun tidak ditemukan.");
+  const department=deptSnap.data();
+  if(department.status!=="ACTIVE") throw new Error("Departemen akun tidak aktif.");
+  if(profile.departmentName && department.name!==profile.departmentName) throw new Error("Nama departemen akun berubah. Hubungi Admin Utama.");
+  if(!department.adminGroupId) throw new Error("Departemen belum memiliki grup izin aktif.");
+  const groupSnap=await getDoc(doc(firestore,"adminGroups",department.adminGroupId));
+  if(!groupSnap.exists()) throw new Error("Grup izin departemen tidak ditemukan.");
+  const context=wmBuildAccessContext({...profile,uid:user.uid},department,groupSnap.data());
+  window.wmAccessContext=context;
+  wmWatchAccessContext(user.uid,profile.departmentId,department.adminGroupId);
+  return context;
+}
+function wmWatchAccessContext(uid,departmentId,groupId){
+  wmAccessUnsubscribers.forEach(unsub=>{try{unsub()}catch(e){}});
+  wmAccessUnsubscribers=[];
+  const invalidate=reason=>{
+    const current=window.wmAccessContext;
+    if(current && current.uid===uid){
+      current.permissions=[];
+      current.invalidReason=reason;
+      current.verifiedAt=0;
+      window.wmAccessContext=current;
+      showToast("Izin operasional berubah atau tidak dapat diverifikasi. Muat ulang sesi sebelum melanjutkan.");
+    }
+  };
+  wmAccessUnsubscribers.push(onSnapshot(doc(firestore,"departments",departmentId),snap=>{
+    if(!snap.exists()||snap.data().status!=="ACTIVE"||snap.data().adminGroupId!==groupId) invalidate("department-access-changed");
+  },()=>invalidate("department-access-unavailable")));
+  wmAccessUnsubscribers.push(onSnapshot(doc(firestore,"adminGroups",groupId),snap=>{
+    if(!snap.exists()||snap.data().status!=="ACTIVE") invalidate("group-disabled");
+    else if(window.wmAccessContext?.uid===uid){
+      const current=window.wmAccessContext;
+      window.wmAccessContext=wmBuildAccessContext({uid,role:current.role,status:"APPROVED",departmentId,departmentName:current.departmentName}, {status:"ACTIVE",adminGroupId:groupId,name:current.departmentName}, snap.data());
+    }
+  },()=>invalidate("group-unavailable")));
+}
+window.wmHasPermission=function(permissionId){
+  if(!auth.currentUser) return true; // Offline prototype preview only; no authenticated account.
+  const context=window.wmAccessContext;
+  if(!context || context.uid!==auth.currentUser.uid) return false;
+  if(context.role==="SUPER_ADMIN") return true;
+  if(!navigator.onLine || !context.verifiedAt || context.invalidReason) return false;
+  return context.permissions.includes(permissionId);
+};
+window.wmRequirePermission=function(permissionId){
+  if(window.wmHasPermission(permissionId)) return true;
+  showToast("Akses ditolak. Izin "+permissionId+" tidak tersedia atau belum dapat diverifikasi.");
+  return false;
+};
+window.wmCanAccessDepartment=function(departmentId){
+  if(!auth.currentUser) return true;
+  const context=window.wmAccessContext;
+  if(!context || context.uid!==auth.currentUser.uid || !navigator.onLine || !context.verifiedAt) return false;
+  return context.role==="SUPER_ADMIN" || context.departmentId===departmentId;
+};
+
 let wmAdminGroupsCache = [];
 let wmAdminGroupEditingId = null;
 const wmAdminGroupsCollection = collection(firestore,"adminGroups");
@@ -2533,7 +2659,7 @@ wmAdminAccountRows?.addEventListener("click",async event=>{
   }finally{button.disabled=false;}
 });
 
-function wmOpenAdminCenter(){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){showToast("Pusat Kendali hanya tersedia untuk Admin Utama.");return}const gate=document.getElementById("wmOfflinePreviewGate"),app=document.getElementById("wmAppShell");if(gate){gate.classList.remove("active");gate.style.setProperty("display","none","important")}if(app){app.style.setProperty("display","block","important");app.style.visibility="visible";app.style.opacity="1"}showView("adminCenter");wmLoadAdminGroups();wmLoadAdminAccounts()}
+function wmOpenAdminCenter(){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){showToast("Pusat Kendali hanya tersedia untuk Admin Utama.");return}const gate=document.getElementById("wmOfflinePreviewGate"),app=document.getElementById("wmAppShell");if(gate){gate.classList.remove("active");gate.style.setProperty("display","none","important")}if(app){app.style.setProperty("display","block","important");app.style.visibility="visible";app.style.opacity="1"}showView("adminCenter");wmLoadAdminGroups();wmLoadAdminAccounts();window.wmLoadPendingMasterItems?.()}
 document.getElementById("wmOpenAdminCenterFromGate")?.addEventListener("click",wmOpenAdminCenter);
 document.getElementById("wmAdminCenterBack")?.addEventListener("click",()=>showView("dashboard"));
 
@@ -2633,6 +2759,7 @@ function wmStartTransferListener(departmentId){
   attach("fromDepartmentId",false);
 }
 async function wmCreateInterwarehouseTransfer(shipment,outTransactions){
+  if(!window.wmRequirePermission('shipping'))throw new Error('Izin pengiriman tidak tersedia.');
   if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error("Cloud gudang asal belum tersambung.");
   if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi stok sebelumnya selesai, lalu coba kirim kembali.");
   const fromId=wmCloudSyncState.departmentId,toId=wmDeptIdByName(shipment.to);
@@ -2667,6 +2794,7 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions){
   return result.payload;
 }
 async function wmReceiveInterwarehouseTransfer(transferId,receiveItems,receiveNote,locationByItem){
+  if(!window.wmRequirePermission('receiving'))throw new Error('Izin penerimaan tidak tersedia.');
   if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error("Cloud gudang tujuan belum tersambung.");
   if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi stok sebelumnya selesai, lalu coba terima kembali.");
   const departmentId=wmCloudSyncState.departmentId;
@@ -2712,6 +2840,7 @@ async function wmReceiveInterwarehouseTransfer(transferId,receiveItems,receiveNo
 }
 
 async function wmReportInterwarehouseDifference(transferId,receiveItems,receiveNote){
+  if(!window.wmRequirePermission('receiving'))throw new Error('Izin penerimaan tidak tersedia.');
   if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error("Cloud gudang tujuan belum tersambung.");
   const ref=doc(firestore,"interwarehouseTransfers",transferId),departmentId=wmCloudSyncState.departmentId;
   await runTransaction(firestore,async tx=>{
@@ -2724,6 +2853,7 @@ async function wmReportInterwarehouseDifference(transferId,receiveItems,receiveN
 
 
 async function wmCreateShortageFollowup(originalId,additionalNote=""){
+  if(!window.wmRequirePermission('shipping'))throw new Error('Izin pengiriman tidak tersedia.');
  const departmentId=wmCloudSyncState.departmentId;if(!wmCloudSyncState.active||!departmentId)throw new Error("Cloud gudang pengirim belum tersambung.");
  const originalRef=doc(firestore,"interwarehouseTransfers",originalId);
  const stateRef=doc(firestore,"departments",departmentId,"cloudState","current");
@@ -2760,6 +2890,7 @@ async function wmCreateShortageFollowup(originalId,additionalNote=""){
  });
 }
 async function wmProposeShortageClosure(originalId,reason){
+  if(!window.wmRequirePermission('shipping'))throw new Error('Izin pengiriman tidak tersedia.');
  const departmentId=wmCloudSyncState.departmentId;
  if(!wmCloudSyncState.active||!departmentId)throw new Error("Cloud gudang pengirim belum tersambung.");
  if(!reason||!reason.trim())throw new Error("Keterangan barang habis wajib diisi.");
@@ -2803,6 +2934,7 @@ async function wmProposeShortageClosure(originalId,reason){
  return result;
 }
 async function wmDecideShortageClosure(originalId,approved,reason){
+  if(!window.wmRequirePermission('receiving'))throw new Error('Izin penerimaan tidak tersedia.');
  const ref=doc(firestore,"interwarehouseTransfers",originalId),departmentId=wmCloudSyncState.departmentId;
  await runTransaction(firestore,async tx=>{const s=await tx.get(ref);if(!s.exists())throw new Error("Pengiriman tidak ditemukan.");const d=s.data();if(d.toDepartmentId!==departmentId)throw new Error("Hanya gudang penerima yang dapat memutuskan.");if(d.status!=="Menunggu persetujuan penerima")throw new Error("Tidak ada usulan yang menunggu persetujuan.");tx.update(ref,{status:approved?"Selesai - tanpa pengiriman":"Proses tindak lanjut",resolutionStatus:approved?"Selesai tanpa pengiriman":"Ditolak penerima",receiverDecision:approved?"Disetujui":"Ditolak",receiverNote:reason||"",resolvedAt:approved?new Date().toISOString():null,updatedAt:serverTimestamp()})});
 }
@@ -2864,7 +2996,8 @@ async function wmCurrentApprovedProfile(){
   const snap=await getDoc(doc(firestore,"users",u.uid));
   if(!snap.exists()) throw new Error("Profil karyawan tidak ditemukan.");
   const p=snap.data();
-  if(p.status!=="APPROVED"||p.role!=="EMPLOYEE") throw new Error("Akun belum disetujui untuk menggunakan Master Barang.");
+  if(p.status!=="APPROVED"||!["EMPLOYEE","ADMIN_GUDANG"].includes(p.role)) throw new Error("Akun belum disetujui untuk menggunakan Master Barang.");
+  if(!window.wmRequirePermission("inventory")) throw new Error("Izin inventaris tidak tersedia.");
   return {uid:u.uid,role:p.role,departmentId:p.departmentId,departmentName:p.departmentName};
 }
 async function wmGetMasterItem(code){
@@ -2884,13 +3017,13 @@ async function wmCreateMasterItem(payload){
   if(!code||!name) throw new Error("Kode dan nama barang wajib diisi.");
   if(photo && (!photo.startsWith("data:image/jpeg;base64,") || photo.length>90000)) throw new Error("Foto master harus JPEG dan maksimal sekitar 60 KB.");
   const ref=doc(firestore,"masterItems",wmMasterDocId(code));
-  const record={code,name,category,unit,photo,createdBy:profile.uid,createdByRole:profile.role,departmentId:profile.departmentId,departmentName:profile.departmentName,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  const record={code,name,category,unit,photo,status:profile.role==="SUPER_ADMIN"?"APPROVED":"PENDING",createdBy:profile.uid,createdByRole:profile.role,departmentId:profile.departmentId,departmentName:profile.departmentName,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
   await runTransaction(firestore,async tx=>{
     const existing=await tx.get(ref);
     if(existing.exists()) throw new Error("Kode barang sudah terdaftar di Master Barang Pusat. Gunakan barang yang sudah ada.");
     tx.set(ref,record);
   });
-  return {id:ref.id,code,name,category,unit,photo};
+  return {id:ref.id,code,name,category,unit,photo,status:record.status};
 }
 async function wmUpdateMasterItem(code,payload){
   const profile=await wmCurrentApprovedProfile();
@@ -2904,7 +3037,55 @@ async function wmUpdateMasterItem(code,payload){
   await updateDoc(ref,updates);
   return {id:ref.id,...snap.data(),...updates};
 }
-window.wmMasterItems={get:wmGetMasterItem,create:wmCreateMasterItem,update:wmUpdateMasterItem};
+async function wmApproveMasterItem(code){
+  const profile=await wmCurrentApprovedProfile();
+  if(profile.role!=="SUPER_ADMIN") throw new Error("Hanya Admin Utama yang boleh menyetujui Master Barang Pusat.");
+  const ref=doc(firestore,"masterItems",wmMasterDocId(code));
+  const snap=await getDoc(ref);
+  if(!snap.exists()) throw new Error("Master barang tidak ditemukan.");
+  if(snap.data().status!=="PENDING") throw new Error("Barang tidak berstatus PENDING.");
+  await updateDoc(ref,{status:"APPROVED",approvedAt:serverTimestamp(),approvedBy:profile.uid,updatedAt:serverTimestamp(),updatedBy:profile.uid});
+  return {id:ref.id,...snap.data(),status:"APPROVED"};
+}
+async function wmDeleteMasterItem(code){
+  const profile=await wmCurrentApprovedProfile();
+  if(profile.role!=="SUPER_ADMIN") throw new Error("Hanya Admin Utama yang boleh menghapus Master Barang Pusat.");
+  const ref=doc(firestore,"masterItems",wmMasterDocId(code));
+  const snap=await getDoc(ref);
+  if(!snap.exists()) throw new Error("Master barang tidak ditemukan.");
+  await deleteDoc(ref);
+  return {id:ref.id,deleted:true};
+}
+window.wmMasterItems={get:wmGetMasterItem,create:wmCreateMasterItem,update:wmUpdateMasterItem,approve:wmApproveMasterItem,delete:wmDeleteMasterItem};
+
+async function wmLoadPendingMasterItems(){
+  const rows=document.getElementById("wmMasterPendingRows"),count=document.getElementById("wmMasterPendingCount"),message=document.getElementById("wmMasterPendingMessage");
+  if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){if(message)message.textContent="Akses ditolak. Hanya Admin Utama yang dapat meninjau pengajuan.";return}
+  if(rows)rows.innerHTML='<tr><td colspan="8" class="empty-cell">Memuat pengajuan…</td></tr>';
+  if(message)message.textContent="Membaca daftar pengajuan dari Master Barang Pusat…";
+  try{
+    const snapshot=await getDocs(query(collection(firestore,"masterItems"),where("status","==","PENDING")));
+    const pending=snapshot.docs.map(item=>({id:item.id,...item.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+    if(count)count.textContent=String(pending.length);
+    if(!rows)return;
+    rows.replaceChildren();
+    if(!pending.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=8;td.className="empty-cell";td.textContent="Tidak ada pengajuan yang menunggu persetujuan.";tr.appendChild(td);rows.appendChild(tr);}
+    pending.forEach(item=>{
+      const tr=document.createElement("tr");
+      const created=item.createdAt?.toDate?item.createdAt.toDate().toLocaleString("id-ID"):"—";
+      const values=[item.code||item.id,item.name||"—",item.category||"—",item.unit||"pcs",item.createdByRole||"—",item.departmentName||item.departmentId||"—",created];
+      values.forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td)});
+      const action=document.createElement("td"),approve=document.createElement("button"),remove=document.createElement("button");
+      approve.type=remove.type="button";approve.className="button button-primary";approve.textContent="Setujui";approve.style.marginRight="6px";remove.className="button button-secondary";remove.textContent="Hapus";
+      approve.addEventListener("click",async()=>{if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){showToast("Akses ditolak.");return}if(!confirm(`Setujui Master Barang ${item.code||item.id} — ${item.name||""}?`))return;approve.disabled=remove.disabled=true;try{await wmApproveMasterItem(item.code||item.id);showToast("Master Barang berhasil disetujui. Pengaju dapat mencatat stok masuk.");await wmLoadPendingMasterItems()}catch(error){showToast(error.message||"Persetujuan gagal.");approve.disabled=remove.disabled=false}});
+      remove.addEventListener("click",async()=>{if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){showToast("Akses ditolak.");return}if(!confirm(`Hapus pengajuan ${item.code||item.id} — ${item.name||""}? Tindakan ini tidak dapat dibatalkan.`))return;approve.disabled=remove.disabled=true;try{await wmDeleteMasterItem(item.code||item.id);showToast("Pengajuan Master Barang dihapus.");await wmLoadPendingMasterItems()}catch(error){showToast(error.message||"Penghapusan gagal.");approve.disabled=remove.disabled=false}});
+      action.append(approve,remove);tr.appendChild(action);rows.appendChild(tr);
+    });
+    if(message)message.textContent=`Berhasil memuat ${pending.length} pengajuan pending.`;
+  }catch(error){console.error("Load pending Master Barang failed:",error);if(rows)rows.innerHTML='<tr><td colspan="8" class="empty-cell">Pengajuan tidak dapat dimuat. Periksa koneksi dan akses Firestore Admin Utama.</td></tr>';if(count)count.textContent="—";if(message)message.textContent=`Gagal membaca pengajuan (${error?.code||"error"}).`;}
+}
+window.wmLoadPendingMasterItems=wmLoadPendingMasterItems;
+document.getElementById("wmMasterPendingRefresh")?.addEventListener("click",wmLoadPendingMasterItems);
 
 const authGate = document.getElementById("wmAuthGate");
 const offlineGate = document.getElementById("wmOfflinePreviewGate");
@@ -2991,6 +3172,35 @@ function wmOpenAdminDepartmentWorkspace(){
   if(app){app.style.setProperty("display","block","important");app.style.visibility="visible";app.style.opacity="1";}
   const warehouse=document.getElementById("profileWarehouse");if(warehouse)warehouse.textContent="Administrasi · Semua Departemen";
   showView("departments");
+}
+async function wmPrepareDepartments(){
+  if(window.wmIsSuperAdmin!==true || window.wmEmployeeSession || !wmDepartmentAdminReady){
+    wmDepartmentMsg("Sesi Admin Utama tidak valid. Silakan login kembali.",true);
+    return;
+  }
+  wmDepartmentGroupsReady=false;
+  wmDepartmentDataReady=false;
+  wmDepartmentRows.innerHTML='<tr><td colspan="5">Memuat grup dan departemen...</td></tr>';
+  try{
+    const snapshot=await getDocs(wmAdminGroupsCollection);
+    wmAdminGroupsCache=snapshot.docs.map(item=>({id:item.id,...item.data()}));
+    wmAdminRenderGroups();
+    wmDepartmentGroupsReady=true;
+    if(typeof wmRenderAdminAccounts==="function")wmRenderAdminAccounts();
+    wmRenderDepartmentGroupOptions();
+    const departmentsLoaded = await wmLoadDepartments();
+    if (!departmentsLoaded) {
+      wmDepartmentMsg("Daftar departemen gagal dimuat. Muat ulang sebelum menyimpan.",true);
+    }
+  }catch(error){
+    console.error("Prepare department workspace failed:",error);
+    wmDepartmentGroupsReady=false;
+    wmDepartmentDataReady=false;
+    wmAdminGroupsCache=[];
+    wmRenderDepartmentGroupOptions();
+    wmDepartmentRows.innerHTML='<tr><td colspan="5">Grup hak akses gagal dimuat. Departemen tidak dapat diproses sampai koneksi pulih.</td></tr>';
+    wmDepartmentMsg("Gagal memuat grup hak akses dari Firestore. Coba muat ulang.",true);
+  }
 }
 function wmReturnToAdminWarehousePicker(){
   if(window.wmIsSuperAdmin!==true || window.wmEmployeeSession)return;
@@ -3318,11 +3528,14 @@ wmApprovalRows.addEventListener("click",async event=>{
 });
 
 let wmDepartmentAdminReady = false;
+let wmDepartmentGroupsReady = false;
+let wmDepartmentDataReady = false;
 let wmDepartmentsCache = [];
 let wmDepartmentEditingId = null;
 const wmDepartmentCollection = collection(firestore, "departments");
 const wmDepartmentForm = document.getElementById("wmDepartmentForm");
 const wmDepartmentName = document.getElementById("wmDepartmentName");
+const wmDepartmentAdminGroup = document.getElementById("wmDepartmentAdminGroup");
 const wmDepartmentRows = document.getElementById("wmDepartmentRows");
 const wmDepartmentMessage = document.getElementById("wmDepartmentMessage");
 const wmDepartmentSave = document.getElementById("wmDepartmentSave");
@@ -3345,6 +3558,24 @@ function wmDepartmentDate(value) {
   const date = value.toDate ? value.toDate() : new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("id-ID",{day:"2-digit",month:"short",year:"numeric"}).format(date);
 }
+function wmRenderDepartmentGroupOptions(selectedId = "") {
+  if (!wmDepartmentAdminGroup) return;
+  const selected = String(selectedId || "");
+  const groups = Array.isArray(wmAdminGroupsCache) ? wmAdminGroupsCache : [];
+  const activeGroups = groups.filter(item => item.status === "ACTIVE");
+  let options = '<option value="">— Belum ditetapkan —</option>';
+  options += activeGroups.map(item =>
+    `<option value="${wmDepartmentEscape(item.id)}">${wmDepartmentEscape(item.name || "(Tanpa nama)")}</option>`
+  ).join("");
+  const selectedGroup = selected ? groups.find(item => item.id === selected) : null;
+  if (selected && selectedGroup && selectedGroup.status !== "ACTIVE") {
+    options += `<option value="${wmDepartmentEscape(selected)}" disabled>${wmDepartmentEscape(selectedGroup.name || "(Tanpa nama)")} (Nonaktif)</option>`;
+  } else if (selected && !selectedGroup) {
+    options += `<option value="${wmDepartmentEscape(selected)}" disabled>Grup tidak ditemukan</option>`;
+  }
+  wmDepartmentAdminGroup.innerHTML = options;
+  wmDepartmentAdminGroup.value = selected;
+}
 function wmResetDepartmentForm() {
   wmDepartmentEditingId = null;
   wmDepartmentForm.reset();
@@ -3355,14 +3586,17 @@ function wmResetDepartmentForm() {
 }
 function wmRenderDepartments() {
   if (!wmDepartmentsCache.length) {
-    wmDepartmentRows.innerHTML = '<tr><td colspan="4">Belum ada departemen. Tambahkan departemen pertama di atas.</td></tr>';
+    wmDepartmentRows.innerHTML = '<tr><td colspan="5">Belum ada departemen. Tambahkan departemen pertama di atas.</td></tr>';
     return;
   }
   const sorted = [...wmDepartmentsCache].sort((a,b) => String(a.name||"").localeCompare(String(b.name||""),"id"));
   wmDepartmentRows.innerHTML = sorted.map(item => {
     const active = item.status !== "INACTIVE";
+    const group = wmAdminGroupsCache.find(row => row.id === item.adminGroupId);
+    const groupName = group?.name || item.adminGroupName || (item.adminGroupId ? "Grup tidak ditemukan" : "Belum ditetapkan");
     return `<tr>
       <td><strong>${wmDepartmentEscape(item.name || "(Tanpa nama)")}</strong></td>
+      <td>${wmDepartmentEscape(groupName)}</td>
       <td><span class="wm-dept-status ${active?"wm-dept-active":"wm-dept-inactive"}">${active?"Aktif":"Nonaktif"}</span></td>
       <td>${wmDepartmentDate(item.createdAt)}</td>
       <td><div class="wm-dept-actions">
@@ -3373,18 +3607,25 @@ function wmRenderDepartments() {
   }).join("");
 }
 async function wmLoadDepartments() {
+  wmDepartmentDataReady = false;
   if (!wmDepartmentAdminReady) {
-    wmDepartmentRows.innerHTML = '<tr><td colspan="4">Akses Admin Utama diperlukan.</td></tr>';
-    return;
+    wmDepartmentsCache = [];
+    wmDepartmentRows.innerHTML = '<tr><td colspan="5">Akses Admin Utama diperlukan.</td></tr>';
+    return false;
   }
-  wmDepartmentRows.innerHTML = '<tr><td colspan="4">Memuat data departemen…</td></tr>';
+  wmDepartmentRows.innerHTML = '<tr><td colspan="5">Memuat data departemen…</td></tr>';
   try {
     const snapshot = await getDocs(wmDepartmentCollection);
     wmDepartmentsCache = snapshot.docs.map(item => ({id:item.id,...item.data()}));
     wmRenderDepartments();
+    wmDepartmentDataReady = true;
+    return true;
   } catch (error) {
     console.error("Load departments error:", error);
-    wmDepartmentRows.innerHTML = '<tr><td colspan="4">Gagal memuat departemen. Periksa koneksi dan Firestore Rules.</td></tr>';
+    wmDepartmentDataReady = false;
+    wmDepartmentsCache = [];
+    wmDepartmentRows.innerHTML = '<tr><td colspan="5">Gagal memuat departemen. Periksa koneksi dan Firestore Rules.</td></tr>';
+    return false;
   }
 }
 wmDepartmentForm.addEventListener("submit", async event => {
@@ -3395,24 +3636,53 @@ wmDepartmentForm.addEventListener("submit", async event => {
   if (wmDepartmentsCache.some(item => String(item.name||"").toLocaleLowerCase("id-ID") === name.toLocaleLowerCase("id-ID") && item.id !== wmDepartmentEditingId)) {
     return wmDepartmentMsg("Nama departemen tersebut sudah tersedia.", true);
   }
+  if (!wmDepartmentGroupsReady) {
+    return wmDepartmentMsg("Daftar grup belum berhasil dimuat. Muat ulang sebelum menyimpan.", true);
+  }
+  if (!wmDepartmentDataReady) {
+    return wmDepartmentMsg("Daftar departemen belum berhasil dimuat. Muat ulang sebelum menyimpan.", true);
+  }
+  const selectedGroupId = wmDepartmentAdminGroup.value;
+  const selectedGroup = selectedGroupId ? wmAdminGroupsCache.find(item => item.id === selectedGroupId && item.status === "ACTIVE") : null;
+  const existingDepartment = wmDepartmentEditingId
+    ? wmDepartmentsCache.find(item => item.id === wmDepartmentEditingId)
+    : null;
+  const keepExistingGroup = Boolean(
+    existingDepartment &&
+    existingDepartment.adminGroupId &&
+    selectedGroupId === existingDepartment.adminGroupId
+  );
+  if (selectedGroupId && !selectedGroup && !keepExistingGroup) {
+    return wmDepartmentMsg("Grup baru harus aktif dan tersedia. Grup lama yang nonaktif hanya dapat dipertahankan.", true);
+  }
+  const wasEditing = Boolean(wmDepartmentEditingId);
+  const groupData = {
+    adminGroupId: selectedGroup?.id || (keepExistingGroup ? existingDepartment.adminGroupId : ""),
+    adminGroupName: selectedGroup?.name || (keepExistingGroup ? (existingDepartment.adminGroupName || "") : "")
+  };
   wmDepartmentSave.disabled = true;
   wmDepartmentMsg("Menyimpan ke Firebase…");
   try {
     if (wmDepartmentEditingId) {
       await updateDoc(doc(firestore,"departments",wmDepartmentEditingId), {
-        name, updatedAt:serverTimestamp(), updatedBy:auth.currentUser.uid
+        name, ...groupData, updatedAt:serverTimestamp(), updatedBy:auth.currentUser.uid
       });
       wmDepartmentMsg("Nama departemen berhasil diperbarui.");
     } else {
       await addDoc(wmDepartmentCollection, {
-        name, status:"ACTIVE", createdAt:serverTimestamp(),
+        name, ...groupData, status:"ACTIVE", createdAt:serverTimestamp(),
         updatedAt:serverTimestamp(), createdBy:auth.currentUser.uid
       });
       wmDepartmentMsg("Departemen berhasil ditambahkan.");
     }
     wmResetDepartmentForm();
-    await wmLoadDepartments();
-    wmDepartmentMsg(wmDepartmentEditingId ? "Departemen berhasil diperbarui." : "Data departemen berhasil disimpan.");
+    wmRenderDepartmentGroupOptions();
+    const departmentsReloaded = await wmLoadDepartments();
+    if (!departmentsReloaded) {
+      wmDepartmentMsg("Data berhasil disimpan, tetapi daftar departemen gagal dimuat ulang. Tekan Muat ulang sebelum melanjutkan.",true);
+      return;
+    }
+    wmDepartmentMsg(wasEditing ? "Departemen berhasil diperbarui." : "Data departemen berhasil disimpan.");
   } catch (error) {
     console.error("Save department error:",error);
     wmDepartmentMsg("Gagal menyimpan departemen. Periksa koneksi dan Firestore Rules.",true);
@@ -3421,7 +3691,7 @@ wmDepartmentForm.addEventListener("submit", async event => {
   }
 });
 wmDepartmentCancel.addEventListener("click",wmResetDepartmentForm);
-document.getElementById("wmDepartmentRefresh").addEventListener("click",wmLoadDepartments);
+document.getElementById("wmDepartmentRefresh").addEventListener("click",wmPrepareDepartments);
 wmDepartmentRows.addEventListener("click",async event=>{
   const button=event.target.closest("button[data-dept-action]");
   if(!button||!wmDepartmentAdminReady)return;
@@ -3430,6 +3700,7 @@ wmDepartmentRows.addEventListener("click",async event=>{
   if(button.dataset.deptAction==="edit"){
     wmDepartmentEditingId=item.id;
     wmDepartmentName.value=item.name||"";
+    wmRenderDepartmentGroupOptions(item.adminGroupId || "");
     document.getElementById("wmDepartmentFormTitle").textContent="Ubah departemen";
     wmDepartmentSave.textContent="Simpan Perubahan";
     wmDepartmentCancel.hidden=false;
@@ -3446,7 +3717,11 @@ wmDepartmentRows.addEventListener("click",async event=>{
     await updateDoc(doc(firestore,"departments",item.id),{
       status:nextStatus,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid
     });
-    await wmLoadDepartments();
+    const departmentsReloaded = await wmLoadDepartments();
+    if (!departmentsReloaded) {
+      wmDepartmentMsg(`Status departemen "${item.name}" berhasil diperbarui, tetapi daftar gagal dimuat ulang. Tekan Muat ulang sebelum melanjutkan.`,true);
+      return;
+    }
     wmDepartmentMsg(`Departemen "${item.name}" sekarang ${nextStatus==="ACTIVE"?"aktif":"nonaktif"}.`);
   }catch(error){
     console.error("Department status update error:",error);
@@ -3511,6 +3786,8 @@ loginForm.addEventListener("submit", async (event) => {
       }
       window.wmEmployeeSession = null;
       window.wmIsSuperAdmin = true;
+      wmResetAccessContext();
+      window.wmAccessContext = wmBuildAccessContext({uid:result.user.uid,role:"SUPER_ADMIN",status:"APPROVED"});
       document.body.classList.remove("wm-employee-mode");
       applyAdminProfile(profile, result.user);
       try {
@@ -3529,9 +3806,9 @@ loginForm.addEventListener("submit", async (event) => {
       return;
     }
 
-    if (profile.role !== "EMPLOYEE") {
+    if (!["EMPLOYEE","ADMIN_GUDANG"].includes(profile.role)) {
       await signOut(auth);
-      setMessage(loginMessage, "Akun ini tidak memiliki role karyawan yang diizinkan.");
+      setMessage(loginMessage, "Akun ini tidak memiliki role operasional yang diizinkan.");
       return;
     }
     if (profile.status !== "APPROVED") {
@@ -3556,6 +3833,14 @@ loginForm.addEventListener("submit", async (event) => {
       setMessage(loginMessage, "Departemen akun tidak aktif atau datanya berubah. Hubungi Admin Utama.");
       return;
     }
+    try {
+      await wmResolveAccessContext(result.user, profile);
+    } catch (accessError) {
+      wmResetAccessContext();
+      await signOut(auth);
+      setMessage(loginMessage, accessError.message || "Izin departemen belum dapat diverifikasi.");
+      return;
+    }
 
     window.wmIsSuperAdmin = false;
     try {
@@ -3573,7 +3858,7 @@ loginForm.addEventListener("submit", async (event) => {
     document.body.classList.add("wm-employee-mode");
     window.wmEmployeeSession = {
       uid: result.user.uid,
-      role: "EMPLOYEE",
+      role: profile.role,
       departmentId: profile.departmentId,
       departmentName: profile.departmentName
     };
@@ -3618,6 +3903,7 @@ logoutButton?.addEventListener("click", async () => {
     wmDepartmentAdminReady = false;
     wmEmployeeApprovalReady = false;
     window.wmEmployeeSession = null;
+    wmResetAccessContext();
     window.wmIsSuperAdmin = false;
     window.wmActiveDepartmentNames = []; window.wmActiveDepartments=[];
     wmStopAdminMonitor();

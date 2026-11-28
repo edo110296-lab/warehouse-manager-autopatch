@@ -1,0 +1,55 @@
+{
+  "product": "Warehouse Manager",
+  "from_version": "1.4.9.1",
+  "to_version": "1.4.10.0",
+  "release_status": "PATCHED_COPY_NOT_DEPLOYED",
+  "patch_scope": [
+    "Add client-side permission context resolved from approved user profile, active department, department.adminGroupId and ACTIVE adminGroups document.",
+    "Support ADMIN_GUDANG role on login and Master Barang profile path.",
+    "Add fail-closed permission helpers and live listeners for department/group changes.",
+    "Guard inventory, stock-out, transaction, location, shipping, receiving, CSV export and JSON backup handlers.",
+    "Set new non-admin Master Barang records to PENDING and expose Admin-only approve/delete APIs.",
+    "Bump app version and service-worker cache namespace to 1.4.10.0.",
+    "Add Admin Utama-only pending Master Barang review UI with explicit approve/delete actions and PENDING-only query.",
+    "Add entry-point permission guards for opening item dialogs and adding a central master item to local warehouse inventory; restrict central-master item editing to Admin Utama."
+  ],
+  "changed_files": [
+    "public/index.html",
+    "public/sw.js",
+    "tools/test_permission_v1.4.10.0.js",
+    "audit-reports/permission-audit-v1.4.10.0.json",
+    "audit-reports/permission-audit-v1.4.10.0.txt",
+    "PATCH-MANIFEST-v1.4.10.0.json",
+    "RELEASE-NOTES-v1.4.10.0.md",
+    "audit-reports/patch-validation-v1.4.10.0.json"
+  ],
+  "not_changed": [
+    ".firebaserc",
+    "firebase.json",
+    "Firestore Rules documents",
+    "deployment scripts",
+    "rollback scripts",
+    "public/manifest.webmanifest",
+    "public/icons",
+    "public/index.html.v1.4.10.0-prepatch"
+  ],
+  "guardrails": {
+    "firestore_reads_or_writes_executed": false,
+    "firestore_rules_changed": false,
+    "git_commit_created": false,
+    "git_push_performed": false,
+    "deployment_performed": false
+  },
+  "sha256": {
+    "public/index.html": "af9d8ad32d18079c825c4b93839ef12a78e398e007f2a9d67989c17137f4a8d3",
+    "public/sw.js": "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4",
+    "public/index.html.v1.4.10.0-prepatch": "82b636eda903bef13257fac1b024ee392e626cbbb28c598bd8cf8dad64561bfd"
+  },
+  "known_gaps": [
+    "Client-side guards are not server-side authorization; Firestore Rules and Custom Claims remain required for v1.5.0.0.",
+    "The static audit reports runtime enforcement as requiring manual handler-by-handler verification; it does not prove complete coverage.",
+    "The current app profile flow still relies on the existing Admin identity compatibility path; migration to custom claims is deferred.",
+    "No browser end-to-end tests or live Firebase tests were run; the approval queue requires authorized Admin Utama Firestore access at runtime.",
+    "Automated browser smoke testing did not complete because headless Chromium timed out; no interactive runtime result is claimed."
+  ]
+}

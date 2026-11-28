@@ -1,0 +1,1032 @@
+{
+  "generatedAt": "2026-11-28T15:54:16.728Z",
+  "project": "wm1473-git",
+  "audit": "Warehouse Manager Permission Management v1.4.10.0 - Integrated Static Audit",
+  "mode": "READ_ONLY_STATIC_ANALYSIS",
+  "note": "Pola statis membantu pemetaan source; bukan bukti runtime atau Rules Firebase live.",
+  "counts": {
+    "INFO": 11,
+    "HIGH": 1,
+    "MEDIUM": 1
+  },
+  "findings": [
+    {
+      "level": "INFO",
+      "area": "Roles",
+      "title": "Role SUPER_ADMIN",
+      "status": "TERDETEKSI",
+      "detail": "15 kemunculan literal pada kode aplikasi.",
+      "evidence": []
+    },
+    {
+      "level": "HIGH",
+      "area": "Roles",
+      "title": "Role ADMIN_GUDANG",
+      "status": "TERDETEKSI",
+      "detail": "4 kemunculan literal pada kode aplikasi.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Roles",
+      "title": "Role EMPLOYEE",
+      "status": "TERDETEKSI",
+      "detail": "10 kemunculan literal pada kode aplikasi.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Login",
+      "title": "Firebase Auth sign-in",
+      "status": "TERDETEKSI",
+      "detail": "1 pola ditemukan.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Login",
+      "title": "Auth state listener",
+      "status": "TIDAK TERDETEKSI",
+      "detail": "0 pola ditemukan.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Login",
+      "title": "User profile read",
+      "status": "TERDETEKSI",
+      "detail": "3 pola ditemukan.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Login",
+      "title": "Approved profile validation",
+      "status": "TERDETEKSI",
+      "detail": "6 pola ditemukan.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Login",
+      "title": "Department validation",
+      "status": "TERDETEKSI",
+      "detail": "69 pola ditemukan.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Permission Catalog",
+      "title": "Deklarasi katalog permission",
+      "status": "TERDETEKSI",
+      "detail": "Pencarian deklarasi katalog; bukan validasi bahwa seluruh izin benar-benar diterapkan.",
+      "evidence": []
+    },
+    {
+      "level": "MEDIUM",
+      "area": "Runtime Enforcement",
+      "title": "Pola pemeriksaan izin runtime",
+      "status": "TERDETEKSI - PERLU TELUSUR",
+      "detail": "32 kemunculan pola yang dikenal. Keberadaan pola saja tidak membuktikan seluruh handler terlindungi.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Group Source",
+      "title": "Pemuatan grup dan departemen",
+      "status": "TERDETEKSI",
+      "detail": "Pola fetch grup: true; pola fetch departemen: true. Ini belum membuktikan grup pengguna login diterapkan sebagai sumber izin.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Navigation",
+      "title": "Pemetaan view",
+      "status": "TERDETEKSI",
+      "detail": "12 nama view dari atribut data-view; showView: true.",
+      "evidence": []
+    },
+    {
+      "level": "INFO",
+      "area": "Firestore Rules",
+      "title": "Rules lokal",
+      "status": "TERDETEKSI",
+      "detail": "5 dokumen lokal ditemukan. Skrip tidak mengakses atau memverifikasi Rules live.",
+      "evidence": []
+    }
+  ],
+  "patchPlan": [
+    {
+      "priority": 1,
+      "area": "Authentication & Roles",
+      "task": "Implementasikan dukungan role ADMIN_GUDANG pada validasi profil dan login; pertahankan alur Admin Utama dan Employee.",
+      "validation": "Uji login tiap role, status APPROVED, departemen aktif, dan penolakan profil tidak valid."
+    },
+    {
+      "priority": 2,
+      "area": "Department Group Source",
+      "task": "Gunakan departments/{departmentId}.adminGroupId sebagai satu-satunya sumber grup operasional; validasi grup ACTIVE dan permission array.",
+      "validation": "Uji grup aktif, nonaktif, hilang, tidak ditetapkan, dan kegagalan listener/fetch."
+    },
+    {
+      "priority": 3,
+      "area": "Runtime Permission Enforcement",
+      "task": "Bangun helper permission fail-closed dan terapkan pada navigasi serta setiap handler operasi terlindungi.",
+      "validation": "Uji izin ditolak pada UI dan handler; jangan hanya menyembunyikan tombol."
+    },
+    {
+      "priority": 4,
+      "area": "Special Access Policies",
+      "task": "Pertahankan Admin Utama penuh; Employee/Admin Gudang Cross Stock baca-saja; employeeApprovals dan departments khusus Admin Utama.",
+      "validation": "Uji matriks role Ã— permission Ã— operasi baca/tulis."
+    },
+    {
+      "priority": 5,
+      "area": "Legacy Group Metadata",
+      "task": "Hentikan penggunaan users.adminGroupId untuk otorisasi; pertahankan metadata lama sementara untuk kompatibilitas dan audit.",
+      "validation": "Pastikan perubahan metadata akun tidak mengubah izin operasional."
+    },
+    {
+      "priority": 6,
+      "area": "Data Operations & Regression",
+      "task": "Audit seluruh create/update/delete/export/backup/transaction handler dan terapkan pemeriksaan izin yang sesuai.",
+      "validation": "Uji alur stok, lokasi, transaksi, pengiriman, penerimaan, laporan, backup, dan Master Barang Pusat."
+    },
+    {
+      "priority": 7,
+      "area": "Cache & Failure Handling",
+      "task": "Pastikan kegagalan pemuatan grup/profil mengosongkan state otorisasi dan menolak operasi terlindungi.",
+      "validation": "Simulasikan offline, permission-denied, data grup hilang, dan perubahan grup saat sesi aktif."
+    }
+  ],
+  "inventory": [
+    {
+      "type": "file",
+      "file": "ADMIN-ACCOUNT-GROUP-ASSIGNMENT-SCHEMA-v1.4.9.0.md",
+      "bytes": 1448
+    },
+    {
+      "type": "file",
+      "file": "ADMIN-GROUP-SCHEMA-v1.4.8.0.md",
+      "bytes": 1506
+    },
+    {
+      "type": "file",
+      "file": "FIRESTORE_RULES_CLOUD_CROSS_STOCK_v1.4.5.txt",
+      "bytes": 11586
+    },
+    {
+      "type": "file",
+      "file": "FIRESTORE_RULES_CLOUD_SYNC_v1.3.0.txt",
+      "bytes": 6426
+    },
+    {
+      "type": "file",
+      "file": "FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.4.txt",
+      "bytes": 10465
+    },
+    {
+      "type": "file",
+      "file": "FIRESTORE_RULES_MASTER_BARANG_PUSAT.txt",
+      "bytes": 6426
+    },
+    {
+      "type": "file",
+      "file": "FIRESTORE_RULES_PENDAFTARAN.txt",
+      "bytes": 6426
+    },
+    {
+      "type": "file",
+      "file": "PANDUAN.txt",
+      "bytes": 5136
+    },
+    {
+      "type": "file",
+      "file": "PANDUAN_PUBLIKASI_HOSTING_PWA_v1.4.7.2.txt",
+      "bytes": 1757
+    },
+    {
+      "type": "file",
+      "file": "PANDUAN_v1.4.2_PERMISSIONS_FIX.txt",
+      "bytes": 1937
+    },
+    {
+      "type": "file",
+      "file": "PANDUAN_v1.4.3_NOTIFIKASI_PENERIMA.txt",
+      "bytes": 1403
+    },
+    {
+      "type": "file",
+      "file": "PANDUAN_v1.4.4_CLOUD_FOLLOWUP.txt",
+      "bytes": 1903
+    },
+    {
+      "type": "file",
+      "file": "PANDUAN_v1.4.5_CROSS_STOCK_CLOUD.txt",
+      "bytes": 2537
+    },
+    {
+      "type": "file",
+      "file": "PANDUAN_v1.4.7_TINDAK_LANJUT_KEKURANGAN.txt",
+      "bytes": 2067
+    },
+    {
+      "type": "file",
+      "file": "PATCH-MANIFEST-v1.4.10.0.json",
+      "bytes": 2740
+    },
+    {
+      "type": "file",
+      "file": "PATCH-MANIFEST.json",
+      "bytes": 2366
+    },
+    {
+      "type": "file",
+      "file": "README_AUTO_UPDATE.md",
+      "bytes": 5068
+    },
+    {
+      "type": "file",
+      "file": "RELEASE-NOTES-v1.4.10.0.md",
+      "bytes": 1644
+    },
+    {
+      "type": "file",
+      "file": "RELEASE-NOTES-v1.4.7.4.md",
+      "bytes": 1510
+    },
+    {
+      "type": "file",
+      "file": "RELEASE-NOTES-v1.4.8.0.md",
+      "bytes": 1493
+    },
+    {
+      "type": "file",
+      "file": "RELEASE-NOTES-v1.4.9.0.md",
+      "bytes": 1381
+    },
+    {
+      "type": "file",
+      "file": "RELEASE-NOTES-v1.4.9.1.md",
+      "bytes": 1370
+    },
+    {
+      "type": "file",
+      "file": "firebase.json",
+      "bytes": 606
+    },
+    {
+      "type": "file",
+      "file": "public/index.html",
+      "bytes": 381564
+    },
+    {
+      "type": "file",
+      "file": "public/sw.js",
+      "bytes": 1343
+    },
+    {
+      "type": "file",
+      "file": "tools/audit_permission_v1.4.10.0.js",
+      "bytes": 14423
+    },
+    {
+      "type": "file",
+      "file": "tools/test_permission_v1.4.10.0.js",
+      "bytes": 3449
+    },
+    {
+      "type": "source-structure",
+      "htmlBytes": 381564,
+      "inlineScriptBlocks": 8,
+      "scriptCodeBytes": 260822,
+      "externalScriptTags": 2
+    },
+    {
+      "type": "permission-id",
+      "id": "dashboard",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "inventory",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "inventory.delete",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "crossStock",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "scan",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "locations",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "locations.delete",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "transactions",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "shipping",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "receiving",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "reports",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "reports.export",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "transactions.export",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "backup.export",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "departments",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "permission-id",
+      "id": "employeeApprovals",
+      "status": "TERDETEKSI"
+    },
+    {
+      "type": "enforcement-pattern",
+      "label": "wmHasPermission",
+      "count": 1
+    },
+    {
+      "type": "enforcement-pattern",
+      "label": "wmAdminHasPermission",
+      "count": 0
+    },
+    {
+      "type": "enforcement-pattern",
+      "label": "wmRequirePermission",
+      "count": 30
+    },
+    {
+      "type": "enforcement-pattern",
+      "label": "generic hasPermission",
+      "count": 0
+    },
+    {
+      "type": "enforcement-pattern",
+      "label": "permission membership check",
+      "count": 1
+    },
+    {
+      "type": "enforcement-pattern",
+      "label": "permission Set lookup",
+      "count": 0
+    },
+    {
+      "type": "group-source",
+      "label": "Department adminGroupId field",
+      "count": 20
+    },
+    {
+      "type": "group-source",
+      "label": "Department adminGroupName field",
+      "count": 6
+    },
+    {
+      "type": "group-source",
+      "label": "Admin groups collection",
+      "count": 5
+    },
+    {
+      "type": "group-source",
+      "label": "Department collection",
+      "count": 28
+    },
+    {
+      "type": "group-source",
+      "label": "Active group status",
+      "count": 9
+    },
+    {
+      "type": "group-source",
+      "label": "Group permissions array",
+      "count": 8
+    },
+    {
+      "type": "group-source",
+      "label": "Legacy user group metadata",
+      "count": 5
+    },
+    {
+      "type": "code-map",
+      "label": "function declaration",
+      "count": 181,
+      "samples": [
+        "wmReadSharedCatalog",
+        "wmSaveSharedCatalogItem",
+        "wmRefreshSharedCatalog",
+        "loadDb",
+        "persist",
+        "openPhotoDb",
+        "savePhotoToDb",
+        "readPhotoFromDb",
+        "savePhoto",
+        "loadPhoto",
+        "uid",
+        "esc",
+        "locLabel",
+        "itemById",
+        "totalStock",
+        "formatTransactionDate",
+        "locationStock",
+        "totalItemStock",
+        "savedStockInSources",
+        "saveStockInSource",
+        "showToast",
+        "fillDedicatedStockSelects",
+        "wmWarehouseKey",
+        "wmAllWarehouseNames",
+        "wmDepartmentNamesForCrossStock",
+        "wmInitCrossStockWarehouseFilter",
+        "wmReadWarehouseDb",
+        "wmWriteWarehouseDb",
+        "wmIsAdminCrossStock",
+        "wmRenderCrossStock",
+        "wmCloseCrossEditDialog",
+        "wmOpenCrossEditDialog",
+        "showView",
+        "transferSave",
+        "noticeSave",
+        "noticeRead",
+        "migrateResolutionApprovals",
+        "warehouseDb",
+        "warehouseDbSave",
+        "currentWarehouseDb",
+        "normalizeShipCode",
+        "findShipItemByCode",
+        "applyShipItemCode",
+        "startShipCamera",
+        "stopShipCamera",
+        "shipItemOptions",
+        "addShipItemRow",
+        "updateShipRow",
+        "fillShippingForm",
+        "updateShipAvailable",
+        "renderShipList",
+        "renderShipHistoryDetail",
+        "createShortageShipment",
+        "closeShortageWithoutShipment",
+        "renderResolutionRequests",
+        "collectShipPlan",
+        "openShipConfirmation",
+        "commitShipPlan",
+        "visibleIncoming",
+        "renderRecvList",
+        "selectedShipment",
+        "findReceivingItem",
+        "autoReceivingLocation",
+        "renderRecvAutoLocations",
+        "renderRecvDetail",
+        "updateRecvTotal",
+        "collectReceive",
+        "addReceivedStock",
+        "initInterwarehouse",
+        "makeOptions",
+        "compareLocationNames",
+        "renderLocationBrowser",
+        "render",
+        "fillItemLocationSelect",
+        "openItemDialog",
+        "openEditItemDialog",
+        "codeIsUsed",
+        "createQr",
+        "compressImageForStorage",
+        "openLocationNameEditor",
+        "renderSession",
+        "renderBarcodeLookupResult",
+        "resolveScannedBarcode",
+        "runManualBarcodeLookup",
+        "decodeQrFromCanvas",
+        "processCapturedImage",
+        "stopCamera",
+        "showQr",
+        "safeDownloadName",
+        "downloadDataUrl",
+        "openMediaPreview",
+        "openPhotoPreview",
+        "openQrPreview",
+        "fillTransactionSelects",
+        "switchTransactionMode",
+        "stockInShowPhoto",
+        "stockInSetItem",
+        "stockInResolveCurrentCode",
+        "stockInMediaFileBase",
+        "readSavedStockOutList"
+      ]
+    },
+    {
+      "type": "code-map",
+      "label": "arrow function",
+      "count": 13,
+      "samples": [
+        "activeWarehouseName",
+        "allWarehouseNames",
+        "decodeQr",
+        "detect",
+        "fmt",
+        "escXml",
+        "colName",
+        "crcTable",
+        "crc32",
+        "u16",
+        "renderChoices",
+        "invalidate",
+        "attach"
+      ]
+    },
+    {
+      "type": "code-map",
+      "label": "event listener",
+      "count": 158,
+      "samples": [
+        "click",
+        "click",
+        "change",
+        "submit",
+        "click",
+        "input",
+        "change",
+        "wm-active-departments-updated",
+        "wm-cross-stock-cloud-updated",
+        "wm-cross-stock-cloud-error",
+        "toggle",
+        "toggle",
+        "toggle",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "change",
+        "input",
+        "click",
+        "keydown",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "input",
+        "click",
+        "click",
+        "click",
+        "click",
+        "change",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "change",
+        "input",
+        "submit",
+        "submit",
+        "submit",
+        "change",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "keydown",
+        "click",
+        "change",
+        "change",
+        "click",
+        "click",
+        "click",
+        "click",
+        "click",
+        "change",
+        "input",
+        "change",
+        "blur",
+        "change",
+        "change",
+        "change",
+        "click",
+        "click",
+        "click",
+        "submit"
+      ]
+    },
+    {
+      "type": "code-map",
+      "label": "inline event attribute",
+      "count": 2,
+      "samples": [
+        "/div>`; inventoryGrid.querySelectorAll('[data-showqr]').forEach(b=>b.onclick=()=>showQr(b.dataset.showqr));inventoryGrid.querySelectorAll('",
+        "owqr));inventoryGrid.querySelectorAll('[data-edititem]').forEach(b=>b.onclick=()=>openEditItemDialog(b.dataset.edititem));inventoryGrid.quer"
+      ]
+    },
+    {
+      "type": "code-map",
+      "label": "data action attribute",
+      "count": 18,
+      "samples": [
+        "t-actions\"><button type=\"button\" class=\"text-button rack-edit-button\" data-edit-rack-location=\"${esc(l.id)}\">Edit nama rak</button><button t",
+        "</button><button type=\"button\" class=\"text-button rack-delete-button\" data-delete-rack-location=\"${esc(l.id)}\">Hapus rak</button></div>`:''}",
+        "(item.unit||'pcs')}</strong><button type=\"button\" class=\"text-button\" data-edit-rack-item=\"${esc(item.id)}\" data-rack-id=\"${esc(l.id)}\">Edit",
+        "ass=\"location-edit-actions\"><button type=\"button\" class=\"text-button\" data-edit-warehouse=\"${esc(g.warehouse)}\">Edit gudang</button><button",
+        "ouse)}\">Edit gudang</button><button type=\"button\" class=\"text-button\" data-edit-cabinet=\"${esc(g.key)}\">Edit lemari</button><button type=\"bu",
+        "utton><button type=\"button\" class=\"text-button cabinet-delete-button\" data-delete-cabinet=\"${esc(g.key)}\">Hapus lemari</button></div>`:''}</",
+        ":wrap;padding-top:10px\"><button class=\"text-button\" style=\"padding:0\" data-edititem=\"${i.id}\">✎ Edit barang</button><button class=\"text-butt",
+        "it||'pcs')}</b></td><td><button class=\"text-button\" style=\"padding:0\" data-edit-rack-stock=\"${i.id}\" data-rack-id=\"${rackId}\">✎ Edit stok /",
+        "on type=\"button\" class=\"button button-secondary transaction-view-btn\" data-transaction-view=\"${esc(g.item.id)}\">View</button></td></tr>`;",
+        "on type=\"button\" class=\"button button-secondary transaction-view-btn\" data-transaction-view=\"${esc(t.itemId)}\">View</button></td></tr>`}).jo",
+        "gth?matches.map(v=>`<button type=\"button\" class=\"saved-choice-option\" data-saved-choice=\"${esc(v)}\">${esc(v)}</button>`).join(''):`<div clas",
+        "ss=\"wm-admin-group-actions\"><button class=\"text-button\" type=\"button\" data-admin-group-edit=\"${group.id}\">Edit</button><button class=\"text-b",
+        "=\"${group.id}\">Edit</button><button class=\"text-button\" type=\"button\" data-admin-group-toggle=\"${group.id}\">${group.status===\"ACTIVE\"?\"Nonak",
+        "</select></td><td><button class=\"button button-primary\" type=\"button\" data-admin-account-save=\"${wmAdminAccountEscape(user.id)}\">Simpan</but",
+        "<td><div class=\"wm-approval-actions\"> <button type=\"button\" data-approval-action=\"approve\" data-approval-uid=\"${wmApprovalEscape(i",
+        "rovalEscape(item.id)}\">Setujui</button> <button type=\"button\" data-approval-action=\"reject\" data-approval-uid=\"${wmApprovalEscape(it",
+        "<td><div class=\"wm-dept-actions\"> <button type=\"button\" data-dept-action=\"edit\" data-dept-id=\"${wmDepartmentEscape(item.id)}\">",
+        "partmentEscape(item.id)}\">Ubah</button> <button type=\"button\" data-dept-action=\"toggle\" data-dept-id=\"${wmDepartmentEscape(item.id)}"
+      ]
+    },
+    {
+      "type": "navigation-map",
+      "views": [
+        "dashboard",
+        "inventory",
+        "crossStock",
+        "scan",
+        "locations",
+        "transactions",
+        "shipping",
+        "receiving",
+        "reports",
+        "departments",
+        "employeeApprovals",
+        "adminCenter"
+      ],
+      "showViewDetected": true
+    },
+    {
+      "type": "data-operation",
+      "label": "Firestore read",
+      "count": 26,
+      "evidence": [
+        "window.wmAccessContext=context; return context; } const profile=suppliedProfile||((await getDoc(doc(firestore,\"users\",user.uid))).data()); if(!profile) throw new Error(\"Profil pengguna ti",
+        ".departmentId) throw new Error(\"Akun harus ditugaskan ke satu departemen.\"); const deptSnap=await getDoc(doc(firestore,\"departments\",profile.departmentId)); if(!deptSnap.exists()) throw new Error(",
+        "dminGroupId) throw new Error(\"Departemen belum memiliki grup izin aktif.\"); const groupSnap=await getDoc(doc(firestore,\"adminGroups\",department.adminGroupId)); if(!groupSnap.exists()) throw new Er",
+        "dapat diverifikasi. Muat ulang sesi sebelum melanjutkan.\"); } }; wmAccessUnsubscribers.push(onSnapshot(doc(firestore,\"departments\",departmentId),snap=>{ if(!snap.exists()||snap.data().stat",
+        "cess-changed\"); },()=>invalidate(\"department-access-unavailable\"))); wmAccessUnsubscribers.push(onSnapshot(doc(firestore,\"adminGroups\",groupId),snap=>{ if(!snap.exists()||snap.data().status!==",
+        "AdminGroupMessage(wmAdminGroupsMessage,\"Memuat definisi grup dari Firestore…\");try{const snap=await getDocs(wmAdminGroupsCollection);wmAdminGroupsCache=snap.docs.map(item=>({id:item.id,...item.data()}",
+        "ML='<tr><td colspan=\"6\" class=\"empty-cell\">Memuat akun…</td></tr>'; try{ const snapshot=await getDocs(collection(firestore,\"users\")); wmAdminAccountsCache=snapshot.docs.map(item=>({id:item.i",
+        "CloudSyncState.active=true; wmStartTransferListener(departmentId); wmCloudSyncState.unsubscribe=onSnapshot(ref,snap=>{ if(!snap.exists())return; const data=snap.data(),version=Number(data.",
+        "ry(collection(firestore,\"interwarehouseTransfers\"),where(field,\"==\",departmentId)); const unsub=onSnapshot(q,snap=>{ const newlyArrived=[]; snap.docChanges().forEach(change=>{",
+        "const stateRef=doc(firestore,\"departments\",department.id,\"stockView\",\"current\"); const unsub=onSnapshot(stateRef,async snap=>{ if(!snap.exists()){ delete window.wmCrossStockCloudD",
+        "id)){ backfillStarted.add(department.id); try{ const fullSnap=await getDoc(doc(firestore,\"departments\",department.id,\"cloudState\",\"current\")); if(fullSnap.e",
+        "n {uid:u.uid,role:\"SUPER_ADMIN\",departmentId:null,departmentName:\"Admin Utama\"}; const snap=await getDoc(doc(firestore,\"users\",u.uid)); if(!snap.exists()) throw new Error(\"Profil karyawan tidak di",
+        "oUpperCase(); if(!normalized) return null; await wmCurrentApprovedProfile(); const snap=await getDoc(doc(firestore,\"masterItems\",wmMasterDocId(normalized))); return snap.exists()?{id:snap.id,.",
+        "r Barang Pusat.\"); const ref=doc(firestore,\"masterItems\",wmMasterDocId(code)); const snap=await getDoc(ref); if(!snap.exists()) throw new Error(\"Master barang tidak ditemukan.\"); const updates",
+        "r Barang Pusat.\"); const ref=doc(firestore,\"masterItems\",wmMasterDocId(code)); const snap=await getDoc(ref); if(!snap.exists()) throw new Error(\"Master barang tidak ditemukan.\"); if(snap.data(",
+        "r Barang Pusat.\"); const ref=doc(firestore,\"masterItems\",wmMasterDocId(code)); const snap=await getDoc(ref); if(!snap.exists()) throw new Error(\"Master barang tidak ditemukan.\"); await deleteD",
+        "e.textContent=\"Membaca daftar pengajuan dari Master Barang Pusat…\"; try{ const snapshot=await getDocs(query(collection(firestore,\"masterItems\"),where(\"status\",\"==\",\"PENDING\"))); const pendin",
+        "HTML='<tr><td colspan=\"5\">Memuat grup dan departemen...</td></tr>'; try{ const snapshot=await getDocs(wmAdminGroupsCollection); wmAdminGroupsCache=snapshot.docs.map(item=>({id:item.id,...ite",
+        ".textContent = \"Mengambil daftar departemen aktif dari server.\"; try { const snapshot = await getDocs(query(collection(firestore, \"departments\"), where(\"status\", \"==\", \"ACTIVE\"))); wmActiveD",
+        "Rows.innerHTML='<tr><td colspan=\"6\">Memuat permintaan…</td></tr>'; try { const snapshot=await getDocs(collection(firestore,\"users\")); wmApprovalCache=snapshot.docs.map(item=>({id:item.id,...",
+        "rHTML = '<tr><td colspan=\"5\">Memuat data departemen…</td></tr>'; try { const snapshot = await getDocs(wmDepartmentCollection); wmDepartmentsCache = snapshot.docs.map(item => ({id:item.id,...",
+        "epts.forEach(dep=>{const ref=doc(firestore,\"departments\",dep.id,\"cloudState\",\"current\");const unsub=onSnapshot(ref,snap=>{if(!snap.exists()){wmAdminMonitorData.set(dep.id,null);wmRenderAdminMonitor();",
+        "const result = await signInWithEmailAndPassword(auth, email, password); const snap = await getDoc(doc(firestore, \"users\", result.user.uid)); if (!snap.exists()) { await signOut(auth",
+        "applyAdminProfile(profile, result.user); try { const activeDepartmentSnapshot = await getDocs(query(collection(firestore, \"departments\"), where(\"status\", \"==\", \"ACTIVE\"))); windo",
+        "akun belum ditetapkan. Hubungi Admin Utama.\"); return; } const departmentSnap = await getDoc(doc(firestore, \"departments\", profile.departmentId)); if (!departmentSnap.exists() || dep",
+        "return; } window.wmIsSuperAdmin = false; try { const activeDepartments = await getDocs(query(collection(firestore, \"departments\"), where(\"status\", \"==\", \"ACTIVE\"))); window."
+      ]
+    },
+    {
+      "type": "data-operation",
+      "label": "Firestore create/update",
+      "count": 12,
+      "evidence": [
+        "status||\"ACTIVE\",updatedAt:now,updatedBy:auth.currentUser?.uid||\"\"};if(wmAdminGroupEditingId){await setDoc(doc(firestore,\"adminGroups\",wmAdminGroupEditingId),payload,{merge:true});wmAdminGroupMessage(",
+        "dminGroupFormMessage,\"Grup berhasil diperbarui.\")}else{const ref=doc(wmAdminGroupsCollection);await setDoc(ref,{...payload,createdAt:now,createdBy:auth.currentUser?.uid||\"\"});wmAdminGroupMessage(wmAdm",
+        "xt===\"ACTIVE\"?\"Aktifkan\":\"Nonaktifkan\"} grup ${group.name}?`))return;toggle.disabled=true;try{await setDoc(doc(firestore,\"adminGroups\",group.id),{status:next,updatedAt:serverTimestamp(),updatedBy:auth",
+        "name}” kepada akun ${user.fullName||user.email}?`))return; button.disabled=true; try{ await updateDoc(doc(firestore,\"users\",uid),{adminGroupId:group.id,adminGroupName:group.name,adminGroupAssi",
+        ".exists()){ const full=JSON.parse(fullSnap.data().payload||\"{}\"); await setDoc(stateRef,{payload:JSON.stringify(wmStockViewPayload(full)),writerId:\"admin-stock-view-backfil",
+        "hoto).length>90000)) throw new Error(\"Foto master harus JPEG dan maksimal sekitar 60 KB.\"); await updateDoc(ref,updates); return {id:ref.id,...snap.data(),...updates}; } async function wmApproveMa",
+        "); if(snap.data().status!==\"PENDING\") throw new Error(\"Barang tidak berstatus PENDING.\"); await updateDoc(ref,{status:\"APPROVED\",approvedAt:serverTimestamp(),approvedBy:profile.uid,updatedAt:serve",
+        "us:\"PENDING\", createdAt:serverTimestamp(), updatedAt:serverTimestamp() }; await setDoc(doc(firestore,\"users\",createdUser.uid),profile); stage=\"AUTH_SIGNOUT\"; setRegisterMe",
+        ";} else {update.rejectedAt=serverTimestamp();update.rejectedBy=auth.currentUser.uid;} await updateDoc(doc(firestore,\"users\",uid),update); await wmLoadEmployeeApprovals(); wmApprovalMsg",
+        "; wmDepartmentMsg(\"Menyimpan ke Firebase…\"); try { if (wmDepartmentEditingId) { await updateDoc(doc(firestore,\"departments\",wmDepartmentEditingId), { name, ...groupData, updatedA",
+        "d }); wmDepartmentMsg(\"Nama departemen berhasil diperbarui.\"); } else { await addDoc(wmDepartmentCollection, { name, ...groupData, status:\"ACTIVE\", createdAt:serverTimest",
+        "n ingin ${actionText} departemen \"${item.name}\"?`))return; button.disabled=true; try{ await updateDoc(doc(firestore,\"departments\",item.id),{ status:nextStatus,updatedAt:serverTimestamp()"
+      ]
+    },
+    {
+      "type": "data-operation",
+      "label": "Firestore delete",
+      "count": 1,
+      "evidence": [
+        "=await getDoc(ref); if(!snap.exists()) throw new Error(\"Master barang tidak ditemukan.\"); await deleteDoc(ref); return {id:ref.id,deleted:true}; } window.wmMasterItems={get:wmGetMasterItem,creat"
+      ]
+    },
+    {
+      "type": "data-operation",
+      "label": "Firestore transaction",
+      "count": 10,
+      "evidence": [
+        "te,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false}; const initial=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(snap.exists())return snap.data()",
+        "||0); const stockViewRef=doc(firestore,\"departments\",departmentId,\"stockView\",\"current\"); await runTransaction(firestore,async tx=>{const viewSnap=await tx.get(stockViewRef);if(!viewSnap.exists())",
+        "eVersion,ref=wmCloudSyncState.ref,writerId=wmCloudSyncState.writerId; const nextVersion=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error(\"",
+        "t\"); const transferRef=doc(firestore,\"interwarehouseTransfers\",shipment.id); const result=await runTransaction(firestore,async tx=>{ const [stateSnap,transferSnap]=await Promise.all([tx.get(st",
+        "nst stateRef=doc(firestore,\"departments\",departmentId,\"cloudState\",\"current\"); const result=await runTransaction(firestore,async tx=>{ const [transferSnap,stateSnap]=await Promise.all([tx.get(tr",
+        "firestore,\"interwarehouseTransfers\",transferId),departmentId=wmCloudSyncState.departmentId; await runTransaction(firestore,async tx=>{ const snap=await tx.get(ref);if(!snap.exists())throw new Er",
+        ".replace(/[-:TZ.]/g,\"\").slice(0,14)+\"-\"+crypto.randomUUID().slice(0,8).toUpperCase(); return await runTransaction(firestore,async tx=>{ const [os,ss]=await Promise.all([tx.get(originalRef),tx.get(s",
+        "lId),stateRef=doc(firestore,\"departments\",departmentId,\"cloudState\",\"current\"); const result=await runTransaction(firestore,async tx=>{ const [transferSnap,stateSnap]=await Promise.all([tx.get(ref)",
+        "(firestore,\"interwarehouseTransfers\",originalId),departmentId=wmCloudSyncState.departmentId; await runTransaction(firestore,async tx=>{const s=await tx.get(ref);if(!s.exists())throw new Error(\"Pengir",
+        "rtmentName:profile.departmentName,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}; await runTransaction(firestore,async tx=>{ const existing=await tx.get(ref); if(existing.exists())"
+      ]
+    },
+    {
+      "type": "data-operation",
+      "label": "Local persistence",
+      "count": 27,
+      "evidence": [
+        "em.category||'',unit:item.unit||'pcs',photo:item.photo||''};if(i>=0)a[i]=record;else a.push(record);localStorage.setItem(WM_SHARED_CATALOG_KEY,JSON.stringify(a))} function wmRefreshSharedCatalog(){con",
+        "ocalStorage.getItem(DB_KEY))||structuredClone(blank)}catch{return structuredClone(blank)}} function persist(){try{localStorage.setItem(DB_KEY,JSON.stringify(db));render();if(window.wmCloudSync?.active",
+        "tItem(DB_KEY))||structuredClone(blank)}catch{return structuredClone(blank)}} function persist(){try{localStorage.setItem(DB_KEY,JSON.stringify(db));render();if(window.wmCloudSync?.active){document.get",
+        "o(id,dataUrl){ try{await savePhotoToDb(id,dataUrl);return 'idb:'+id} catch(indexedDbError){ try{localStorage.setItem('wm-photo-'+id,dataUrl);return 'local:'+id} catch(localError){throw new Error",
+        "return;const a=savedStockInSources();if(!a.some(x=>x.toLowerCase()===v.toLowerCase())){a.unshift(v);localStorage.setItem('wm-stockin-sources',JSON.stringify(a.slice(0,100)))}} function showToast(msg)",
+        "alse}} } function wmWriteWarehouseDb(warehouse,target){ if(target.isCurrent){db=target.data;return persist();} try{localStorage.setItem(target.key,JSON.stringify(target.data));return true;} catch(e",
+        "wmWriteWarehouseDb(warehouse,target){ if(target.isCurrent){db=target.data;return persist();} try{localStorage.setItem(target.key,JSON.stringify(target.data));return true;} catch(e){showToast('Tida",
+        "tItem('wm-offline-custom-warehouses-v1')||'[]')}catch(e){return []}})()])]; function transferSave(){localStorage.setItem(WM_TRANSFER_KEY,JSON.stringify(recvShipments))} function noticeSave(arr){localS",
+        "ave(){localStorage.setItem(WM_TRANSFER_KEY,JSON.stringify(recvShipments))} function noticeSave(arr){localStorage.setItem(WM_NOTICE_KEY,JSON.stringify(arr))} function noticeRead(){try{return JSON.parse",
+        "ave(name,data){const key='wm-prototype-v02::'+String(name).toLowerCase().replace(/[^a-z0-9]+/g,'-');localStorage.setItem(key,JSON.stringify(data))} function currentWarehouseDb(){return db} function n",
+        "an susulan ke '+original.to,to:'',date:new Date().toISOString(),note:'Susulan untuk '+original.id})}persist();const id='TRF-'+new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)+'-'+String(rec",
+        ").toISOString(),note:'Penerimaan antar-gudang '+x.id+(detected?' · rak terdeteksi otomatis':'')})});persist();return true} document.getElementById('recvConfirm').addEventListener('click',async()=>{ c",
+        "ctedLocationId=''; if(expandedCabinetKey===btn.dataset.deleteCabinet)expandedCabinetKey=''; if(!persist())return; showToast(`Lemari ${cabinet} beserta rak kosong di dalamnya berhasil dihapus.`);",
+        "b.locations.filter(l=>l.id!==rackId); if(selectedLocationId===rackId)selectedLocationId=''; if(!persist())return; showToast(`Rak ${loc.rack} berhasil dihapus.`); })); locationGrid.querySelecto",
+        "||'(kosong)'} menjadi ${code}`});itemDialog.close();editingItemId=null;editingSourceLocationId=null;persist();showToast(sourceLocationId!==activeLocation?'Lokasi barang berhasil dipindahkan.':'Perubah",
+        ".id);sessionUnitCount+=qty;itemDialog.close();document.getElementById('sharedCatalogPick').value='';persist();showQr(item.id);showToast(sharedItem?'Barang katalog bersama ditambahkan ke gudang ini.':'",
+        "diisi.');return} loc.rack=newName; } editingLocationNameTarget=null;editLocationDialog.close();persist();showToast('Nama lokasi berhasil diperbarui.'); }); locationForm.addEventListener('submit',",
+        "dah terdaftar.');return}db.locations.push({id:uid(),warehouse,cabinet,rack});locationDialog.close();persist();scanLocation.value=db.locations.at(-1).id;activeLocationLabel.textContent=locLabel(db.loca",
+        "l.textContent=locLabel(loc);sessionItems.add(item.id);sessionUnitCount+=qty;renderSession();} persist(); showToast('Barang Master Pusat berhasil ditambahkan ke inventaris gudang ini.');",
+        "lStorage.getItem('wm-stockin-notes')||'[]')}catch(e){}if(!notes.includes(note)){notes.unshift(note);localStorage.setItem('wm-stockin-notes',JSON.stringify(notes.slice(0,30)))}}persist();stockInForm.re",
+        "e)){notes.unshift(note);localStorage.setItem('wm-stockin-notes',JSON.stringify(notes.slice(0,30)))}}persist();stockInForm.reset();stockInSetItem(null);stockInQty.value=1;stockInNotePreset.value='';fil",
+        "dStockOutList(key);if(!values.some(x=>x.toLowerCase()===clean.toLowerCase())){values.unshift(clean);localStorage.setItem(key,JSON.stringify(values.slice(0,100)))}} function bindSearchableSavedChoice(i",
+        "it,from:locLabel(loc),to:'',date:new Date().toISOString(),note:detail.filter(Boolean).join(' · ')});persist();stockOutForm.reset();fillDedicatedStockSelects();stockOutLocation.innerHTML='<option value",
+        "romLoc),to:type==='out'?'':locLabel(toLoc),date:new Date().toISOString(),note:txNote.value.trim()});persist();transactionForm.reset();fillTransactionSelects();showToast('Transaksi stok berhasil disimp",
+        "wmCloudDepartmentId:'wm-prototype-v02::'+clean.toLowerCase().replace(/[^a-z0-9]+/g,'-');db=loadDb();localStorage.setItem('wm-selected-warehouse-v1',clean);const wh=document.getElementById('profileWare",
+        ".balances)?next.balances:[],transactions:Array.isArray(next.transactions)?next.transactions:[]};try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}if(typeof render==='function')render();if(",
+        "LowerCase())){alert('Nama gudang sudah tersedia.');return}const a=wmCustomWarehouses();a.push(name);localStorage.setItem('wm-offline-custom-warehouses-v1',JSON.stringify(a));wmRenderWarehouseChoices()"
+      ]
+    },
+    {
+      "type": "data-operation",
+      "label": "Export/download",
+      "count": 26,
+      "evidence": [
+        ")){showToast('File harus berupa gambar.');wmCrossEditPhoto.value='';return;} wmCrossEditPreviewUrl=URL.createObjectURL(file); wmCrossEditPhotoPreview.src=wmCrossEditPreviewUrl;wmCrossEditPhotoPrevie",
+        "tListener('click',(event)=>{ event.preventDefault(); if(!window.wmRequirePermission('transactions.export'))return; // Pengaman global: mencegah unduhan ganda meskipun listener terpasang lebih dari",
+        "..u16(central.length),...u16(central.length),...u32(centralSize),...u32(offset),...u16(0)]); const blob=new Blob([...chunks,...central,endRecord],{type:'application/vnd.openxmlformats-officedocument.",
+        "tral.length),...u16(central.length),...u32(centralSize),...u32(offset),...u16(0)]); const blob=new Blob([...chunks,...central,endRecord],{type:'application/vnd.openxmlformats-officedocument.spreadshe",
+        ",endRecord],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const url=URL.createObjectURL(blob),a=document.createElement('a'),now=new Date(); const stamp=[now.getFullYea",
+        "pplication/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); const url=URL.createObjectURL(blob),a=document.createElement('a'),now=new Date(); const stamp=[now.getFullYear(),String(now.getMo",
+        "ng(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join(''); a.href=url;a.download='Warehouse_'+reportTitle.replace(/\\s+/g,'_')+'_'+stamp+'.xlsx';document.body.appendChild(a)",
+        ",canvas.height); let data='',quality=0.78; for(let attempt=0;attempt<10;attempt++){ data=canvas.toDataURL('image/jpeg',quality); const bytes=Math.ceil((data.length-'data:image/jpeg;base64,'.leng",
+        "ah</figcaption><button type=\"button\" class=\"button button-secondary\" id=\"downloadUploadedBarcode\">↓ Download barcode</button></figure></div>`:''}`; const img=document.getElementById('uploadedBarcode",
+        "g</figcaption><button type=\"button\" class=\"button button-secondary\" id=\"downloadMatchedItemPhoto\">↓ Download foto</button></figure><figure><img id=\"uploadedBarcodePreview\" alt=\"Foto barcode yang diung",
+        "de</figcaption><button type=\"button\" class=\"button button-secondary\" id=\"downloadUploadedBarcode\">↓ Download barcode</button></figure></div>`; const barcodeImg=document.getElementById('uploadedBarcod",
+        "g'} function downloadDataUrl(dataUrl,fileName){const a=document.createElement('a');a.href=dataUrl;a.download=fileName;a.style.display='none';document.body.appendChild(a);a.click();a.remove()} let prev",
+        "if(!item)return; const canvas=qrLarge.querySelector('canvas'); if(canvas){openMediaPreview(canvas.toDataURL('image/png'),'QR Code '+item.code,safeDownloadName(item.code||item.name)+'_QR.png');return",
+        "',()=>{ const canvas=stockInQrPreview.querySelector('canvas'); if(canvas){openMediaPreview(canvas.toDataURL('image/png'),'QR Code '+(stockInCode.value||''),stockInMediaFileBase()+'_QR.png');return}",
+        "onForm.reset();fillTransactionSelects();showToast('Transaksi stok berhasil disimpan.');}); function download(name,data,mime){const a=document.createElement('a');const url=URL.createObjectURL(new Blob(",
+        "sil disimpan.');}); function download(name,data,mime){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()",
+        "tion download(name,data,mime){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(ur",
+        "ocument.createElement('a');const url=URL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500)} csvBtn.addEventListener('click",
+        "keObjectURL(url),500)} csvBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('reports.export'))return;const rows=[['Kode','Nama barang','Gudang','Lemari','Rak','Jumlah','Satuan']];db.ite",
+        "(x=>x.id===b.locationId);rows.push([i.code,i.name,l?.warehouse,l?.cabinet,l?.rack,b.qty,i.unit])}));download('laporan-inventaris.csv','\\ufeff'+rows.map(r=>r.map(v=>'\"'+String(v??'').replace(/\"/g,'\"\"')",
+        "v;charset=utf-8')}); backupBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('backup.export'))return;download('backup-warehouse.json',JSON.stringify(db,null,2),'application/json')}); it",
+        ")}); backupBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('backup.export'))return;download('backup-warehouse.json',JSON.stringify(db,null,2),'application/json')}); itemSearch.addEven",
+        "maan barang\"}, {id:\"reports\",label:\"Laporan\",detail:\"Melihat laporan inventaris\"}, {id:\"reports.export\",label:\"Ekspor laporan CSV\",detail:\"Mengunduh laporan stok dalam format CSV\"}, {id:\"transac",
+        "\",label:\"Ekspor laporan CSV\",detail:\"Mengunduh laporan stok dalam format CSV\"}, {id:\"transactions.export\",label:\"Ekspor transaksi\",detail:\"Mengunduh data transaksi atau snapshot Excel\"}, {id:\"back",
+        "ort\",label:\"Ekspor transaksi\",detail:\"Mengunduh data transaksi atau snapshot Excel\"}, {id:\"backup.export\",label:\"Cadangkan data\",detail:\"Membuat backup sesuai lingkup departemen atau Admin Utama\"},",
+        "hot.items||[],balances:snapshot.balances||[],transactions:snapshot.transactions||[]}); if(new Blob([payload]).size>850000)throw new Error(\"Data gudang melewati batas aman uji cloud 850 KB. Foto"
+      ]
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Cross Stock",
+      "mentions": 62
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Master Barang Pusat",
+      "mentions": 26
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Employee approvals",
+      "mentions": 9
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Backup",
+      "mentions": 5
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Report export",
+      "mentions": 2
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Transaction export",
+      "mentions": 4
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Inventory delete",
+      "mentions": 1
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Location delete",
+      "mentions": 6
+    },
+    {
+      "type": "feature-coverage",
+      "feature": "Warehouse transfer",
+      "mentions": 91
+    },
+    {
+      "type": "rules-documents",
+      "files": [
+        "FIRESTORE_RULES_CLOUD_CROSS_STOCK_v1.4.5.txt",
+        "FIRESTORE_RULES_CLOUD_SYNC_v1.3.0.txt",
+        "FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.4.txt",
+        "FIRESTORE_RULES_MASTER_BARANG_PUSAT.txt",
+        "FIRESTORE_RULES_PENDAFTARAN.txt"
+      ]
+    },
+    {
+      "type": "write-call-sites",
+      "count": 23,
+      "evidence": [
+        "minGroupEditingId);const payload={name,description,permissions,status:existing?.status||\"ACTIVE\",updatedAt:now,updatedBy:auth.currentUser?.uid||\"\"};if(wmAdminGroupEditingId){await setDoc(doc(firestore,\"adminGroups\",wmAdminGroupEditingId),payload,{merge:true});wmAdminGroupMessage(wmAdminGroupFormMessage,\"Grup berhasil diperbarui.\")}else{const ref=doc(wmAdminG",
+        "dminGroups\",wmAdminGroupEditingId),payload,{merge:true});wmAdminGroupMessage(wmAdminGroupFormMessage,\"Grup berhasil diperbarui.\")}else{const ref=doc(wmAdminGroupsCollection);await setDoc(ref,{...payload,createdAt:now,createdBy:auth.currentUser?.uid||\"\"});wmAdminGroupMessage(wmAdminGroupFormMessage,\"Grup berhasil dibuat.\")}wmAdminResetGroupForm();await wmLoad",
+        ")return;const next=group.status===\"ACTIVE\"?\"INACTIVE\":\"ACTIVE\";if(!confirm(`${next===\"ACTIVE\"?\"Aktifkan\":\"Nonaktifkan\"} grup ${group.name}?`))return;toggle.disabled=true;try{await setDoc(doc(firestore,\"adminGroups\",group.id),{status:next,updatedAt:serverTimestamp(),updatedBy:auth.currentUser?.uid||\"\"},{merge:true});await wmLoadAdminGroups()}catch(error){cons",
+        "enggunakan grup ${group.name}.`);return;} if(!confirm(`Tetapkan grup “${group.name}” kepada akun ${user.fullName||user.email}?`))return; button.disabled=true; try{ await updateDoc(doc(firestore,\"users\",uid),{adminGroupId:group.id,adminGroupName:group.name,adminGroupAssignedAt:serverTimestamp(),adminGroupAssignedBy:auth.currentUser?.uid||\"\"}); u",
+        "nts\",departmentId,\"cloudState\",\"current\"); wmCloudSyncState={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false}; const initial=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(snap.exists())return snap.data();tx.set(ref,{version:0,payload:JSON.stringify({locations:[],items:[],balances:[]",
+        "ta lokal yang diunggah.\")} wmCloudSyncState.baseVersion=Number(initial.version||0); const stockViewRef=doc(firestore,\"departments\",departmentId,\"stockView\",\"current\"); await runTransaction(firestore,async tx=>{const viewSnap=await tx.get(stockViewRef);if(!viewSnap.exists())tx.set(stockViewRef,{payload:JSON.stringify(wmStockViewPayload(remote)),writerId",
+        "idak boleh dimasukkan ke data stok.\"); const expected=wmCloudSyncState.baseVersion,ref=wmCloudSyncState.ref,writerId=wmCloudSyncState.writerId; const nextVersion=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error(\"Dokumen cloud gudang tidak ditemukan.\");const current=Number(snap.data().version",
+        "ama.\"); const stateRef=doc(firestore,\"departments\",fromId,\"cloudState\",\"current\"); const transferRef=doc(firestore,\"interwarehouseTransfers\",shipment.id); const result=await runTransaction(firestore,async tx=>{ const [stateSnap,transferSnap]=await Promise.all([tx.get(stateRef),tx.get(transferRef)]); if(!stateSnap.exists())throw new Error(\"Data",
+        "d; const transferRef=doc(firestore,\"interwarehouseTransfers\",transferId); const stateRef=doc(firestore,\"departments\",departmentId,\"cloudState\",\"current\"); const result=await runTransaction(firestore,async tx=>{ const [transferSnap,stateSnap]=await Promise.all([tx.get(transferRef),tx.get(stateRef)]); if(!transferSnap.exists())throw new Error(\"Pe",
+        "entId)throw new Error(\"Cloud gudang tujuan belum tersambung.\"); const ref=doc(firestore,\"interwarehouseTransfers\",transferId),departmentId=wmCloudSyncState.departmentId; await runTransaction(firestore,async tx=>{ const snap=await tx.get(ref);if(!snap.exists())throw new Error(\"Pengiriman tidak ditemukan di cloud.\"); const data=snap.data();if(data.",
+        "tmentId,\"cloudState\",\"current\"); const followId=\"TRF-\"+new Date().toISOString().replace(/[-:TZ.]/g,\"\").slice(0,14)+\"-\"+crypto.randomUUID().slice(0,8).toUpperCase(); return await runTransaction(firestore,async tx=>{ const [os,ss]=await Promise.all([tx.get(originalRef),tx.get(stateRef)]); if(!os.exists()||!ss.exists())throw new Error(\"Data pengiriman ata",
+        "habis wajib diisi.\"); const ref=doc(firestore,\"interwarehouseTransfers\",originalId),stateRef=doc(firestore,\"departments\",departmentId,\"cloudState\",\"current\"); const result=await runTransaction(firestore,async tx=>{ const [transferSnap,stateSnap]=await Promise.all([tx.get(ref),tx.get(stateRef)]); if(!transferSnap.exists()||!stateSnap.exists())throw new",
+        "('receiving'))throw new Error('Izin penerimaan tidak tersedia.'); const ref=doc(firestore,\"interwarehouseTransfers\",originalId),departmentId=wmCloudSyncState.departmentId; await runTransaction(firestore,async tx=>{const s=await tx.get(ref);if(!s.exists())throw new Error(\"Pengiriman tidak ditemukan.\");const d=s.data();if(d.toDepartmentId!==departmentId)thro",
+        "re,\"departments\",department.id,\"cloudState\",\"current\")); if(fullSnap.exists()){ const full=JSON.parse(fullSnap.data().payload||\"{}\"); await setDoc(stateRef,{payload:JSON.stringify(wmStockViewPayload(full)),writerId:\"admin-stock-view-backfill\",updatedAt:serverTimestamp()}); } }catch(backfillError){",
+        "By:profile.uid,createdByRole:profile.role,departmentId:profile.departmentId,departmentName:profile.departmentName,createdAt:serverTimestamp(),updatedAt:serverTimestamp()}; await runTransaction(firestore,async tx=>{ const existing=await tx.get(ref); if(existing.exists()) throw new Error(\"Kode barang sudah terdaftar di Master Barang Pusat. Gunakan ba",
+        "!String(updates.photo).startsWith(\"data:image/jpeg;base64,\") || String(updates.photo).length>90000)) throw new Error(\"Foto master harus JPEG dan maksimal sekitar 60 KB.\"); await updateDoc(ref,updates); return {id:ref.id,...snap.data(),...updates}; } async function wmApproveMasterItem(code){ const profile=await wmCurrentApprovedProfile(); if(profile.r",
+        "tDoc(ref); if(!snap.exists()) throw new Error(\"Master barang tidak ditemukan.\"); if(snap.data().status!==\"PENDING\") throw new Error(\"Barang tidak berstatus PENDING.\"); await updateDoc(ref,{status:\"APPROVED\",approvedAt:serverTimestamp(),approvedBy:profile.uid,updatedAt:serverTimestamp(),updatedBy:profile.uid}); return {id:ref.id,...snap.data(),status:",
+        "t.\"); const ref=doc(firestore,\"masterItems\",wmMasterDocId(code)); const snap=await getDoc(ref); if(!snap.exists()) throw new Error(\"Master barang tidak ditemukan.\"); await deleteDoc(ref); return {id:ref.id,deleted:true}; } window.wmMasterItems={get:wmGetMasterItem,create:wmCreateMasterItem,update:wmUpdateMasterItem,approve:wmApproveMasterItem,delet",
+        "departmentName:selectedDepartment.name, role:\"EMPLOYEE\", status:\"PENDING\", createdAt:serverTimestamp(), updatedAt:serverTimestamp() }; await setDoc(doc(firestore,\"users\",createdUser.uid),profile); stage=\"AUTH_SIGNOUT\"; setRegisterMessage(\"Tahap 3/3: mengakhiri sesi pendaftaran…\",false); await signOut(auth);",
+        "rove){update.approvedAt=serverTimestamp();update.approvedBy=auth.currentUser.uid;} else {update.rejectedAt=serverTimestamp();update.rejectedBy=auth.currentUser.uid;} await updateDoc(doc(firestore,\"users\",uid),update); await wmLoadEmployeeApprovals(); wmApprovalMsg(`Pendaftaran ${item.fullName||item.email} berhasil ${approve?\"disetujui\":\"ditol",
+        "ngDepartment.adminGroupName || \"\") : \"\") }; wmDepartmentSave.disabled = true; wmDepartmentMsg(\"Menyimpan ke Firebase…\"); try { if (wmDepartmentEditingId) { await updateDoc(doc(firestore,\"departments\",wmDepartmentEditingId), { name, ...groupData, updatedAt:serverTimestamp(), updatedBy:auth.currentUser.uid }); wmDepartment",
+        "name, ...groupData, updatedAt:serverTimestamp(), updatedBy:auth.currentUser.uid }); wmDepartmentMsg(\"Nama departemen berhasil diperbarui.\"); } else { await addDoc(wmDepartmentCollection, { name, ...groupData, status:\"ACTIVE\", createdAt:serverTimestamp(), updatedAt:serverTimestamp(), createdBy:auth.currentUser.uid",
+        "===\"INACTIVE\"?\"menonaktifkan\":\"mengaktifkan kembali\"; if(!window.confirm(`Yakin ingin ${actionText} departemen \"${item.name}\"?`))return; button.disabled=true; try{ await updateDoc(doc(firestore,\"departments\",item.id),{ status:nextStatus,updatedAt:serverTimestamp(),updatedBy:auth.currentUser.uid }); const departmentsReloaded = await wm"
+      ]
+    },
+    {
+      "type": "permission-guard-contexts",
+      "count": 32,
+      "evidence": [
+        "ssionMap?.[view] || null; if(employee && view==='adminCenter'){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;} if(employee && requiredPermission && !window.wmRequirePermission(requiredPermission))return; if(view==='adminCenter' && window.wmIsSuperAdmin!==true){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;} doc",
+        "`:'<p class=\"ship-history-pending\">Rincian hasil penerimaan akan tampil setelah gudang tujuan melakukan pemeriksaan.</p>'}`; } function createShortageShipment(noticeId){if(!window.wmRequirePermission('shipping'))return;const notices=noticeRead(),n=notices.find(z=>z.id===noticeId);if(!n)return;const original=recvShipments.find(z=>z.id===n.transferId);if(!orig",
+        "t();renderRecvList();showToast('Pengiriman susulan dibuat. Gudang penerima harus memeriksa dan mengonfirmasi barang.');} function closeShortageWithoutShipment(noticeId){if(!window.wmRequirePermission('shipping'))return;const notices=noticeRead(),n=notices.find(z=>z.id===noticeId);if(!n)return;const reason=prompt('Alasan mengajukan penyelesaian tanpa pengirim",
+        "gth} jenis barang · ${plan.planned.reduce((n,x)=>n+x.qty,0)} unit</div>`; document.getElementById('shipConfirmDialog').showModal(); } async function commitShipPlan(){ if(!window.wmRequirePermission('shipping'))return; const fresh=collectShipPlan(); if(!fresh)return; const from=fresh.from,to=fresh.to,planned=fresh.planned; const id='TRF-'+new Date().toI",
+        "+ rusak + kurang harus sama dengan jumlah dikirim.');return null}x.receiveNote=document.getElementById('recvNotes').value.trim();return x} function addReceivedStock(x){if(!window.wmRequirePermission('receiving'))return false;const fallbackLocationId=document.getElementById('recvLocation').value;const missing=x.items.filter(it=>it.good>0&&!autoReceivingLocat",
+        "=btn.dataset.locationRack?'':btn.dataset.locationRack;render()})); locationGrid.querySelectorAll('[data-edit-warehouse]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('locations'))openLocationNameEditor('warehouse',btn.dataset.editWarehouse)})); locationGrid.querySelectorAll('[data-edit-cabinet]').forEach(btn=>btn.addEventLi",
+        "'))openLocationNameEditor('warehouse',btn.dataset.editWarehouse)})); locationGrid.querySelectorAll('[data-edit-cabinet]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('locations'))openLocationNameEditor('cabinet',btn.dataset.editCabinet)})); locationGrid.querySelectorAll('[data-delete-cabinet]').forEach(btn=>btn.addEventList",
+        ")openLocationNameEditor('cabinet',btn.dataset.editCabinet)})); locationGrid.querySelectorAll('[data-delete-cabinet]').forEach(btn=>btn.addEventListener('click',()=>{ if(!window.wmRequirePermission('locations.delete'))return; let parts; try{parts=JSON.parse(btn.dataset.deleteCabinet)}catch(e){return} const [warehouse,cabinet]=parts; const cabinetLo",
+        "net} beserta rak kosong di dalamnya berhasil dihapus.`); })); locationGrid.querySelectorAll('[data-edit-rack-location]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('locations'))openLocationNameEditor('rack',btn.dataset.editRackLocation)})); locationGrid.querySelectorAll('[data-delete-rack-location]').forEach(btn=>btn.addE",
+        "ationNameEditor('rack',btn.dataset.editRackLocation)})); locationGrid.querySelectorAll('[data-delete-rack-location]').forEach(btn=>btn.addEventListener('click',()=>{ if(!window.wmRequirePermission('locations.delete'))return; const rackId=btn.dataset.deleteRackLocation; const loc=db.locations.find(l=>l.id===rackId); if(!loc)return; const occupied=d",
+        "())return; showToast(`Rak ${loc.rack} berhasil dihapus.`); })); locationGrid.querySelectorAll('[data-edit-rack-item]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('inventory'))openEditItemDialog(btn.dataset.editRackItem,btn.dataset.rackId)})); locationGrid.querySelectorAll('[data-view-rack-qr]').forEach(btn=>btn.addEvent",
+        "ener('click',()=>showQr(btn.dataset.transactionView))); document.getElementById('exportTransactionExcel').addEventListener('click',(event)=>{ event.preventDefault(); if(!window.wmRequirePermission('transactions.export'))return; // Pengaman global: mencegah unduhan ganda meskipun listener terpasang lebih dari sekali. if(window.__warehouseExcelDownloadLoc",
+        "emCode.value='';itemName.value='';itemCategory.value='';itemUnit.value='pcs';qrPreview.textContent='QR Code akan dibuat dari Kode Barang';}}); function openItemDialog(){if(!window.wmRequirePermission('inventory'))return;if(!db.locations.length){showToast('Buat lokasi rak terlebih dahulu.');showView('locations');setTimeout(()=>locationDialog.showModal(),120);",
+        "Btn.textContent='Simpan & buat QR';qrPreview.textContent='QR Code akan dibuat dari Kode Barang';itemDialog.showModal()} function openEditItemDialog(id,sourceLocId=null){if(!window.wmRequirePermission('inventory'))return;const item=itemById(id);if(!item)return;if(item.masterId&&window.wmIsSuperAdmin!==true){showToast('Master Barang Pusat hanya dapat diubah ol",
+        "rror('Foto tidak dapat dikompres hingga batas 60 KB tanpa terlalu menurunkan kualitas'); return data; } itemForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission('inventory'))return;if(itemSubmitBtn.dataset.busy==='1')return;itemSubmitBtn.dataset.busy='1';itemSubmitBtn.disabled=true;const originalSubmitText=itemSubmitBtn",
+        ".value=sample.cabinet||''; editRackName.value=sample.rack||''; editLocationDialog.showModal(); } editLocationForm.addEventListener('submit',e=>{ e.preventDefault(); if(!window.wmRequirePermission('locations'))return; if(!editingLocationNameTarget)return; const {type,target}=editingLocationNameTarget; if(type==='warehouse'){ const oldName=target,newN",
+        "ionNameTarget=null;editLocationDialog.close();persist();showToast('Nama lokasi berhasil diperbarui.'); }); locationForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequirePermission('locations'))return;const warehouse=warehouseName.value.trim(),cabinet=cabinetCode.value.trim().toUpperCase(),rack=rackCode.value.trim().toUpperCase();if(db.loc",
+        "entById('masterMatchedItemPhoto');if(im&&src)im.src=src;}).catch(()=>{});} document.getElementById('addMasterItemToWarehouse')?.addEventListener('click',()=>{ if(!window.wmRequirePermission('inventory'))return; if(!db.locations.length){showToast('Buat lokasi gudang dan rak terlebih dahulu.');showView('locations');return} const locOption",
+        "e.value='in';switchTransactionMode();stockInCode.value='';stockInSetItem(null);stockInName.focus()}); stockInForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission('inventory'))return;const code=stockInCode.value.trim().toUpperCase(),name=stockInName.value.trim(),locationId=stockInLocation.value,qty=Number(stockInQty.value",
+        "oices,'wm-stockout-units'); stockOutUnit.addEventListener('input',()=>stockOutUnit.setCustomValidity('')); stockOutForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequirePermission('transactions'))return;const itemId=stockOutItem.value,locationId=stockOutLocation.value,qty=Number(stockOutQty.value),purpose=stockOutPurpose.value.trim(),depa",
+        "owToast('Barang keluar berhasil dicatat. Departemen dan unit tersimpan untuk transaksi berikutnya.')}); transactionForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequirePermission('transactions'))return;const type=txType.value,itemId=txItem.value,qty=Number(txQty.value),from=txFrom.value,to=txTo.value;if(!itemId||!Number.isInteger(qty)||q",
+        "RL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500)} csvBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('reports.export'))return;const rows=[['Kode','Nama barang','Gudang','Lemari','Rak','Jumlah','Satuan']];db.items.forEach(i=>db.balances.filter(b=>b.itemId===i.id",
+        ".csv','\\ufeff'+rows.map(r=>r.map(v=>'\"'+String(v??'').replace(/\"/g,'\"\"')+'\"').join(';')).join('\\n'),'text/csv;charset=utf-8')}); backupBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('backup.export'))return;download('backup-warehouse.json',JSON.stringify(db,null,2),'application/json')}); itemSearch.addEventListener('input',render);document.g",
+        "urrentUser.uid) return false; if(context.role===\"SUPER_ADMIN\") return true; if(!navigator.onLine || !context.verifiedAt || context.invalidReason) return false; return context.permissions.includes(permissionId); }; window.wmRequirePermission=function(permissionId){ if(window.wmHasPermission(permissionId)) return true; showToast(\"Akses ditolak. Izin",
+        "!context.verifiedAt || context.invalidReason) return false; return context.permissions.includes(permissionId); }; window.wmRequirePermission=function(permissionId){ if(window.wmHasPermission(permissionId)) return true; showToast(\"Akses ditolak. Izin \"+permissionId+\" tidak tersedia atau belum dapat diverifikasi.\"); return false; }; window.wmCanAccess",
+        "artemen akun tersebut. attach(\"toDepartmentId\",true); attach(\"fromDepartmentId\",false); } async function wmCreateInterwarehouseTransfer(shipment,outTransactions){ if(!window.wmRequirePermission('shipping'))throw new Error('Izin pengiriman tidak tersedia.'); if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error(\"Cloud gudang asal",
+        "version;wmCloudSyncState.pending=false; return result.payload; } async function wmReceiveInterwarehouseTransfer(transferId,receiveItems,receiveNote,locationByItem){ if(!window.wmRequirePermission('receiving'))throw new Error('Izin penerimaan tidak tersedia.'); if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error(\"Cloud gudang tuj",
+        "e.baseVersion=result.version;wmCloudSyncState.pending=false; return result; } async function wmReportInterwarehouseDifference(transferId,receiveItems,receiveNote){ if(!window.wmRequirePermission('receiving'))throw new Error('Izin penerimaan tidak tersedia.'); if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error(\"Cloud gudang tuj",
+        "ses tindak lanjut\",receivedAt:new Date().toISOString(),updatedAt:serverTimestamp()}); }); } async function wmCreateShortageFollowup(originalId,additionalNote=\"\"){ if(!window.wmRequirePermission('shipping'))throw new Error('Izin pengiriman tidak tersedia.'); const departmentId=wmCloudSyncState.departmentId;if(!wmCloudSyncState.active||!departmentId)thr",
+        "atedAt:serverTimestamp()}); wmCloudSyncState.baseVersion=ver;return {follow,payload,version:ver}; }); } async function wmProposeShortageClosure(originalId,reason){ if(!window.wmRequirePermission('shipping'))throw new Error('Izin pengiriman tidak tersedia.'); const departmentId=wmCloudSyncState.departmentId; if(!wmCloudSyncState.active||!departmentId)t",
+        "ersion;wmCloudSyncState.pending=false; window.wmApplyCloudDb?.(result.payload); return result; } async function wmDecideShortageClosure(originalId,approved,reason){ if(!window.wmRequirePermission('receiving'))throw new Error('Izin penerimaan tidak tersedia.'); const ref=doc(firestore,\"interwarehouseTransfers\",originalId),departmentId=wmCloudSyncState.de",
+        "st p=snap.data(); if(p.status!==\"APPROVED\"||![\"EMPLOYEE\",\"ADMIN_GUDANG\"].includes(p.role)) throw new Error(\"Akun belum disetujui untuk menggunakan Master Barang.\"); if(!window.wmRequirePermission(\"inventory\")) throw new Error(\"Izin inventaris tidak tersedia.\"); return {uid:u.uid,role:p.role,departmentId:p.departmentId,departmentName:p.departmentName};"
+      ]
+    }
+  ],
+  "sourceHashes": {
+    "ADMIN-ACCOUNT-GROUP-ASSIGNMENT-SCHEMA-v1.4.9.0.md": "a6d170ffe71c146b8b98261e62737347bc54de355909d4efa21c40c74e33023e",
+    "ADMIN-GROUP-SCHEMA-v1.4.8.0.md": "b5fe01cfaf6650b768fa94745a72d2f9dff0ef28fc764f847dd250dd2b3225a4",
+    "FIRESTORE_RULES_CLOUD_CROSS_STOCK_v1.4.5.txt": "05bf2cf2e5612c05c0ee2597c32957192fc662e55cc6bd628a86ce497a7867b8",
+    "FIRESTORE_RULES_CLOUD_SYNC_v1.3.0.txt": "2d50e77418e78c46d425c9a2ca32b4ad1a33388250ee27990fbf8b7b5fc5420d",
+    "FIRESTORE_RULES_CLOUD_TRANSFER_v1.4.4.txt": "8f0473fa3b008a91143ca21bd8818078af0293c0cefc53284bfa70355aa7ab49",
+    "FIRESTORE_RULES_MASTER_BARANG_PUSAT.txt": "2d50e77418e78c46d425c9a2ca32b4ad1a33388250ee27990fbf8b7b5fc5420d",
+    "FIRESTORE_RULES_PENDAFTARAN.txt": "2d50e77418e78c46d425c9a2ca32b4ad1a33388250ee27990fbf8b7b5fc5420d",
+    "PANDUAN.txt": "441a5a2ec60cd362b7dcb6690b7f5b21b1d4b25bfae1f9562552c9ca1b4db2dd",
+    "PANDUAN_PUBLIKASI_HOSTING_PWA_v1.4.7.2.txt": "9cf5b66d6970b9ab1f6c1a5aef63e4859ee85cfa722ce7bcce00f18c8fbb60df",
+    "PANDUAN_v1.4.2_PERMISSIONS_FIX.txt": "17d1e298066a6f58ba43e6abcf47f8611c556cac28c6b44944cb8254c0dfde5d",
+    "PANDUAN_v1.4.3_NOTIFIKASI_PENERIMA.txt": "ce9cd798b1ac61579eba0a9d950249f7e937d672cb0d7e6c5030b3c513e6258f",
+    "PANDUAN_v1.4.4_CLOUD_FOLLOWUP.txt": "8dc3e001a97e3a0cd6743da0ab8a48621bc822c4d39fbdbb4ae46ef2313782fa",
+    "PANDUAN_v1.4.5_CROSS_STOCK_CLOUD.txt": "56b2fb077d7f989d3c862e2332de2058124405d9c1ccd2f8d3c13b392e93b17d",
+    "PANDUAN_v1.4.7_TINDAK_LANJUT_KEKURANGAN.txt": "6f13395c00f0c0f2dda8d287dadadf5e0843425f2688821966f2b80f8672a739",
+    "PATCH-MANIFEST-v1.4.10.0.json": "bfa5c71ae5045def7ffc07427dc44b0933c0642427233e0075edaeb9c8018d74",
+    "PATCH-MANIFEST.json": "adf748647851d8e64c2f91479f3ef012ba0fce66742f1e6e7734da824dd7f514",
+    "README_AUTO_UPDATE.md": "74a755bd4f804d18615039a355df72b4120cff55fc57d58e9c92239d2bf2b413",
+    "RELEASE-NOTES-v1.4.10.0.md": "2a1d7e633a770bc8e87bdbe49e6d1fe29c285e0c9501918f30ddc1fe042c83b8",
+    "RELEASE-NOTES-v1.4.7.4.md": "a6918150fea6092b4ec3f26d04cd956b1de1e2e60e79a51d255c9b0a69ac448d",
+    "RELEASE-NOTES-v1.4.8.0.md": "92e63ad861517aebe2fa1a4bcf553391b7880f5cc4d3b42b726f3d4ce03fa5d2",
+    "RELEASE-NOTES-v1.4.9.0.md": "3a15dae82181b37cd7a8e1f0a94d430304a09cf4271255ab7e2c6661fe05d12c",
+    "RELEASE-NOTES-v1.4.9.1.md": "571e52f2c540742de7e46713ce5480b052d5b5c65f0c509834bb4112ada4606c",
+    "firebase.json": "0435f35f3a44f3debd1ba0857a460d629d4ad2f08040616e2c0b37df60b8c2d0",
+    "public/index.html": "af9d8ad32d18079c825c4b93839ef12a78e398e007f2a9d67989c17137f4a8d3",
+    "public/sw.js": "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4",
+    "tools/audit_permission_v1.4.10.0.js": "6d041133f85d84ec4134031da3c6f4bd379bef41c6d2e47e4546010bac309912",
+    "tools/test_permission_v1.4.10.0.js": "a7651561ca2893ddeffa9231babf4395e14635330259a7e9d23bc41181d23e28"
+  }
+}

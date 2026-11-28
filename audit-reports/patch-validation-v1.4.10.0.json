@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-11-28T15:49:37.610129+00:00",
+  "syntax": {
+    "inline_script_blocks_checked": 6,
+    "inline_script_blocks_passed": 6,
+    "service_worker_node_check_passed": true,
+    "details": "All non-empty inline scripts and public/sw.js passed node --check."
+  },
+  "static_regression": {
+    "test_file": "tools/test_permission_v1.4.10.0.js",
+    "exit_code": 0,
+    "passed": 23,
+    "total": 23
+  },
+  "integrated_audit": {
+    "exit_code": 0,
+    "counts": {
+      "INFO": 11,
+      "HIGH": 1,
+      "MEDIUM": 1
+    },
+    "note": "Pattern-based static audit only; manual handler and end-to-end coverage remains required."
+  },
+  "master_item_approval_ui": {
+    "implemented": true,
+    "access": "Admin Utama only",
+    "query": "masterItems where status == PENDING",
+    "actions": [
+      "approve",
+      "delete"
+    ],
+    "approval_effect": "Changes central master status only; does not create stock automatically."
+  },
+  "runtime_tests": "NOT_RUN",
+  "firebase_tests": "NOT_RUN",
+  "firestore_reads_or_writes_executed": false,
+  "rules_changed": false,
+  "commit_push_deploy": false,
+  "followup_validation": {
+    "date": "2026-11-28",
+    "inline_javascript_syntax": {
+      "passed": 6,
+      "failed": 0
+    },
+    "service_worker_syntax": "passed",
+    "static_regression_checks": {
+      "passed": 23,
+      "failed": 0
+    },
+    "integrated_audit_exit_code": 0,
+    "integrated_audit_findings": {
+      "INFO": 11,
+      "HIGH": 1,
+      "MEDIUM": 1
+    },
+    "browser_smoke_test": {
+      "status": "not_completed",
+      "reason": "Chromium headless did not terminate within the 18-second limit in this environment; no interactive browser result is claimed."
+    },
+    "live_firebase_test": "not_run",
+    "firestore_reads_or_writes_by_patch_process": false,
+    "firestore_rules_modified": false,
+    "commit_push_deploy_performed": false
+  },
+  "followup_handler_audit": {
+    "date": "2026-11-28",
+    "gaps_found": [
+      "Opening the new-item dialog was not guarded at the entry point.",
+      "Opening the item-edit dialog was not guarded at the entry point; non-Admin Utama users could also reach central-master editing before the API rejected it.",
+      "Adding a central master item to a warehouse from barcode lookup was missing the inventory permission guard."
+    ],
+    "fixes_applied": [
+      "Added inventory permission check to openItemDialog().",
+      "Added inventory permission check to openEditItemDialog() and restricted central-master item editing to Admin Utama.",
+      "Added inventory permission check before adding a central master item to the local warehouse inventory."
+    ],
+    "static_regression_checks": {
+      "passed": 27,
+      "failed": 0
+    },
+    "inline_javascript_syntax": {
+      "checked": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "service_worker_syntax": "passed",
+    "integrated_audit_exit_code": 0,
+    "integrated_audit_findings": {
+      "INFO": 11,
+      "HIGH": 1,
+      "MEDIUM": 1
+    },
+    "runtime_tests": "NOT_RUN",
+    "live_firebase_test": "NOT_RUN",
+    "firestore_reads_or_writes_by_patch_process": false,
+    "firestore_rules_modified": false,
+    "commit_push_deploy_performed": false
+  }
+}
