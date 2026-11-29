@@ -16,7 +16,7 @@
   "service_worker_syntax": "PASS",
   "permission_test_syntax": "PASS",
   "permission_test_execution": "PASS",
-  "workflow_pr_target": "release/v1.4.9.1",
+  "workflow_pr_target": "release/v1.4.10.0",
   "browser_e2e": "NOT_RUN",
   "firebase_runtime": "NOT_RUN",
   "firestore_reads_or_writes_executed": false,
