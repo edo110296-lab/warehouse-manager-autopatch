@@ -41,7 +41,7 @@ jobs:
           CHANNEL="wm-pr-${{ github.event.pull_request.number }}"
           firebase hosting:channel:deploy "$CHANNEL" --project warehouse-manager-d5ed7 --expires 14d --json > "$RUNNER_TEMP/deploy.json"
           cat "$RUNNER_TEMP/deploy.json"
-          URL=$(node -e "const d=require(process.argv[1]); const s=d.result||d; console.log(s.hosting?.[0]?.url || s.hosting?.url || '')" "$RUNNER_TEMP/deploy.json")
+          URL=$(node -e 'const d=require(process.argv[1]); const walk=x=>{if(!x||typeof x!=="object")return "";if(typeof x.url==="string"&&x.url.includes("--wm-pr-"))return x.url;for(const v of Object.values(x)){const r=walk(v);if(r)return r;}return ""};console.log(walk(d)||"")' "$RUNNER_TEMP/deploy.json")
           if [ -z "$URL" ]; then echo "Could not extract Preview URL"; exit 1; fi
           echo "preview_url=$URL" >> "$GITHUB_OUTPUT"
       - name: Post Preview URL to Pull Request
@@ -61,3 +61,4 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+
