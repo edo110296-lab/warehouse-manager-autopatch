@@ -1,0 +1,87 @@
+name: Warehouse Manager - Patch Validation v1.4.10.0
+
+on:
+  push:
+    branches:
+      - patch/v1.4.10.0-admin-permissions
+  pull_request:
+    branches:
+      - release/v1.4.9.1
+
+permissions:
+  contents: read
+
+concurrency:
+  group: patch-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.event_name == 'push' || startsWith(github.head_ref, 'patch/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout patch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check service worker syntax
+        run: node --check public/sw.js
+
+      - name: Check permission test syntax
+        run: node --check tools/test_permission_v1.4.10.0.js
+
+      - name: Run permission static tests
+        run: node tools/test_permission_v1.4.10.0.js
+
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+          import tempfile
+
+          html = Path("public/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(
+              r"<script\b([^>]*)>(.*?)</script\s*>",
+              html,
+              flags=re.I | re.S
+          )
+
+          checked = 0
+          for index, (attrs, body) in enumerate(scripts, start=1):
+              if not body.strip() or re.search(r"\bsrc\s*=", attrs, re.I):
+                  continue
+
+              suffix = ".mjs" if re.search(r"\btype\s*=\s*['\"]module", attrs, re.I) else ".js"
+
+              with tempfile.NamedTemporaryFile(
+                  mode="w",
+                  suffix=suffix,
+                  encoding="utf-8",
+                  delete=False
+              ) as file:
+                  file.write(body)
+                  filename = file.name
+
+              result = subprocess.run(
+                  ["node", "--check", filename],
+                  capture_output=True,
+                  text=True
+              )
+              Path(filename).unlink(missing_ok=True)
+
+              if result.returncode:
+                  raise SystemExit(
+                      f"FAIL inline script #{index}:\n{result.stderr}"
+                  )
+
+              checked += 1
+
+          print(f"PASS: {checked} inline JavaScript blocks")
+          PY
