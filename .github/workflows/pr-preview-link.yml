@@ -1,0 +1,64 @@
+﻿name: Warehouse Manager - Pull Request Preview Link
+
+on:
+  pull_request:
+    branches:
+      - release/v1.4.9.1
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: wm-pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify release files
+        run: bash tools/verify_release.sh
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Configure Firebase service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WAREHOUSE_MANAGER_D5ED7 }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "Missing Firebase service-account secret"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Deploy PR Preview
+        id: deploy
+        run: |
+          CHANNEL="wm-pr-${{ github.event.pull_request.number }}"
+          firebase hosting:channel:deploy "$CHANNEL" --project warehouse-manager-d5ed7 --expires 14d --json > "$RUNNER_TEMP/deploy.json"
+          cat "$RUNNER_TEMP/deploy.json"
+          URL=$(node -e 'const d=require(process.argv[1]); const walk=x=>{if(!x||typeof x!=="object")return "";if(typeof x.url==="string"&&x.url.includes("--wm-pr-"))return x.url;for(const v of Object.values(x)){const r=walk(v);if(r)return r;}return ""};console.log(walk(d)||"")' "$RUNNER_TEMP/deploy.json")
+          if [ -z "$URL" ]; then echo "Could not extract Preview URL"; exit 1; fi
+          echo "preview_url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Post Preview URL to Pull Request
+        uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview_url }}
+        with:
+          script: |
+            const marker = '<!-- wm-pr-preview-link -->';
+            const body = `${marker}\n### Warehouse Manager Preview\n\n- **Status:** Deployment succeeded\n- **Preview:** ${process.env.PREVIEW_URL}\n- **Expires:** 14 days\n- **Firebase project:** warehouse-manager-d5ed7\n\n_Read-only testing recommended; avoid writing shared Firestore data._`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.rest.issues.listComments({ owner, repo, issue_number });
+            const existing = comments.data.find(c => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
