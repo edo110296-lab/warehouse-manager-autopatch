@@ -1,0 +1,45 @@
+﻿name: Firestore Rules Manual Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-rules:
+    if: github.ref == 'refs/heads/patch/firestore-rules-auto-deploy'
+    runs-on: ubuntu-latest
+    environment: firestore-rules-approval
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify patch files
+        run: |
+          python3 -c "import json; json.load(open('firebase.json')); print('firebase.json: VALID')"
+          test -f firestore.rules
+          echo "Rules file exists"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Firebase CLI
+        run: npm install -g firebase-tools
+
+      - name: Configure service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python3 -c "import os; open('/tmp/firebase-service-account.json','w').write(os.environ['FIREBASE_SERVICE_ACCOUNT_JSON'])"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Deploy Firestore Rules only
+        run: firebase deploy --only firestore:rules --project warehouse-manager-d5ed7
+
+      - name: Cleanup credentials
+        if: always()
+        run: rm -f /tmp/firebase-service-account.json

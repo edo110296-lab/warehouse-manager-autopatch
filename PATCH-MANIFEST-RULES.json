@@ -1,0 +1,28 @@
+﻿{
+  "product": "Warehouse Manager",
+  "patch_type": "PARTIAL_FIRESTORE_RULES_PATCH",
+  "base_version": "1.4.9.1",
+  "target_version": "1.4.9.1-rules-patch",
+  "firebase_project": "warehouse-manager-d5ed7",
+  "release_status": "LOCAL_REVIEW_NOT_COMMITTED_NOT_PUSHED_NOT_DEPLOYED",
+  "changed_files": [
+    "firebase.json",
+    "firestore.rules",
+    ".github/workflows/firestore-rules-auto-deploy.yml"
+  ],
+  "deployment_scope": "Firestore Rules only; no Hosting deployment",
+  "workflow_controls": [
+    "Manual workflow_dispatch trigger",
+    "Restricted to patch/firestore-rules-auto-deploy branch",
+    "GitHub environment firestore-rules-approval",
+    "Firebase project explicitly pinned",
+    "Deploy command limited to firestore:rules",
+    "Temporary credential cleanup"
+  ],
+  "notes": [
+    "firestore.rules comparison with Firebase Console after whitespace normalization returned TRUE.",
+    "Workflow has not been activated on GitHub.",
+    "GitHub environment approval protection still requires configuration in GitHub.",
+    "No commit, push, or Firebase deployment has been performed."
+  ]
+}
