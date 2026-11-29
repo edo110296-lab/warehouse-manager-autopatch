@@ -1,44 +1,48 @@
 {
-  "product": "Warehouse Manager",
-  "from_version": "1.4.9.1",
-  "to_version": "1.4.10.0",
-  "release_status": "REVIEW_PACKAGE_NOT_PUSHED_OR_DEPLOYED",
-  "patch_scope": "Per-account permission group snapshot, client-side operational permission guards, Admin Gudang support, pending Master Barang approval checks.",
-  "runtime_patch_files": [
-    "public/index.html",
-    "public/sw.js"
-  ],
-  "support_files": [
-    "tools/test_permission_v1.4.10.0.js",
-    "tools/verify_release.sh",
-    "audit-reports/permission-audit-v1.4.10.0.json",
-    "audit-reports/permission-audit-v1.4.10.0.txt",
-    "audit-reports/patch-validation-v1.4.10.0.json"
-  ],
-  "unchanged_or_not_included": [
-    "firebase.json",
-    ".firebaserc",
-    "Firestore Rules",
-    "public/manifest.webmanifest",
-    "public/icons",
-    "production deployment workflows"
-  ],
-  "sha256": {
-    "public/index.html": "905f6fc0633ea96435d93a275bbb94b75de33c8786c9f54236e57d39b921e27d",
-    "public/sw.js": "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
-  },
-  "validation_status": {
-    "static_assertions": "43/43 PASS",
-    "inline_js_syntax": "6/6 PASS",
-    "service_worker_syntax": "PASS",
-    "browser_e2e": "NOT RUN",
-    "live_firebase": "NOT RUN"
-  },
-  "guardrails": {
-    "firestore_rules_changed": false,
-    "firestore_data_accessed": false,
-    "git_push": false,
-    "deployment": false
-  },
-  "security_note": "Client-side guards do not provide backend authorization. Firestore Rules and Custom Claims enforcement are not included in this patch; they require a separately reviewed and tested migration."
+    "product":  "Warehouse Manager",
+    "from_version":  "1.4.9.1",
+    "to_version":  "1.4.10.0",
+    "release_status":  "REVIEW_PACKAGE_NOT_PUSHED_OR_DEPLOYED",
+    "patch_scope":  "Per-account permission group snapshot, client-side operational permission guards, Admin Gudang support, pending Master Barang approval checks.",
+    "runtime_patch_files":  [
+                                "public/index.html",
+                                "public/sw.js"
+                            ],
+    "support_files":  [
+                          "tools/test_permission_v1.4.10.0.js",
+                          "tools/verify_release.sh",
+                          "audit-reports/permission-audit-v1.4.10.0.json",
+                          "audit-reports/permission-audit-v1.4.10.0.txt",
+                          "audit-reports/patch-validation-v1.4.10.0.json"
+                      ],
+    "unchanged_or_not_included":  [
+                                      "firebase.json",
+                                      ".firebaserc",
+                                      "Firestore Rules",
+                                      "public/manifest.webmanifest",
+                                      "public/icons",
+                                      "production deployment workflows"
+                                  ],
+    "sha256":  {
+                   "public/index.html":  "905f6fc0633ea96435d93a275bbb94b75de33c8786c9f54236e57d39b921e27d",
+                   "public/sw.js":  "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
+               },
+    "validation_status":  {
+                              "static_assertions":  "43/43 PASS",
+                              "inline_js_syntax":  "6/6 PASS",
+                              "service_worker_syntax":  "PASS",
+                              "browser_e2e":  "NOT RUN",
+                              "live_firebase":  "NOT RUN"
+                          },
+    "guardrails":  {
+                       "firestore_rules_changed":  false,
+                       "firestore_data_accessed":  false,
+                       "git_push":  false,
+                       "deployment":  false
+                   },
+    "security_note":  "Client-side guards do not provide backend authorization. Firestore Rules and Custom Claims enforcement are not included in this patch; they require a separately reviewed and tested migration.",
+    "release_sha256":  {
+                           "public/index.html":  "905f6fc0633ea96435d93a275bbb94b75de33c8786c9f54236e57d39b921e27d",
+                           "public/sw.js":  "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
+                       }
 }
