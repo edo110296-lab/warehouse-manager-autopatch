@@ -1,72 +1,72 @@
 {
-  "product": "Warehouse Manager",
-  "from_version": "1.4.9.1",
-  "to_version": "1.4.10.0",
-  "release_status": "PATCHED_COPY_NOT_DEPLOYED",
-  "permission_assignment_model": "PER_ACCOUNT_USERS_ADMIN_GROUP_ID",
-  "patch_scope": [
-    "Resolve operational permissions from the approved users/{uid} profile snapshot (adminGroupId, adminGroupStatus, adminPermissions); operational users do not read adminGroups.",
-    "Support EMPLOYEE and ADMIN_GUDANG for account group assignment and permission resolution.",
-    "Listen to user profile and department changes; fail closed when account approval, role, department, group assignment, permission snapshot, or department status changes.",
-    "Copy the selected ACTIVE group permissions into the assigned user profile; prevent editing or deactivating groups while any account remains assigned.",
-    "Remove obsolete department-level permission-group selector; preserve legacy department group metadata without changing it.",
-    "Keep operational permission guards on stock, inventory, locations, shipping, receiving, reports export, and backup handlers.",
-    "Atomically restrict Master Barang approval and deletion actions to PENDING records.",
-    "Update app/service worker version and validation workflow target to release/v1.4.9.1."
-  ],
-  "changed_files": [
-    "public/index.html",
-    "public/sw.js",
-    "tools/test_permission_v1.4.10.0.js",
-    ".github/workflows/patch-validation-v1.4.10.0.yml",
-    "PATCH-MANIFEST.json",
-    "PATCH-MANIFEST-v1.4.10.0.json",
-    "RELEASE-NOTES-v1.4.10.0.md",
-    "audit-reports/permission-audit-v1.4.10.0.json",
-    "audit-reports/permission-audit-v1.4.10.0.txt",
-    "audit-reports/patch-validation-v1.4.10.0.json"
-  ],
-  "runtime_patch_files": [
-    "public/index.html",
-    "public/sw.js"
-  ],
-  "not_changed": [
-    ".firebaserc",
-    "firebase.json",
-    "Firestore Rules documents",
-    "deployment scripts",
-    "rollback scripts",
-    "public/manifest.webmanifest",
-    "public/icons",
-    "public/index.html.v1.4.10.0-prepatch"
-  ],
-  "guardrails": {
-    "firestore_reads_or_writes_executed": false,
-    "firestore_rules_changed": false,
-    "git_commit_created": false,
-    "git_push_performed": false,
-    "deployment_performed": false
-  },
-  "sha256": {
-    "public/index.html": "905f6fc0633ea96435d93a275bbb94b75de33c8786c9f54236e57d39b921e27d",
-    "public/sw.js": "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
-  },
-  "known_gaps": [
-    "Client-side guards are not server-side authorization; Firestore Rules and Custom Claims migration remain required for v1.5.0.0.",
-    "Static tests do not prove complete runtime coverage or browser behavior.",
-    "No browser end-to-end or live Firebase tests were run.",
-    "The initial Admin UID compatibility path remains; migration to Custom Claims is deferred to v1.5.0.0.",
-    "Account assignment writes require current deployed Firestore Rules access for Admin Utama; no live write was attempted."
-  ],
-  "notes": [
-    "Effective operational permissions are read from users/{uid}.adminPermissions and require users/{uid}.adminGroupStatus === ACTIVE; adminGroupId remains the account group reference. Operational accounts do not read adminGroups.",
-    "Admin Utama copies permissions from a freshly-read ACTIVE adminGroups document when assigning a group to an APPROVED EMPLOYEE or ADMIN_GUDANG account.",
-    "Groups assigned to one or more accounts cannot be edited or deactivated. Create a replacement group, reassign all accounts, then modify/deactivate the old group after no accounts remain assigned.",
-    "Profile and department listeners fail closed if approval, role, department, group reference, group status, permission snapshot, or department state changes.",
-    "UI Kelola Departemen no longer offers a department-level group; legacy fields remain untouched.",
-    "Master Barang approval and deletion actions remain restricted to PENDING records and are checked transactionally.",
-    "Runtime patch files are public/index.html and public/sw.js; other changed files are support artifacts.",
-    "No Firestore Rules, Firestore data, Git commit/push, or deployment operations were performed. Preview and Production share the same Firebase project.",
-    "Static checks and syntax validation pass; browser end-to-end and live Firebase tests were not run. Client-side checks are not server-side authorization; Rules/Custom Claims remain planned for v1.5.0.0."
-  ]
+    "product":  "Warehouse Manager",
+    "from_version":  "1.4.9.1",
+    "to_version":  "1.4.10.0",
+    "release_status":  "PATCHED_COPY_NOT_DEPLOYED",
+    "permission_assignment_model":  "PER_ACCOUNT_USERS_ADMIN_GROUP_ID",
+    "patch_scope":  [
+                        "Resolve operational permissions from the approved users/{uid} profile snapshot (adminGroupId, adminGroupStatus, adminPermissions); operational users do not read adminGroups.",
+                        "Support EMPLOYEE and ADMIN_GUDANG for account group assignment and permission resolution.",
+                        "Listen to user profile and department changes; fail closed when account approval, role, department, group assignment, permission snapshot, or department status changes.",
+                        "Copy the selected ACTIVE group permissions into the assigned user profile; prevent editing or deactivating groups while any account remains assigned.",
+                        "Remove obsolete department-level permission-group selector; preserve legacy department group metadata without changing it.",
+                        "Keep operational permission guards on stock, inventory, locations, shipping, receiving, reports export, and backup handlers.",
+                        "Atomically restrict Master Barang approval and deletion actions to PENDING records.",
+                        "Update app/service worker version and validation workflow target to release/v1.4.10.0."
+                    ],
+    "changed_files":  [
+                          "public/index.html",
+                          "public/sw.js",
+                          "tools/test_permission_v1.4.10.0.js",
+                          ".github/workflows/patch-validation-v1.4.10.0.yml",
+                          "PATCH-MANIFEST.json",
+                          "PATCH-MANIFEST-v1.4.10.0.json",
+                          "RELEASE-NOTES-v1.4.10.0.md",
+                          "audit-reports/permission-audit-v1.4.10.0.json",
+                          "audit-reports/permission-audit-v1.4.10.0.txt",
+                          "audit-reports/patch-validation-v1.4.10.0.json"
+                      ],
+    "runtime_patch_files":  [
+                                "public/index.html",
+                                "public/sw.js"
+                            ],
+    "not_changed":  [
+                        ".firebaserc",
+                        "firebase.json",
+                        "Firestore Rules documents",
+                        "deployment scripts",
+                        "rollback scripts",
+                        "public/manifest.webmanifest",
+                        "public/icons",
+                        "public/index.html.v1.4.10.0-prepatch"
+                    ],
+    "guardrails":  {
+                       "firestore_reads_or_writes_executed":  false,
+                       "firestore_rules_changed":  false,
+                       "git_commit_created":  false,
+                       "git_push_performed":  false,
+                       "deployment_performed":  false
+                   },
+    "sha256":  {
+                   "public/index.html":  "0571304245fc9a9f352fd9b548ecc5cef5070ef7f5593af0413b58493aaf9f84",
+                   "public/sw.js":  "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
+               },
+    "known_gaps":  [
+                       "Client-side guards are not server-side authorization; Firestore Rules and Custom Claims migration remain required for v1.5.0.0.",
+                       "Static tests do not prove complete runtime coverage or browser behavior.",
+                       "No browser end-to-end or live Firebase tests were run.",
+                       "The initial Admin UID compatibility path remains; migration to Custom Claims is deferred to v1.5.0.0.",
+                       "Account assignment writes require current deployed Firestore Rules access for Admin Utama; no live write was attempted."
+                   ],
+    "notes":  [
+                  "Effective operational permissions are read from users/{uid}.adminPermissions and require users/{uid}.adminGroupStatus === ACTIVE; adminGroupId remains the account group reference. Operational accounts do not read adminGroups.",
+                  "Admin Utama copies permissions from a freshly-read ACTIVE adminGroups document when assigning a group to an APPROVED EMPLOYEE or ADMIN_GUDANG account.",
+                  "Groups assigned to one or more accounts cannot be edited or deactivated. Create a replacement group, reassign all accounts, then modify/deactivate the old group after no accounts remain assigned.",
+                  "Profile and department listeners fail closed if approval, role, department, group reference, group status, permission snapshot, or department state changes.",
+                  "UI Kelola Departemen no longer offers a department-level group; legacy fields remain untouched.",
+                  "Master Barang approval and deletion actions remain restricted to PENDING records and are checked transactionally.",
+                  "Runtime patch files are public/index.html and public/sw.js; other changed files are support artifacts.",
+                  "No Firestore Rules, Firestore data, Git commit/push, or deployment operations were performed. Preview and Production share the same Firebase project.",
+                  "Static checks and syntax validation pass; browser end-to-end and live Firebase tests were not run. Client-side checks are not server-side authorization; Rules/Custom Claims remain planned for v1.5.0.0."
+              ]
 }

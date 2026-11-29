@@ -20,7 +20,7 @@ Status: patched local review copy; not committed, pushed, or deployed.
 - 8/8 inline JavaScript blocks passed `node --check`.
 - `public/sw.js` passed `node --check`.
 - `tools/test_permission_v1.4.10.0.js` passed `node --check` and execution.
-- Validation workflow PR target corrected from the nonexistent `preview/v1.4.7.3` branch to `release/v1.4.9.1`.
+- Validation workflow PR target corrected from the nonexistent `preview/v1.4.7.3` branch to `release/v1.4.10.0`.
 - Runtime Firebase/browser end-to-end tests were not run. No Firestore reads or writes were executed as part of this preparation.
 
 ## Not included / security boundary

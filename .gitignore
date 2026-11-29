@@ -1,0 +1,15 @@
+# Local credentials and build/runtime artifacts
+.env
+.env.*
+!.env.example
+.firebase/
+node_modules/
+*.log
+service-account*.json
+firebase-service-account*.json
+*-firebase-adminsdk-*.json
+.runtimeconfig.json
+
+# Historical binaries are retained locally, not tracked in Git
+backups/*.zip
+patches/*.zip
