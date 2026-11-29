@@ -1,0 +1,36 @@
+﻿name: Warehouse Manager - Release Branch Preview Automation
+
+on:
+  push:
+    branches:
+      - release/v1.4.9.1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wm-release-preview
+  cancel-in-progress: true
+
+jobs:
+  validate-and-deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify release files
+        run: bash tools/verify_release.sh
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Configure Firebase service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WAREHOUSE_MANAGER_D5ED7 }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "Missing Firebase service-account secret"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Deploy release branch to Preview channel
+        run: firebase hosting:channel:deploy wm1410-release-preview --project warehouse-manager-d5ed7 --expires 14d
