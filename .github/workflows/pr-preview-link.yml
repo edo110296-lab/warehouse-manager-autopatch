@@ -1,9 +1,9 @@
-﻿name: Warehouse Manager - Pull Request Preview Link
+name: Warehouse Manager - Pull Request Preview Link
 
 on:
   pull_request:
     branches:
-      - release/v1.4.9.1
+      - release/v1.4.10.0
     types: [opened, synchronize, reopened]
 
 permissions:

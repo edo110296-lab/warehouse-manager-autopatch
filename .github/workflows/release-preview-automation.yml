@@ -1,9 +1,9 @@
-﻿name: Warehouse Manager - Release Branch Preview Automation
+name: Warehouse Manager - Release Branch Preview Automation
 
 on:
   push:
     branches:
-      - release/v1.4.9.1
+      - release/v1.4.10.0
   workflow_dispatch:
 
 permissions:
@@ -23,9 +23,24 @@ jobs:
           node-version: 22
       - name: Verify release files
         run: bash tools/verify_release.sh
+      - name: Run permission static checks
+        run: node tools/test_permission_v1.4.10.0.js
+      - name: Check preview deployment secret
+        id: preview-secret
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WAREHOUSE_MANAGER_D5ED7 }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Preview deploy skipped. Add FIREBASE_SERVICE_ACCOUNT_WAREHOUSE_MANAGER_D5ED7 as a repository secret to enable it."
+          fi
       - name: Install Firebase CLI
+        if: steps.preview-secret.outputs.enabled == 'true'
         run: npm install --global firebase-tools
       - name: Configure Firebase service account
+        if: steps.preview-secret.outputs.enabled == 'true'
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WAREHOUSE_MANAGER_D5ED7 }}
         run: |
@@ -33,4 +48,5 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
       - name: Deploy release branch to Preview channel
-        run: firebase hosting:channel:deploy wm1410-release-preview --project warehouse-manager-d5ed7 --expires 14d
+        if: steps.preview-secret.outputs.enabled == 'true'
+        run: firebase hosting:channel:deploy wm14100-preview --project warehouse-manager-d5ed7 --expires 14d

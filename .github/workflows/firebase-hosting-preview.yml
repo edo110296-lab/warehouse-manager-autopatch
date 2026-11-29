@@ -1,8 +1,5 @@
 name: Warehouse Manager - Automatic Preview Deploy
 on:
-  push:
-    branches:
-      - preview/v1.4.7.3
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,4 +26,4 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
       - name: Deploy preview channel
-        run: firebase hosting:channel:deploy wm1473-test --project warehouse-manager-d5ed7 --expires 7d
+        run: firebase hosting:channel:deploy wm14100-preview --project warehouse-manager-d5ed7 --expires 7d

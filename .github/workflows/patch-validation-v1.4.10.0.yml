@@ -6,7 +6,7 @@ on:
       - patch/v1.4.10.0-admin-permissions
   pull_request:
     branches:
-      - release/v1.4.9.1
+      - release/v1.4.10.0
 
 permissions:
   contents: read
