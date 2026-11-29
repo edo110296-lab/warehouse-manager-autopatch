@@ -2,44 +2,43 @@
   "product": "Warehouse Manager",
   "from_version": "1.4.9.1",
   "to_version": "1.4.10.0",
-  "release_status": "PREVIEW_DEPLOYED_NOT_COMMITTED_OR_PUSHED",
-  "patch_scope": "Permission Management per account using users/{uid}.adminGroupId plus adminPermissions snapshot; immutable-in-use permission groups; operational guards; pending Master Barang approval queue.",
-  "firebase_project": "warehouse-manager-d5ed7",
-  "permission_assignment_model": "PER_ACCOUNT_USERS_ADMIN_GROUP_ID",
-  "changed_files": [
+  "release_status": "REVIEW_PACKAGE_NOT_PUSHED_OR_DEPLOYED",
+  "patch_scope": "Per-account permission group snapshot, client-side operational permission guards, Admin Gudang support, pending Master Barang approval checks.",
+  "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
-  "unchanged_critical_files": [
+  "support_files": [
+    "tools/test_permission_v1.4.10.0.js",
+    "tools/verify_release.sh",
+    "audit-reports/permission-audit-v1.4.10.0.json",
+    "audit-reports/permission-audit-v1.4.10.0.txt",
+    "audit-reports/patch-validation-v1.4.10.0.json"
+  ],
+  "unchanged_or_not_included": [
     "firebase.json",
     ".firebaserc",
+    "Firestore Rules",
     "public/manifest.webmanifest",
-    "public/icons/icon-192.png",
-    "public/icons/icon-512.png",
-    "Firestore rules files"
+    "public/icons",
+    "production deployment workflows"
   ],
-  "base_sha256": {
-    "public/index.html": "b20b60ecc86dadf0da674b647b33ad60741c815d604d8bd7ff5d81b1b0ad8bd3",
-    "public/sw.js": "3fe1980955acf417caba75cc7fb19d4d9925c2074aad2a383e6d2910f3ca8b52"
-  },
-  "release_sha256": {
-    "firebase.json": "d1b10f401ea0e2463dd2aace016b7551a3fd6c139b7f7f92e4f798e2802809ea",
-    ".firebaserc": "f0a24ee4b4eaa2b60e2d7a5361a7323e9a5dbd9e2cd0996190e5f5ec9959bbe1",
+  "sha256": {
     "public/index.html": "905f6fc0633ea96435d93a275bbb94b75de33c8786c9f54236e57d39b921e27d",
-    "public/sw.js": "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4",
-    "public/manifest.webmanifest": "cea3125dc45b961b00589fe4916092e3c22fe6afb764c8df4159e7625ffc3e68",
-    "public/icons/icon-192.png": "0724d891ee75f8b9217d1e613780a79adae57ec0ec544b6135e78b1be6ad7dac",
-    "public/icons/icon-512.png": "b5f0989b9a117903c7f3757b9882339125c235fa05c618e03302bd11365cd203"
+    "public/sw.js": "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
   },
-  "notes": [
-    "Penugasan grup tersedia untuk EMPLOYEE dan ADMIN_GUDANG yang berstatus APPROVED. Perubahan profil akun, status departemen, atau status/permission grup dipantau melalui listener dan akses dibatalkan jika data tidak valid.",
-    "Penghapusan Master Barang melalui antrean dibatasi pada dokumen PENDING dan diverifikasi di dalam transaksi Firestore.",
-    "File runtime patch hanya public/index.html dan public/sw.js. File workflow, test, manifest pendamping, audit report, dan release notes adalah artefak pendukung patch.",
-    "Preview dan Production memakai Firebase project yang sama. Tidak ada operasi Firestore, perubahan Rules, commit, push, atau deployment dalam tahap persiapan ini.",
-    "Pemeriksaan statis dan sintaks lolos; pengujian browser end-to-end dan Firebase runtime belum dilakukan. Client-side guard bukan pengganti otorisasi server-side; migrasi Rules/Custom Claims tetap ruang lingkup v1.5.0.0.",
-    "Operational accounts read adminPermissions and adminGroupStatus from their own users/{uid} profile; they do not read adminGroups.",
-    "Admin Utama copies permissions from the selected ACTIVE group during assignment. Groups cannot be edited or deactivated while accounts remain assigned; reassign all accounts to a replacement group first.",
-    "Firestore Rules are unchanged and remain scheduled for v1.5.0.0. No Firestore reads/writes, commit, push, or deployment were performed.",
-    "Firebase Hosting preview channel wm1410-test was deployed manually; this staging copy does not represent a GitHub commit, push, GitHub Actions run, or Production deployment."
-  ]
+  "validation_status": {
+    "static_assertions": "43/43 PASS",
+    "inline_js_syntax": "6/6 PASS",
+    "service_worker_syntax": "PASS",
+    "browser_e2e": "NOT RUN",
+    "live_firebase": "NOT RUN"
+  },
+  "guardrails": {
+    "firestore_rules_changed": false,
+    "firestore_data_accessed": false,
+    "git_push": false,
+    "deployment": false
+  },
+  "security_note": "Client-side guards do not provide backend authorization. Firestore Rules and Custom Claims enforcement are not included in this patch; they require a separately reviewed and tested migration."
 }
