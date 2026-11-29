@@ -7,7 +7,7 @@ on:
         required: true
         type: choice
         options:
-          - v1.4.7.3
+          - v1.4.10.0
 permissions:
   contents: read
 concurrency:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-production:
-    if: ${{ inputs.release_version == 'v1.4.7.3' }}
+    if: ${{ inputs.release_version == 'v1.4.10.0' }}
     runs-on: ubuntu-latest
     environment: production
     steps:
