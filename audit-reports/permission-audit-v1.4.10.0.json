@@ -1,0 +1,98 @@
+{
+  "product": "Warehouse Manager",
+  "version": "1.4.10.0",
+  "mode": "READ_ONLY_SOURCE_AUDIT_PLUS_LOCAL_PATCH_VALIDATION",
+  "permission_assignment_model": "PER_ACCOUNT_USERS_ADMIN_GROUP_ID",
+  "findings": [
+    {
+      "severity": "RESOLVED_IN_LOCAL_PATCH",
+      "id": "PERM-001",
+      "title": "Permission group source mismatch",
+      "detail": "Candidate originally resolved effective group from departments/{departmentId}.adminGroupId while v1.4.9.0 assignment schema stores users/{uid}.adminGroupId. Resolver and access context now use the account field."
+    },
+    {
+      "severity": "RESOLVED_IN_LOCAL_PATCH",
+      "id": "PERM-002",
+      "title": "ADMIN_GUDANG omitted from account group assignment list",
+      "detail": "Account assignment list and save-time validation now include EMPLOYEE and ADMIN_GUDANG; only APPROVED accounts are assignable."
+    },
+    {
+      "severity": "RESOLVED_IN_LOCAL_PATCH",
+      "id": "PERM-003",
+      "title": "Account changes not observed during active session",
+      "detail": "A user profile snapshot listener now invalidates access when account status, role, departmentId, or adminGroupId changes or profile becomes unavailable."
+    },
+    {
+      "severity": "RESOLVED_IN_LOCAL_PATCH",
+      "id": "PERM-004",
+      "title": "Master item deletion not constrained inside API",
+      "detail": "Approve and delete operations now read and validate PENDING state inside Firestore transactions; deletion only removes PENDING submissions."
+    },
+    {
+      "severity": "RESOLVED_IN_LOCAL_PATCH",
+      "id": "PERM-005",
+      "title": "Department-level group selector conflicts with chosen model",
+      "detail": "Department group selector and assignment writes removed from department administration UI. Existing legacy department group fields are not deleted."
+    },
+    {
+      "severity": "OPEN_GAP",
+      "id": "PERM-006",
+      "title": "Client-side enforcement only",
+      "detail": "Firestore Rules and Custom Claims migration remains necessary in v1.5.0.0. UI guards are not a security boundary."
+    },
+    {
+      "severity": "OPEN_GAP",
+      "id": "PERM-007",
+      "title": "No runtime verification",
+      "detail": "No browser end-to-end test or live Firebase authorization test was performed."
+    },
+    {
+      "severity": "RESOLVED_IN_LOCAL_PATCH",
+      "id": "PERM-008",
+      "title": "Operational group reads blocked by documented Firestore Rules",
+      "detail": "Operational permission resolution now reads adminPermissions and adminGroupStatus from the account own users/{uid} profile. Admin Utama copies permissions from the selected ACTIVE group during assignment. Groups cannot be edited or deactivated while assigned accounts remain; no Rules change is needed for the snapshot read path."
+    }
+  ],
+  "guard_coverage_review": {
+    "view_permissions": [
+      "dashboard",
+      "inventory",
+      "crossStock",
+      "scan",
+      "locations",
+      "transactions",
+      "shipping",
+      "receiving",
+      "reports",
+      "departments",
+      "employeeApprovals"
+    ],
+    "operation_permissions": [
+      "inventory",
+      "locations",
+      "locations.delete",
+      "transactions",
+      "shipping",
+      "receiving",
+      "transactions.export",
+      "reports.export",
+      "backup.export"
+    ],
+    "catalog_permissions_without_direct_operation_guard": [
+      "inventory.delete"
+    ],
+    "note": "inventory.delete remains a catalog entry but no corresponding item-delete operation exists in the inspected source; do not interpret it as an enforced delete permission."
+  },
+  "validation": {
+    "static_checks_passed": 43,
+    "static_checks_failed": 0,
+    "inline_scripts_passed": 8,
+    "inline_scripts_failed": 0,
+    "runtime_tests": "NOT_RUN"
+  },
+  "firestore_reads_or_writes_executed": false,
+  "firestore_rules_changed": false,
+  "git_commit_created": false,
+  "git_push_performed": false,
+  "deployment_performed": false
+}

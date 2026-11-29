@@ -1,0 +1,28 @@
+WAREHOUSE MANAGER v1.4.10.0 — PERMISSION AUDIT
+Mode: local source audit and static validation
+Permission model: per account via users/{uid}.adminGroupId
+
+RESOLVED IN LOCAL PATCH
+1. Permission source now uses users/{uid}.adminGroupId rather than department group assignment.
+2. Account assignment supports EMPLOYEE and ADMIN_GUDANG, with APPROVED status required.
+3. Active session listens to account profile changes and invalidates access on relevant permission changes.
+4. Master Barang approve/delete validates PENDING state atomically inside a Firestore transaction.
+5. Department-level group selector and writes removed; legacy fields are preserved.
+6. Admin Utama copies ACTIVE group permissions into the account profile; assigned groups cannot be edited or deactivated until all accounts are reassigned.
+
+OPEN GAPS
+1. Authorization remains client-side. Firestore Rules and Custom Claims are still required in v1.5.0.0.
+2. No browser end-to-end or live Firebase tests were performed.
+3. inventory.delete remains in the permission catalog, but no item-delete operation exists in the inspected application source.
+
+VALIDATION
+- Static permission assertions: 43/43 PASS
+- Inline JavaScript syntax: 8/8 PASS
+- Service worker syntax: PASS
+- Permission test syntax and execution: PASS
+- Firestore reads/writes: NOT EXECUTED
+- Firestore Rules changes: NONE
+- Git commit/push/deploy: NONE
+
+PERM-008 RESOLVED: Operational accounts read permission snapshots from their own users/{uid} profile; they do not read adminGroups. Admin group editing/deactivation is blocked while accounts remain assigned.
+Validation: 43/43 static checks passed; 8/8 inline scripts passed syntax checks; live Firebase/browser tests not run.

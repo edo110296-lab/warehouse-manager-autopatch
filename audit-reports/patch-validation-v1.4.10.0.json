@@ -1,0 +1,36 @@
+{
+  "product": "Warehouse Manager",
+  "version": "1.4.10.0",
+  "mode": "LOCAL_STATIC_VALIDATION",
+  "baseline_commit": "cb6498e16218d42c6f2fe7e63f05abdf09b48947",
+  "candidate_source_commit": "df687032dd65acc96c05d0d79df3ee931094f013",
+  "permission_assignment_model": "PER_ACCOUNT_USERS_ADMIN_GROUP_ID_WITH_PROFILE_PERMISSION_SNAPSHOT",
+  "static_permission_checks": {
+    "passed": 43,
+    "failed": 0
+  },
+  "inline_javascript": {
+    "passed": 8,
+    "failed": 0
+  },
+  "service_worker_syntax": "PASS",
+  "permission_test_syntax": "PASS",
+  "permission_test_execution": "PASS",
+  "workflow_pr_target": "release/v1.4.9.1",
+  "browser_e2e": "NOT_RUN",
+  "firebase_runtime": "NOT_RUN",
+  "firestore_reads_or_writes_executed": false,
+  "firestore_rules_changed": false,
+  "git_commit_created": false,
+  "git_push_performed": false,
+  "deployment_performed": false,
+  "limitations": [
+    "Static source assertions do not prove runtime behavior or complete guard coverage.",
+    "No interactive browser smoke test or live Firestore authorization test was performed.",
+    "Client-side permission checks do not replace Firestore Rules or server-side authorization."
+  ],
+  "validation_notes": [
+    "Operational users resolve access from their own profile snapshot and do not read adminGroups.",
+    "Admin group edits/deactivation are blocked while assigned accounts remain."
+  ]
+}

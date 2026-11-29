@@ -1,10 +1,11 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.9.0",
-  "to_version": "1.4.9.1",
-  "release_status": "PREVIEW_CANDIDATE_NOT_DEPLOYED",
-  "patch_scope": "Admin gate duplicate button removal; report stock search by item code/name and View item details using existing photo and QR dialog.",
+  "from_version": "1.4.9.1",
+  "to_version": "1.4.10.0",
+  "release_status": "PREVIEW_DEPLOYED_NOT_COMMITTED_OR_PUSHED",
+  "patch_scope": "Permission Management per account using users/{uid}.adminGroupId plus adminPermissions snapshot; immutable-in-use permission groups; operational guards; pending Master Barang approval queue.",
   "firebase_project": "warehouse-manager-d5ed7",
+  "permission_assignment_model": "PER_ACCOUNT_USERS_ADMIN_GROUP_ID",
   "changed_files": [
     "public/index.html",
     "public/sw.js"
@@ -24,18 +25,21 @@
   "release_sha256": {
     "firebase.json": "d1b10f401ea0e2463dd2aace016b7551a3fd6c139b7f7f92e4f798e2802809ea",
     ".firebaserc": "f0a24ee4b4eaa2b60e2d7a5361a7323e9a5dbd9e2cd0996190e5f5ec9959bbe1",
-    "public/index.html": "82b636eda903bef13257fac1b024ee392e626cbbb28c598bd8cf8dad64561bfd",
-    "public/sw.js": "5c00e6cf9d961d466eafce4068dc3ff059ffd20097a5553de305c24d3e5ab1b2",
+    "public/index.html": "905f6fc0633ea96435d93a275bbb94b75de33c8786c9f54236e57d39b921e27d",
+    "public/sw.js": "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4",
     "public/manifest.webmanifest": "cea3125dc45b961b00589fe4916092e3c22fe6afb764c8df4159e7625ffc3e68",
     "public/icons/icon-192.png": "0724d891ee75f8b9217d1e613780a79adae57ec0ec544b6135e78b1be6ad7dac",
     "public/icons/icon-512.png": "b5f0989b9a117903c7f3757b9882339125c235fa05c618e03302bd11365cd203"
   },
   "notes": [
-    "Removes only the duplicate Buka Pusat Kendali Admin Utama button from the warehouse-selection gate; Admin Center functionality and Kelola Departemen & Hak Admin remain unchanged.",
-    "Adds one search field in Laporan Stok > Rincian stok per lokasi; matches item code or item name.",
-    "Adds a View action per stock-location row; opens the existing showQr(itemId) dialog, which displays item photo, QR code, and stock-location details.",
-    "No Firestore data schema, reads, writes, or security rules are changed by these UI updates.",
-    "CSV export behavior remains unchanged and continues to export all stock rows, not only filtered rows.",
-    "Preview and Production share Firebase project warehouse-manager-d5ed7. Deploy to Preview only after explicit user approval; Production deployment remains separately gated."
+    "Penugasan grup tersedia untuk EMPLOYEE dan ADMIN_GUDANG yang berstatus APPROVED. Perubahan profil akun, status departemen, atau status/permission grup dipantau melalui listener dan akses dibatalkan jika data tidak valid.",
+    "Penghapusan Master Barang melalui antrean dibatasi pada dokumen PENDING dan diverifikasi di dalam transaksi Firestore.",
+    "File runtime patch hanya public/index.html dan public/sw.js. File workflow, test, manifest pendamping, audit report, dan release notes adalah artefak pendukung patch.",
+    "Preview dan Production memakai Firebase project yang sama. Tidak ada operasi Firestore, perubahan Rules, commit, push, atau deployment dalam tahap persiapan ini.",
+    "Pemeriksaan statis dan sintaks lolos; pengujian browser end-to-end dan Firebase runtime belum dilakukan. Client-side guard bukan pengganti otorisasi server-side; migrasi Rules/Custom Claims tetap ruang lingkup v1.5.0.0.",
+    "Operational accounts read adminPermissions and adminGroupStatus from their own users/{uid} profile; they do not read adminGroups.",
+    "Admin Utama copies permissions from the selected ACTIVE group during assignment. Groups cannot be edited or deactivated while accounts remain assigned; reassign all accounts to a replacement group first.",
+    "Firestore Rules are unchanged and remain scheduled for v1.5.0.0. No Firestore reads/writes, commit, push, or deployment were performed.",
+    "Firebase Hosting preview channel wm1410-test was deployed manually; this staging copy does not represent a GitHub commit, push, GitHub Actions run, or Production deployment."
   ]
 }
