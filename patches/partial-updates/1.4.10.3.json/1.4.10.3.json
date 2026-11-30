@@ -1,8 +1,0 @@
-{
-  "schemaVersion": 1,
-  "patchVersion": "1.4.10.3",
-  "baseVersion": "1.4.10.2",
-  "targetVersion": "1.4.10.3",
-  "summary": "Combine Barang and Lokasi into one compact navigation module with two choices on desktop and Android; preserve existing routes and modules.",
-  "files": ["public/index.html", "public/sw.js"]
-}
