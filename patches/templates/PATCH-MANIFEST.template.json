@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.1",
+  "baseVersion": "1.4.10.0",
+  "targetVersion": "1.4.10.1",
+  "summary": "Jelaskan perubahan patch ini",
+  "files": [
+    "public/index.html"
+  ]
+}
