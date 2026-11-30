@@ -24,8 +24,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify release files
-        run: bash tools/verify_release.sh
+      - name: Verify release baseline files
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags origin "$PR_BASE_SHA"
+          git worktree add "$RUNNER_TEMP/release-baseline" "$PR_BASE_SHA"
+          (cd "$RUNNER_TEMP/release-baseline" && bash tools/verify_release.sh)
+      - name: Verify patch source
+        run: |
+          node --check public/sw.js
+          node tools/test_permission_v1.4.10.0.js
       - name: Install Firebase CLI
         run: npm install --global firebase-tools
       - name: Configure Firebase service account
@@ -61,4 +70,3 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
-
