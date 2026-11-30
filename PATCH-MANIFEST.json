@@ -1,57 +1,49 @@
 {
-    "product":  "Warehouse Manager",
-    "from_version":  "1.4.9.1",
-    "to_version":  "1.4.10.0",
-    "release_status":  "REVIEW_PACKAGE_NOT_PUSHED_OR_DEPLOYED",
-    "patch_scope":  "Complete Warehouse Manager 1.4.10.0 release bundle; per-account permission groups and client-side operational permission guards are included.",
-    "runtime_patch_files":  [
-                                "public/index.html",
-                                "public/sw.js"
-                            ],
-    "support_files":  [
-                          "README_AUTO_UPDATE.md",
-                          "RELEASE-NOTES.md",
-                          "RELEASE-NOTES-v1.4.10.0.md",
-                          "tools/test_permission_v1.4.10.0.js",
-                          "tools/verify_release.sh",
-                          "tools/deploy_preview.sh",
-                          "tools/deploy_production.sh",
-                          ".github/workflows/firebase-hosting-preview.yml",
-                          ".github/workflows/firebase-hosting-production.yml",
-                          ".github/workflows/release-preview-automation.yml",
-                          ".github/workflows/pr-preview-link.yml",
-                          "audit-reports/permission-audit-v1.4.10.0.json",
-                          "audit-reports/permission-audit-v1.4.10.0.txt",
-                          "audit-reports/patch-validation-v1.4.10.0.json"
-                      ],
-    "unchanged_or_not_included":  [
-                                      "firebase.json",
-                                      ".firebaserc",
-                                      "Firestore Rules",
-                                      "public/manifest.webmanifest",
-                                      "public/icons",
-                                      "production deployment workflows"
-                                  ],
-    "sha256":  {
-                   "public/index.html":  "0571304245fc9a9f352fd9b548ecc5cef5070ef7f5593af0413b58493aaf9f84",
-                   "public/sw.js":  "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
-               },
-    "validation_status":  {
-                              "static_assertions":  "43/43 PASS",
-                              "inline_js_syntax":  "6/6 PASS",
-                              "service_worker_syntax":  "PASS",
-                              "browser_e2e":  "NOT RUN",
-                              "live_firebase":  "NOT RUN"
-                          },
-    "guardrails":  {
-                       "firestore_rules_changed":  false,
-                       "firestore_data_accessed":  false,
-                       "git_push":  false,
-                       "deployment":  false
-                   },
-    "security_note":  "Client-side guards do not provide backend authorization. Firestore Rules and Custom Claims enforcement are not included in this patch; they require a separately reviewed and tested migration.",
-    "release_sha256":  {
-                           "public/index.html":  "0571304245fc9a9f352fd9b548ecc5cef5070ef7f5593af0413b58493aaf9f84",
-                           "public/sw.js":  "eb08fd5813763fd09283722b1f18fb7697901b9944aa9c9a33b851edfe8377a4"
-                       }
+  "product": "Warehouse Manager",
+  "from_version": "1.4.10.0",
+  "to_version": "1.4.10.1",
+  "release_status": "READY_FOR_PRODUCTION_DEPLOY",
+  "patch_scope": "Partial v1.4.10.1 update: compact sidebar navigation with Mutasi Barang dropdown and Pengiriman Barang/Penerimaan Barang submenus; existing routes and other menus preserved.",
+  "runtime_patch_files": [
+    "public/index.html",
+    "public/sw.js"
+  ],
+  "support_files": [
+    "patches/partial-updates/1.4.10.1.json",
+    "tools/test_permission_v1.4.10.0.js",
+    "tools/package_partial_update.py",
+    "tools/verify_release.sh",
+    ".github/workflows/firebase-hosting-production.yml",
+    ".github/workflows/partial-update-package.yml"
+  ],
+  "unchanged_or_not_included": [
+    "firebase.json",
+    ".firebaserc",
+    "Firestore Rules",
+    "public/manifest.webmanifest",
+    "public/icons"
+  ],
+  "sha256": {
+    "public/index.html": "755c54e094455afae66d29338dacd40569c2f2ae95bde087ede199a27e2773e0",
+    "public/sw.js": "ca30061b4ad74e55050b910876f978ead828e5e513ea8a923a85f9f57196ec96"
+  },
+  "validation_status": {
+    "static_assertions": "43/43 PASS",
+    "inline_js_syntax": "6/6 PASS",
+    "service_worker_syntax": "PASS",
+    "browser_e2e": "LOGIN_SCREEN_LOAD_PASS; authenticated feature flows NOT RUN",
+    "firebase_preview": "DEPLOYED",
+    "production": "PENDING"
+  },
+  "guardrails": {
+    "firestore_rules_changed": false,
+    "firestore_data_accessed": false,
+    "git_push": true,
+    "production_deployment": false
+  },
+  "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged.",
+  "release_sha256": {
+    "public/index.html": "755c54e094455afae66d29338dacd40569c2f2ae95bde087ede199a27e2773e0",
+    "public/sw.js": "ca30061b4ad74e55050b910876f978ead828e5e513ea8a923a85f9f57196ec96"
+  }
 }
