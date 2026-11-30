@@ -24,7 +24,7 @@
     "public/icons"
   ],
   "sha256": {
-    "public/index.html": "3ac74737dd09c01bdaec41468cf062b09d0ed224024ecad0d9fa9e3f2a1b0dc",
+    "public/index.html": "3ac74737dd09c01bdaeec41468cf062b09d0ed224024ecad0d9fa9e3f2a1b0dc",
     "public/sw.js": "a73b9984b617c5cd7937a099fc1698ce92ca9c1d220f8d231dcd8859642efebd"
   },
   "validation_status": {
@@ -43,7 +43,7 @@
   },
   "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged.",
   "release_sha256": {
-    "public/index.html": "3ac74737dd09c01bdaec41468cf062b09d0ed224024ecad0d9fa9e3f2a1b0dc",
+    "public/index.html": "3ac74737dd09c01bdaeec41468cf062b09d0ed224024ecad0d9fa9e3f2a1b0dc",
     "public/sw.js": "a73b9984b617c5cd7937a099fc1698ce92ca9c1d220f8d231dcd8859642efebd"
   }
 }
