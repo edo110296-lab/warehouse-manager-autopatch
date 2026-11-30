@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.1",
+  "baseVersion": "1.4.10.0",
+  "targetVersion": "1.4.10.1",
+  "summary": "Group shipping and receiving under a compact Mutasi Barang sidebar dropdown while preserving all existing navigation routes.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}

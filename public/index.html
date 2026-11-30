@@ -462,7 +462,25 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 .wm-cross-photo-preview img{max-width:100%;max-height:190px;object-fit:contain;border-radius:8px}
 .wm-cross-photo-preview img[hidden]{display:none}
 </style>
-
+<style id="wm-compact-sidebar-v14101">
+@media (min-width:761px){.sidebar{width:224px;flex:0 0 224px;padding:18px 12px 14px;overflow-y:auto}.main-content{width:calc(100% - 224px)}}
+.workspace-label{padding:0 10px;margin-bottom:8px}
+.nav-item{height:38px;padding:0 10px;gap:9px;font-size:11px;margin:1px 0;border-radius:8px}
+.nav-item>span{width:18px}
+.nav-group{width:100%;margin:1px 0}
+.nav-group-toggle{position:relative}
+.nav-group-toggle[aria-expanded="true"]{background:#eaf3fb;color:#145b91;border-radius:9px 9px 0 0}
+.nav-group-toggle[aria-expanded="true"]>span:first-child{color:#1769aa}
+.nav-item .nav-group-label{width:auto;text-align:left;flex:1;min-width:0}
+.nav-group-toggle[aria-expanded="true"] .nav-group-label,.nav-group-toggle.active .nav-group-label{color:#145b91}
+.nav-item .nav-chevron{width:12px!important;margin-left:auto;color:inherit;font-size:14px;line-height:1;transition:transform .16s ease}
+.nav-group-toggle[aria-expanded="true"] .nav-chevron{transform:rotate(180deg);color:#1769aa}
+.nav-submenu{background:#eaf3fb;border-radius:0 0 9px 9px;padding:0 6px 6px 10px;margin-top:-2px}
+.nav-submenu[hidden]{display:none}
+.nav-submenu .nav-item{height:34px;padding-left:24px;font-weight:500;color:#4b6680}
+.nav-submenu .nav-item>span{font-size:15px}
+.nav-submenu .nav-item.active{background:#d9e9f9;color:#145b91}
+</style>
 </head>
 <body><style>
 #wmAppShell{display:none!important}
@@ -629,8 +647,15 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <button class="nav-item" data-view="scan"><span>⌗</span> Scan inventaris <b class="nav-tag">BARU</b></button>
       <button class="nav-item" data-view="locations"><span>▥</span> Lokasi gudang</button>
       <button class="nav-item" data-view="transactions"><span>⇄</span> Transaksi stok</button>
-      <button class="nav-item" data-view="shipping"><span>🚚</span> Pengiriman barang</button>
-      <button class="nav-item" data-view="receiving"><span>📦</span> Penerimaan barang</button>
+      <div class="nav-group" id="wmTransferNavGroup">
+        <button class="nav-item nav-group-toggle" id="wmTransferMenuToggle" type="button" aria-expanded="false" aria-controls="wmTransferSubmenu">
+          <span aria-hidden="true">🚚</span><span class="nav-group-label">Mutasi Barang</span><span class="nav-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="nav-submenu" id="wmTransferSubmenu" hidden>
+          <button class="nav-item" data-view="shipping"><span aria-hidden="true">➤</span> Pengiriman Barang</button>
+          <button class="nav-item" data-view="receiving"><span aria-hidden="true">⬡</span> Penerimaan Barang</button>
+        </div>
+      </div>
       <button class="nav-item" data-view="reports"><span>▧</span> Laporan</button>
       <button class="nav-item" data-view="departments" id="wmDepartmentsNav"><span>▤</span> Kelola Departemen</button>
       <button class="nav-item" data-view="employeeApprovals" id="wmEmployeeApprovalsNav"><span>✓</span> Persetujuan Karyawan <b class="nav-tag" id="wmPendingEmployeeCount" hidden>0</b></button>
@@ -1275,13 +1300,21 @@ window.addEventListener('wm-cross-stock-cloud-error',event=>{
  showToast(`Gagal membaca stok ${detail.department||'gudang lain'} (${detail.code||'error'}). Periksa Firestore Rules.`);
 });
 
+const wmTransferMenuToggle=document.getElementById('wmTransferMenuToggle');
+const wmTransferSubmenu=document.getElementById('wmTransferSubmenu');
+function wmSetTransferMenuExpanded(expanded){
+ if(!wmTransferMenuToggle||!wmTransferSubmenu)return;
+ wmTransferMenuToggle.setAttribute('aria-expanded',String(expanded));
+ wmTransferSubmenu.hidden=!expanded;
+}
+wmTransferMenuToggle?.addEventListener('click',()=>wmSetTransferMenuExpanded(wmTransferMenuToggle.getAttribute('aria-expanded')!=='true'));
 function showView(view){
  const employee=window.wmEmployeeSession;
  const requiredPermission=window.wmViewPermissionMap?.[view] || null;
  if(employee && view==='adminCenter'){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;}
  if(employee && requiredPermission && !window.wmRequirePermission(requiredPermission))return;
  if(view==='adminCenter' && window.wmIsSuperAdmin!==true){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;}
- document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();return}render();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmPrepareDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter'){wmLoadAdminGroups();window.wmLoadPendingMasterItems?.();}window.scrollTo({top:0,behavior:'smooth'})}
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const transferView=view==='shipping'||view==='receiving';wmTransferMenuToggle?.classList.toggle('active',transferView);wmSetTransferMenuExpanded(transferView);if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();return}render();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmPrepareDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter'){wmLoadAdminGroups();window.wmLoadPendingMasterItems?.();}window.scrollTo({top:0,behavior:'smooth'})}
 
 let appliedTransactionDateFrom='',appliedTransactionDateTo='',appliedTransactionType='',appliedTransactionWarehouse='';
 timeFilterDetails.addEventListener('toggle',()=>{if(timeFilterDetails.open){transactionDateFrom.value=appliedTransactionDateFrom;transactionDateTo.value=appliedTransactionDateTo}});
@@ -2416,7 +2449,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.0";
+const WM_APP_VERSION = "1.4.10.1";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
