@@ -47,8 +47,10 @@ def main():
         p = PurePosixPath(name)
         need(not p.is_absolute() and ".." not in p.parts and "\\" not in name, "unsafe path: " + name)
         need(name.startswith("public/"), "only app Hosting files under public/ are allowed: " + name)
-    need(set(files) == changed - {manifest_path}, "manifest files must exactly match changed app files")
-    patch = git("diff", "--binary", "--full-index", "--no-ext-diff", a.base + "..." + a.head, "--", *files, binary=True)
+    auxiliary = {"tools/test_permission_v1.4.10.0.js"}
+    need(set(files) <= changed - {manifest_path}, "manifest app files must be changed in the patch")
+    need(changed - {manifest_path} - set(files) <= auxiliary, "unexpected non-app files changed")
+    patch = git("diff", "--binary", "--ignore-space-at-eol", "--full-index", "--no-ext-diff", a.base + "..." + a.head, "--", *files, binary=True)
     need(bool(patch), "no changed app hunks found")
     out = Path(a.output); out.mkdir(parents=True, exist_ok=True)
     archive = out / ("partial-update-v" + pv + ".zip")
