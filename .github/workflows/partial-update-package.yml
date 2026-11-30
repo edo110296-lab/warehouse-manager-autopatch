@@ -46,9 +46,16 @@ jobs:
           test -n "$BASE_SHA"
           echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
 
+      - name: Load trusted package validator from release baseline
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+        run: |
+          git show "$BASE_SHA:tools/package_partial_update.py" > "$RUNNER_TEMP/package_partial_update.py"
+          test -s "$RUNNER_TEMP/package_partial_update.py"
+
       - name: Build and validate partial patch archive
         run: >-
-          python3 tools/package_partial_update.py
+          python3 "$RUNNER_TEMP/package_partial_update.py"
           --base "${{ steps.base.outputs.sha }}"
           --head "${{ github.event.pull_request.head.sha || github.sha }}"
           --output "$RUNNER_TEMP/partial-update"
