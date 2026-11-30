@@ -1,0 +1,67 @@
+name: Warehouse Manager - Partial Update Package
+
+on:
+  push:
+    branches:
+      - 'patch/**'
+  pull_request:
+    branches:
+      - release/v1.4.10.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: partial-update-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-partial-update:
+    if: github.event_name == 'push' || startsWith(github.head_ref, 'patch/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout patch branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve patch base
+        id: base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            BASE_SHA="$PR_BASE_SHA"
+          else
+            git fetch --no-tags origin release/v1.4.10.0
+            BASE_SHA="$(git merge-base HEAD origin/release/v1.4.10.0)"
+          fi
+          test -n "$BASE_SHA"
+          echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Build and validate partial patch archive
+        run: >-
+          python3 tools/package_partial_update.py
+          --base "${{ steps.base.outputs.sha }}"
+          --head "${{ github.event.pull_request.head.sha || github.sha }}"
+          --output "$RUNNER_TEMP/partial-update"
+
+      - name: Upload partial update artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: partial-update-${{ github.event.pull_request.number || github.run_id }}
+          path: ${{ runner.temp }}/partial-update/*.zip
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Summarize artifact
+        run: |
+          echo 'A partial Git patch archive was created. It contains changed hunks only.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No production deployment was performed.' >> "$GITHUB_STEP_SUMMARY"
