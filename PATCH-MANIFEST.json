@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.2",
-  "to_version": "1.4.10.3",
+  "from_version": "1.4.10.3",
+  "to_version": "1.4.10.4",
   "release_status": "PENDING_DEPLOYMENT",
-  "patch_scope": "Partial v1.4.10.3 update: combine Barang and Lokasi in one compact navigation module for desktop and Android while preserving existing routes and modules.",
+  "patch_scope": "Partial v1.4.10.4 update: improve Android and zoomed mobile navigation responsiveness, prevent horizontal clipping, and keep all six bottom navigation modules accessible.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.3.json",
+    "patches/partial-updates/1.4.10.4.json",
     "tools/test_permission_v1.4.10.0.js",
     "tools/package_partial_update.py",
     "tools/verify_release.sh",
@@ -24,16 +24,16 @@
     "public/icons"
   ],
   "sha256": {
-    "public/index.html": "dd0699472fedf259bd6deb8b46ba6371cc7f7132eae1f44f99a838c928fe9c24",
-    "public/sw.js": "e7406fed9a39b36aa618dd419122c0b13b18fb427976d44cad2bbc0c02cf8416"
+    "public/index.html": "3190df7ac996d2fdf3ea4845dae9fe28abdee2faea752e999e2ece8041836257",
+    "public/sw.js": "f0a845539e5a689dfe5cad2d758bdf6e7bee8d5422bb599688e3724de4cb5db3"
   },
   "validation_status": {
-    "static_assertions": "Pending release workflow",
-    "inline_js_syntax": "Pending release workflow",
-    "service_worker_syntax": "Pending release workflow",
-    "browser_e2e": "Login screen loaded; authenticated flows not tested",
-    "firebase_preview": "DEPLOYED (PR #12 preview)",
-    "production": "Pending deployment; previous production v1.4.10.2"
+    "static_assertions": "Passed PR #16 workflows",
+    "inline_js_syntax": "Passed PR #16 workflows",
+    "service_worker_syntax": "Passed PR #16 workflows",
+    "browser_e2e": "Firebase PR preview deployed; authenticated Android flows not tested",
+    "firebase_preview": "DEPLOYED (PR #16 preview)",
+    "production": "Pending deployment; previous release v1.4.10.3"
   },
   "guardrails": {
     "firestore_rules_changed": false,
@@ -43,7 +43,7 @@
   },
   "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged.",
   "release_sha256": {
-    "public/index.html": "dd0699472fedf259bd6deb8b46ba6371cc7f7132eae1f44f99a838c928fe9c24",
-    "public/sw.js": "e7406fed9a39b36aa618dd419122c0b13b18fb427976d44cad2bbc0c02cf8416"
+    "public/index.html": "3190df7ac996d2fdf3ea4845dae9fe28abdee2faea752e999e2ece8041836257",
+    "public/sw.js": "f0a845539e5a689dfe5cad2d758bdf6e7bee8d5422bb599688e3724de4cb5db3"
   }
 }
