@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.2",
+  "baseVersion": "1.4.10.1",
+  "targetVersion": "1.4.10.2",
+  "summary": "Mobile navigation adds a Mutasi Barang dropdown with Pengiriman Barang and Penerimaan Barang; previous menus and routes remain available.",
+  "files": ["public/index.html", "public/sw.js"]
+}
