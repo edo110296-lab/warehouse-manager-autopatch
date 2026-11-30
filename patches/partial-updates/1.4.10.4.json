@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.4",
+  "baseVersion": "1.4.10.3",
+  "targetVersion": "1.4.10.4",
+  "summary": "Android layout and zoom responsiveness update; prevents horizontal overflow and keeps all six bottom navigation modules accessible.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
