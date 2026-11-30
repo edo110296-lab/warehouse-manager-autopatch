@@ -2,7 +2,7 @@
   "product": "Warehouse Manager",
   "from_version": "1.4.10.0",
   "to_version": "1.4.10.1",
-  "release_status": "READY_FOR_PRODUCTION_DEPLOY",
+  "release_status": "PRODUCTION_DEPLOYED",
   "patch_scope": "Partial v1.4.10.1 update: compact sidebar navigation with Mutasi Barang dropdown and Pengiriman Barang/Penerimaan Barang submenus; existing routes and other menus preserved.",
   "runtime_patch_files": [
     "public/index.html",
@@ -33,13 +33,13 @@
     "service_worker_syntax": "PASS",
     "browser_e2e": "LOGIN_SCREEN_LOAD_PASS; authenticated feature flows NOT RUN",
     "firebase_preview": "DEPLOYED",
-    "production": "PENDING"
+    "production": "SUCCESS; workflow run 46440649063"
   },
   "guardrails": {
     "firestore_rules_changed": false,
     "firestore_data_accessed": false,
     "git_push": true,
-    "production_deployment": false
+    "production_deployment": true
   },
   "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged.",
   "release_sha256": {
