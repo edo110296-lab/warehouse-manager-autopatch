@@ -1,3 +1,4 @@
+// CI-only trigger: revalidate partial package after workflow validator fix.
 // CI-only regression checks for release baseline v1.4.10.0. This file is excluded from the app patch archive.
 "use strict";
 const fs=require("fs"),path=require("path");
