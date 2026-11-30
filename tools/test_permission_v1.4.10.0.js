@@ -1,10 +1,15 @@
 "use strict";
 const fs=require("fs"),path=require("path");
 const root=path.resolve(__dirname,"..");
-const html=fs.readFileSync(path.join(root,"public/index.html"),"utf8");
-const sw=fs.readFileSync(path.join(root,"public/sw.js"),"utf8");
+const normalize=text=>text.replace(/\r\n/g,"\n");
+const html=normalize(fs.readFileSync(path.join(root,"public/index.html"),"utf8"));
+const sw=normalize(fs.readFileSync(path.join(root,"public/sw.js"),"utf8"));
+const manifestDir=path.join(root,"patches","partial-updates");
+const manifestFiles=fs.existsSync(manifestDir)?fs.readdirSync(manifestDir).filter(name=>name.endsWith(".json")):[];
+const manifests=manifestFiles.map(name=>JSON.parse(fs.readFileSync(path.join(manifestDir,name),"utf8")));
+const expectedVersion=manifests.map(item=>item.targetVersion).filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).at(-1)||"1.4.10.0";
 const checks=[
-["app version",html.includes('WM_APP_VERSION = "1.4.10.0"')],
+["app version",html.includes(`WM_APP_VERSION = "${expectedVersion}"`)],
 ["permission resolver",html.includes("async function wmResolveAccessContext")],
 ["permission checker",html.includes("window.wmHasPermission=function")],
 ["permission guard",html.includes("window.wmRequirePermission=function")],
@@ -46,7 +51,7 @@ const checks=[
 ["Admin pending approval UI",html.includes('id="wmMasterPendingRows"') && html.includes("window.wmLoadPendingMasterItems=wmLoadPendingMasterItems")],
 ["pending query restricted to PENDING",html.includes('where("status","==","PENDING")')],
 ["approval action is Admin-only",html.includes('window.wmIsSuperAdmin!==true||window.wmEmployeeSession') && html.includes("await wmApproveMasterItem(item.code||item.id)")],
-["service worker version",sw.includes("warehouse-manager-shell-v1.4.10.0")]
+["service worker version",sw.includes(`warehouse-manager-shell-v${expectedVersion}`)]
 ];
 for(const [name,ok] of checks){console.log((ok?"PASS ":"FAIL ")+name);if(!ok)process.exitCode=1;}
 console.log(`${checks.filter(x=>x[1]).length}/${checks.length} static checks passed.`);
