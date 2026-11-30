@@ -46,11 +46,11 @@ jobs:
           test -n "$BASE_SHA"
           echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Load trusted package validator from release baseline
-        env:
-          BASE_SHA: ${{ steps.base.outputs.sha }}
+      - name: Load trusted package validator from release branch
         run: |
-          git show "$BASE_SHA:tools/package_partial_update.py" > "$RUNNER_TEMP/package_partial_update.py"
+          git fetch --no-tags origin release/v1.4.10.0
+          TRUSTED_SHA="$(git rev-parse FETCH_HEAD)"
+          git show "$TRUSTED_SHA:tools/package_partial_update.py" > "$RUNNER_TEMP/package_partial_update.py"
           test -s "$RUNNER_TEMP/package_partial_update.py"
 
       - name: Build and validate partial patch archive
