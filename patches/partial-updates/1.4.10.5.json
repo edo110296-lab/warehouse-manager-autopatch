@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.5",
+  "baseVersion": "1.4.10.4",
+  "targetVersion": "1.4.10.5",
+  "summary": "Stock Opname per lemari dengan hitung QR/manual, recheck selisih minus, penyesuaian stok terkontrol, riwayat audit, dan navigasi PC/Android.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
