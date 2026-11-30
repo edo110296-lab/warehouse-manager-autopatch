@@ -4,12 +4,46 @@
   "to_version": "1.4.10.1",
   "release_status": "PRODUCTION_DEPLOYED",
   "patch_scope": "Partial v1.4.10.1 update: compact sidebar navigation with Mutasi Barang dropdown and Pengiriman Barang/Penerimaan Barang submenus; existing routes and other menus preserved.",
-  "runtime_patch_files": ["public/index.html", "public/sw.js"],
-  "support_files": ["patches/partial-updates/1.4.10.1.json", "tools/test_permission_v1.4.10.0.js", "tools/package_partial_update.py", "tools/verify_release.sh", ".github/workflows/firebase-hosting-production.yml", ".github/workflows/partial-update-package.yml"],
-  "unchanged_or_not_included": ["firebase.json", ".firebaserc", "Firestore Rules", "public/manifest.webmanifest", "public/icons"],
-  "sha256": {"public/index.html": "755c54e094455afae66d29338dacd40569c2f2ae95bde087ede199a27e2773e0", "public/sw.js": "ca30061b4ad74e55050b910876f978ead828e5e513ea8a923a85f9f57196ec96"},
-  "validation_status": {"static_assertions": "43/43 PASS", "inline_js_syntax": "6/6 PASS", "service_worker_syntax": "PASS", "browser_e2e": "LOGIN_SCREEN_LOAD_PASS; authenticated feature flows NOT RUN", "firebase_preview": "DEPLOYED", "production": "SUCCESS; workflow run 46440649063"},
-  "guardrails": {"firestore_rules_changed": false, "firestore_data_accessed": false, "git_push": true, "production_deployment": true},
+  "runtime_patch_files": [
+    "public/index.html",
+    "public/sw.js"
+  ],
+  "support_files": [
+    "patches/partial-updates/1.4.10.1.json",
+    "tools/test_permission_v1.4.10.0.js",
+    "tools/package_partial_update.py",
+    "tools/verify_release.sh",
+    ".github/workflows/firebase-hosting-production.yml",
+    ".github/workflows/partial-update-package.yml"
+  ],
+  "unchanged_or_not_included": [
+    "firebase.json",
+    ".firebaserc",
+    "Firestore Rules",
+    "public/manifest.webmanifest",
+    "public/icons"
+  ],
+  "sha256": {
+    "public/index.html": "755c54e094455afae66d29338dacd40569c2f2ae95bde087ede199a27e2773e0",
+    "public/sw.js": "ca30061b4ad74e55050b910876f978ead828e5e513ea8a923a85f9f57196ec96"
+  },
+  "validation_status": {
+    "static_assertions": "43/43 PASS",
+    "inline_js_syntax": "6/6 PASS",
+    "service_worker_syntax": "PASS",
+    "browser_e2e": "LOGIN_SCREEN_LOAD_PASS; authenticated feature flows NOT RUN",
+    "firebase_preview": "DEPLOYED",
+    "production": "SUCCESS; workflow run 46440649063"
+  },
+  "guardrails": {
+    "firestore_rules_changed": false,
+    "firestore_data_accessed": false,
+    "git_push": true,
+    "production_deployment": true
+  },
   "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged.",
-  "release_sha256": {"public/index.html": "755c54e094455afae66d29338dacd40569c2f2ae95bde087ede199a27e2773e0", "public/sw.js": "ca30061b4ad74e55050b910876f978ead828e5e513ea8a923a85f9f57196ec96"}
+  "release_sha256": {
+    "public/index.html": "755c54e094455afae66d29338dacd40569c2f2ae95bde087ede199a27e2773e0",
+    "public/sw.js": "ca30061b4ad74e55050b910876f978ead828e5e513ea8a923a85f9f57196ec96"
+  }
 }
