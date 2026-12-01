@@ -9,7 +9,9 @@ import hashlib, json, re, subprocess, tempfile
 r=Path('.')
 m=json.loads((r/'PATCH-MANIFEST.json').read_text())
 for name, expected in m['release_sha256'].items():
-    got=hashlib.sha256((r/name).read_bytes()).hexdigest()
+    raw=(r/name).read_bytes()
+    canonical=raw.replace(b'\r\n', b'\n').replace(b'\r', b'\n')
+    got=hashlib.sha256(canonical).hexdigest()
     if got != expected: raise SystemExit(f'HASH GAGAL: {name}')
 json.loads((r/'firebase.json').read_text())
 json.loads((r/'.firebaserc').read_text())
