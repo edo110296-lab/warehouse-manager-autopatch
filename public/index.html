@@ -629,7 +629,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <div class="wm-offline-inner">
     <div class="wm-offline-title">Pratinjau Offline</div>
     <p>Gunakan ruang kerja lokal yang tersimpan pada perangkat ini. Pratinjau offline tidak menggunakan akun Firebase.</p>
-  </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div></div>
+  </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div><div id="wmGateMessage" class="wm-gate-status" role="status" aria-live="polite"></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div></div>
   <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div style="margin:18px 0 9px;font:800 13px Manrope;color:#1a344c">Aktivitas Transaksi Terbaru</div><div class="wm-admin-monitor-table"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>BARANG</th><th>JUMLAH</th><th>KETERANGAN</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="6" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><div class="wm-admin-monitor-note">Pemantauan ini hanya membaca data cloud. Tidak mengubah stok atau riwayat transaksi. Foto barang yang tersimpan lokal tidak ditampilkan di halaman ini.</div></div>
 </section>
 <div id="wmAppShell" style="display:block">
@@ -2401,13 +2401,36 @@ render();
   </script>
 </div><script>
 function wmCustomWarehouses(){try{const a=JSON.parse(localStorage.getItem('wm-offline-custom-warehouses-v1')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function wmRenderWarehouseChoices(){const box=document.getElementById('wmGateOptions');box.innerHTML=[...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses()].map(n=>`<button type="button" class="wm-gate-option" data-wm-warehouse="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${n.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</button>`).join('')}
+function wmGateEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function wmRenderWarehouseChoices(departments){
+ const box=document.getElementById('wmGateOptions');if(!box)return;
+ const isAdmin=window.wmIsSuperAdmin===true&&!window.wmEmployeeSession;
+ const entries=isAdmin
+  ? (Array.isArray(departments)?departments:(window.wmActiveDepartments||[])).filter(d=>d?.id&&String(d.name||'').trim()).sort((a,b)=>String(a.name).localeCompare(String(b.name),'id')).map(d=>({id:String(d.id),name:String(d.name).trim()}))
+  : [...new Set([...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses()])].map(name=>({id:'',name}));
+ if(isAdmin&&window.wmAdminGateDepartmentsError===true){box.innerHTML='<div class="wm-gate-empty">Daftar departemen gagal dimuat dari Firebase. Periksa koneksi dan Rules, lalu muat ulang halaman.</div>';return}
+ if(!entries.length){box.innerHTML=`<div class="wm-gate-empty">${isAdmin?'Belum ada departemen gudang aktif. Tambahkan melalui formulir di bawah.':'Belum ada pilihan gudang.'}</div>`;return}
+ box.innerHTML=entries.map(d=>`<button type="button" class="wm-gate-option" data-wm-warehouse="${wmGateEscape(d.name)}"${d.id?` data-wm-department-id="${wmGateEscape(d.id)}"`:''}>${wmGateEscape(d.name)}</button>`).join('');
+}
 function wmEnterWarehouse(name){const clean=String(name||'').trim();if(!clean)return;try{DB_KEY=window.wmCloudDepartmentId?'wm-cloud-cache-v1::'+window.wmCloudDepartmentId:'wm-prototype-v02::'+clean.toLowerCase().replace(/[^a-z0-9]+/g,'-');db=loadDb();localStorage.setItem('wm-selected-warehouse-v1',clean);const wh=document.getElementById('profileWarehouse');if(wh)wh.textContent=clean;const recv=document.getElementById('receivingWarehouse');if(recv)recv.value=clean;const gate=document.getElementById('wmOfflinePreviewGate'),app=document.getElementById('wmAppShell');if(!app)throw new Error('Halaman gudang tidak ditemukan');document.getElementById('wmGateOptions')?.classList.remove('open');gate.style.setProperty('display','none','important');app.style.setProperty('display','block','important');app.style.visibility='visible';app.style.opacity='1';if(typeof render==='function')render();if(typeof initInterwarehouse==='function')initInterwarehouse();else throw new Error('Fungsi tampilan aplikasi tidak ditemukan');}catch(err){console.error('Gagal membuka gudang:',err);const app=document.getElementById('wmAppShell');app.style.setProperty('display','block','important');document.getElementById('wmOfflinePreviewGate').classList.remove('active');document.getElementById('wmAuthGate').style.display='none';alert('Gudang dipilih, tetapi tampilan belum berhasil dimuat. Silakan tutup lalu buka kembali aplikasi. Detail: '+(err&&err.message?err.message:'kesalahan tidak diketahui'));}}
 window.wmApplyCloudDb = function(next){if(!next||typeof next!=='object')return;db={locations:Array.isArray(next.locations)?next.locations:[],items:Array.isArray(next.items)?next.items:[],balances:Array.isArray(next.balances)?next.balances:[],transactions:Array.isArray(next.transactions)?next.transactions:[],stockOpnames:Array.isArray(next.stockOpnames)?next.stockOpnames:[]};try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}if(typeof render==='function')render();window.wmRenderStockOpname?.();if(typeof initInterwarehouse==='function')initInterwarehouse();};
 window.wmEnterWarehouse = wmEnterWarehouse;
 document.getElementById('wmGateToggle').addEventListener('click',()=>{const box=document.getElementById('wmGateOptions'),open=!box.classList.contains('open');box.classList.toggle('open',open);document.getElementById('wmGateToggle').setAttribute('aria-expanded',String(open));document.getElementById('wmGateToggle').firstChild.textContent=open?'Pilih gudang yang tersedia':'Tekan untuk melihat gudang'});
 document.getElementById('wmGateOptions').addEventListener('click',e=>{const b=e.target.closest('button[data-wm-warehouse]');if(!b)return;e.preventDefault();wmEnterWarehouse(b.getAttribute('data-wm-warehouse'));});
-document.getElementById('wmGateAdd').addEventListener('click',()=>{const input=document.getElementById('wmGateNewName'),name=input.value.trim().toUpperCase();if(!name){input.focus();return}if([...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses()].some(x=>x.toLowerCase()===name.toLowerCase())){alert('Nama gudang sudah tersedia.');return}const a=wmCustomWarehouses();a.push(name);localStorage.setItem('wm-offline-custom-warehouses-v1',JSON.stringify(a));wmRenderWarehouseChoices();document.getElementById('wmGateOptions').classList.add('open');input.value=''});
+document.getElementById('wmGateAdd').addEventListener('click',async()=>{
+ const input=document.getElementById('wmGateNewName'),button=document.getElementById('wmGateAdd'),message=document.getElementById('wmGateMessage'),name=input.value.trim().replace(/\s+/g,' ');
+ if(!name){input.focus();return}
+ const isAdmin=window.wmIsSuperAdmin===true&&!window.wmEmployeeSession;
+ if(isAdmin){
+  if(typeof window.wmCreateDepartmentFromAdminPicker!=='function'){if(message)message.textContent='Layanan Firebase departemen belum siap. Muat ulang halaman.';return}
+  button.disabled=true;if(message){message.textContent='Menyimpan departemen ke Firebase…';message.classList.remove('error')}
+  try{const created=await window.wmCreateDepartmentFromAdminPicker(name);input.value='';wmRenderWarehouseChoices(window.wmActiveDepartments||[]);document.getElementById('wmGateOptions').classList.add('open');if(message)message.textContent=`Departemen “${created.name}” berhasil disimpan dan tersedia di daftar.`}
+  catch(error){console.error('Admin gate department create failed:',error);if(message){message.textContent=error?.message||'Gagal menyimpan ke Firebase. Periksa koneksi dan Firestore Rules.';message.classList.add('error')}}
+  finally{button.disabled=false}return;
+ }
+ const offlineName=name.toLocaleUpperCase('id-ID');if([...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses()].some(x=>x.toLocaleLowerCase('id-ID')===offlineName.toLocaleLowerCase('id-ID'))){alert('Nama gudang sudah tersedia.');return}
+ const a=wmCustomWarehouses();a.push(offlineName);localStorage.setItem('wm-offline-custom-warehouses-v1',JSON.stringify(a));wmRenderWarehouseChoices();document.getElementById('wmGateOptions').classList.add('open');input.value='';
+});
 wmRenderWarehouseChoices();
 </script>
 <script>
@@ -2466,7 +2489,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.5";
+const WM_APP_VERSION = "1.4.10.6";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3220,6 +3243,8 @@ function enterAdminWorkspace() {
     "Pilih gudang yang akan dibuka menggunakan akun Admin Utama.";
   if (footer) footer.textContent = "Warehouse Manager · Akses Admin";
   if (toggle) toggle.setAttribute("aria-label", "Pilih gudang untuk dibuka");
+  wmRenderWarehouseChoices(window.wmActiveDepartments||[]);
+  const gateMessage=document.getElementById('wmGateMessage');if(gateMessage&&window.wmAdminGateDepartmentsError!==true)gateMessage.textContent='';
   const launch=document.getElementById("wmAdminMonitorLaunch");if(launch)launch.style.display="block";
   const departmentLaunch=document.getElementById("wmAdminDepartmentLaunch");if(departmentLaunch)departmentLaunch.style.display="block";
   const centerLaunch=document.getElementById("wmAdminCenterLaunch");if(centerLaunch)centerLaunch.style.display="block";
@@ -3652,6 +3677,30 @@ async function wmLoadDepartments() {
     return false;
   }
 }
+window.wmCreateDepartmentFromAdminPicker = async function(name) {
+  if (window.wmIsSuperAdmin !== true || window.wmEmployeeSession || !wmDepartmentAdminReady || !auth.currentUser) {
+    throw new Error("Hanya Admin Utama yang sedang login dapat menambahkan departemen.");
+  }
+  const clean = String(name || "").trim().replace(/\s+/g," ");
+  if (!clean) throw new Error("Nama departemen wajib diisi.");
+  if (!await wmLoadDepartments()) throw new Error("Daftar departemen belum berhasil dibaca dari Firebase. Tidak ada data yang dibuat.");
+  const existing = wmDepartmentsCache.find(item => String(item.name||"").trim().toLocaleLowerCase("id-ID") === clean.toLocaleLowerCase("id-ID"));
+  if (existing) {
+    if (existing.status === "INACTIVE") throw new Error("Nama departemen sudah tercatat tetapi nonaktif. Aktifkan kembali melalui menu Kelola Departemen.");
+    throw new Error("Departemen tersebut sudah terdaftar. Pilih dari daftar gudang.");
+  }
+  const created = await addDoc(wmDepartmentCollection, {
+    name:clean, status:"ACTIVE", createdAt:serverTimestamp(),
+    updatedAt:serverTimestamp(), createdBy:auth.currentUser.uid
+  });
+  if (!await wmLoadDepartments()) throw new Error("Departemen tersimpan, tetapi daftar gagal dimuat ulang. Tekan muat ulang halaman sebelum melanjutkan.");
+  window.wmActiveDepartments = wmDepartmentsCache.filter(item => item.status === "ACTIVE")
+    .map(item => ({id:item.id,name:String(item.name||"").trim()})).filter(item => item.id && item.name);
+  window.wmActiveDepartmentNames = window.wmActiveDepartments.map(item => item.name);
+  window.wmAdminGateDepartmentsError = false;
+  window.dispatchEvent(new CustomEvent("wm-active-departments-updated"));
+  return {id:created.id,name:clean};
+};
 wmDepartmentForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (!wmDepartmentAdminReady) return wmDepartmentMsg("Sesi Admin Utama tidak valid. Silakan login kembali.", true);
@@ -3792,6 +3841,7 @@ loginForm.addEventListener("submit", async (event) => {
       window.wmAccessContext = wmBuildAccessContext({uid:result.user.uid,role:"SUPER_ADMIN",status:"APPROVED"});
       document.body.classList.remove("wm-employee-mode");
       applyAdminProfile(profile, result.user);
+      window.wmAdminGateDepartmentsError = false;
       try {
         const activeDepartmentSnapshot = await getDocs(query(collection(firestore, "departments"), where("status", "==", "ACTIVE")));
         window.wmActiveDepartments = activeDepartmentSnapshot.docs.map(item => ({id:item.id,name:String(item.data().name||"").trim()})).filter(item=>item.id&&item.name);
@@ -3800,6 +3850,7 @@ loginForm.addEventListener("submit", async (event) => {
         window.dispatchEvent(new CustomEvent("wm-active-departments-updated"));
       } catch (departmentLoadError) {
         console.error("Load active departments for cross-stock failed:", departmentLoadError);
+        window.wmAdminGateDepartmentsError = true;
         window.wmActiveDepartmentNames = []; window.wmActiveDepartments=[];
       }
       wmDepartmentAdminReady = true;
@@ -4012,5 +4063,12 @@ signOut(auth).catch((error) => {
  $('wmOpnameNewToggle')?.addEventListener('click',openCreate);$('wmOpnameCancelCreate')?.addEventListener('click',()=>$('wmOpnameCreatePanel').hidden=true);$('wmOpnameCreate')?.addEventListener('click',createSchedule);$('wmOpnameExport')?.addEventListener('click',()=>{if(canOp())exportCsv()});window.wmStopStockOpnameCamera=()=>{if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;if(scanFrame)cancelAnimationFrame(scanFrame)}};window.wmRenderStockOpname=render;render();
 })();
 </script>
-<style id="wm-android-layout-fix-v14105">@media(max-width:960px){html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}.app-shell,.main-content{min-width:0;max-width:100%}.mobile-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;left:0;right:0;width:auto;max-width:100%;overflow:visible;justify-content:initial;align-items:end;z-index:60}.mobile-nav>button,.mobile-nav-group{width:100%;min-width:0;max-width:100%;flex:none;justify-self:stretch}.mobile-nav>button,.mobile-nav-group>button{padding-left:0;padding-right:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(6px,1.6vw,8px)}.mobile-nav-group{position:static;display:block}.mobile-nav-group>button{width:100%;min-width:0;flex:none}.mobile-nav button span{font-size:clamp(14px,4vw,17px)}.mobile-nav button .scan-nav-icon{transform:translateY(-7px)}.mobile-nav .mobile-nav-menu{position:fixed;left:50%;right:auto;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(240px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:min(40vh,220px);overflow-y:auto;z-index:61}.mobile-nav .mobile-nav-menu[hidden]{display:none!important}.main-content{padding-bottom:calc(118px + env(safe-area-inset-bottom))}}</style></body>
+<style id="wm-android-layout-fix-v14105">@media(max-width:960px){html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}.app-shell,.main-content{min-width:0;max-width:100%}.mobile-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;left:0;right:0;width:auto;max-width:100%;overflow:visible;justify-content:initial;align-items:end;z-index:60}.mobile-nav>button,.mobile-nav-group{width:100%;min-width:0;max-width:100%;flex:none;justify-self:stretch}.mobile-nav>button,.mobile-nav-group>button{padding-left:0;padding-right:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(6px,1.6vw,8px)}.mobile-nav-group{position:static;display:block}.mobile-nav-group>button{width:100%;min-width:0;flex:none}.mobile-nav button span{font-size:clamp(14px,4vw,17px)}.mobile-nav button .scan-nav-icon{transform:translateY(-7px)}.mobile-nav .mobile-nav-menu{position:fixed;left:50%;right:auto;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(240px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:min(40vh,220px);overflow-y:auto;z-index:61}.mobile-nav .mobile-nav-menu[hidden]{display:none!important}.main-content{padding-bottom:calc(118px + env(safe-area-inset-bottom))}}</style><style id="wm-admin-picker-sidebar-fix-v14106">
+#wmCatalogMenuToggle,#wmTransferMenuToggle{font-family:inherit;font-size:11px;line-height:1.25;font-weight:600}
+#wmCatalogMenuToggle .nav-group-label,#wmTransferMenuToggle .nav-group-label{display:block;min-width:0;font-size:11px;line-height:1.25;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wm-gate-empty{padding:12px;color:#718398;text-align:center;font-size:13px;line-height:1.5}
+.wm-gate-status{min-height:0;margin-top:8px;color:#24735d;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.wm-gate-status:empty{display:none}
+.wm-gate-status.error{color:#a33b32}
+</style></body>
 </html>
