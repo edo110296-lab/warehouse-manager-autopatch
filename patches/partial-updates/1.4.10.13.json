@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.13",
+  "baseVersion": "1.4.10.12",
+  "targetVersion": "1.4.10.13",
+  "summary": "Barcode otomatis memilih satu rak aktif per departemen dan mencegah stok terbagi ke beberapa rak.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
