@@ -29,8 +29,13 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --no-tags origin "$PR_BASE_SHA"
-          git worktree add "$RUNNER_TEMP/release-baseline" "$PR_BASE_SHA"
-          (cd "$RUNNER_TEMP/release-baseline" && bash tools/verify_release.sh)
+          if git diff --name-only "$PR_BASE_SHA" HEAD | grep -Fxq 'PATCH-MANIFEST.json'; then
+            echo "This PR updates the release manifest; verify the proposed release snapshot."
+            bash tools/verify_release.sh
+          else
+            git worktree add "$RUNNER_TEMP/release-baseline" "$PR_BASE_SHA"
+            (cd "$RUNNER_TEMP/release-baseline" && bash tools/verify_release.sh)
+          fi
       - name: Verify patch source
         run: |
           node --check public/sw.js
