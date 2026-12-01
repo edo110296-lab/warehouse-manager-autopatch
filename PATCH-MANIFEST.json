@@ -2,7 +2,7 @@
   "product": "Warehouse Manager",
   "from_version": "1.4.10.7",
   "to_version": "1.4.10.8",
-  "release_status": "READY_FOR_PRODUCTION",
+  "release_status": "DEPLOYED",
   "patch_scope": "Partial v1.4.10.8 update: add consistent searchable barcode/name selection, camera QR/barcode scanning, item photo and QR preview, and View detail to stock-in, stock-out, and location-transfer transactions. Existing validation, permissions, transaction persistence, and Firebase data configuration remain unchanged.",
   "runtime_patch_files": [
     "public/index.html",
@@ -36,13 +36,13 @@
     "service_worker_syntax": "Passed on pull request workflow",
     "browser_e2e": "Not run; PR preview deployed for read-only review",
     "firebase_preview": "PR preview deployed successfully",
-    "production": "Pending production workflow dispatch"
+    "production": "Passed; GitHub Actions production run #10 completed and live Hosting version 1.4.10.8 was verified."
   },
   "guardrails": {
     "firestore_rules_changed": false,
     "firestore_data_accessed": false,
     "git_push": true,
-    "production_deployment": false
+    "production_deployment": true
   },
   "security_note": "The patch changes the transaction UI and app shell version only. Firestore Rules, data, and Firebase project configuration are unchanged."
 }
