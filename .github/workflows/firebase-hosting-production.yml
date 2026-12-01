@@ -15,6 +15,7 @@ on:
           - v1.4.10.5
           - v1.4.10.6
           - v1.4.10.7
+          - v1.4.10.8
 permissions:
   contents: read
 concurrency:
@@ -22,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-production:
-    if: ${{ inputs.release_version == 'v1.4.10.0' || inputs.release_version == 'v1.4.10.1' || inputs.release_version == 'v1.4.10.2' || inputs.release_version == 'v1.4.10.3' || inputs.release_version == 'v1.4.10.4' || inputs.release_version == 'v1.4.10.5' || inputs.release_version == 'v1.4.10.6' || inputs.release_version == 'v1.4.10.7' }}
+    if: ${{ inputs.release_version == 'v1.4.10.0' || inputs.release_version == 'v1.4.10.1' || inputs.release_version == 'v1.4.10.2' || inputs.release_version == 'v1.4.10.3' || inputs.release_version == 'v1.4.10.4' || inputs.release_version == 'v1.4.10.5' || inputs.release_version == 'v1.4.10.6' || inputs.release_version == 'v1.4.10.7' || inputs.release_version == 'v1.4.10.8' }}
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -43,3 +44,4 @@ jobs:
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
       - name: Deploy live Hosting
         run: firebase deploy --only hosting --project warehouse-manager-d5ed7
+
