@@ -33,13 +33,13 @@
     "service_worker_syntax": "Passed local syntax check and PR #18 validation",
     "browser_e2e": "Firebase PR preview deployed; authenticated count/adjustment flows not tested",
     "firebase_preview": "DEPLOYED (PR #18 preview)",
-    "production": "Pending deployment; previous version 1.4.10.4"
+    "production": "DEPLOYED successfully by GitHub Actions run #7 (workflow run 46546277279) to warehouse-manager-d5ed7.web.app"
   },
   "guardrails": {
     "firestore_rules_changed": false,
     "firestore_data_accessed": false,
     "git_push": true,
-    "production_deployment": false
+    "production_deployment": true
   },
   "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged. Module permission checks remain client-side and are not a server-side security boundary.",
   "release_sha256": {
