@@ -22,12 +22,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "cc203a176a159df75267b7f5830c950e2ec78a3eaeabbe90ee90aa8877038368",
-    "public/sw.js": "111c94f417f3d480a884016c7b5a318b1dd56ee105b44a701e39955754d05888"
+    "public/index.html": "2bd30bd217a237b32a822cae3c1007c123fc56491e4d66b885a858c123b3a483",
+    "public/sw.js": "fd7b0a5ee4a198f6a477f19408dc8c1742557a55a42e25bff6d117011f78262a"
   },
   "release_sha256": {
-    "public/index.html": "cc203a176a159df75267b7f5830c950e2ec78a3eaeabbe90ee90aa8877038368",
-    "public/sw.js": "111c94f417f3d480a884016c7b5a318b1dd56ee105b44a701e39955754d05888"
+    "public/index.html": "2bd30bd217a237b32a822cae3c1007c123fc56491e4d66b885a858c123b3a483",
+    "public/sw.js": "fd7b0a5ee4a198f6a477f19408dc8c1742557a55a42e25bff6d117011f78262a"
   },
   "validation_status": {
     "partial_update_package": "Passed on push and pull request workflows",
