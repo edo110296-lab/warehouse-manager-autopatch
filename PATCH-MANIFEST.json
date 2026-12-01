@@ -2,7 +2,7 @@
   "product": "Warehouse Manager",
   "from_version": "1.4.10.9",
   "to_version": "1.4.10.10",
-  "release_status": "READY_TO_DEPLOY",
+  "release_status": "DEPLOYED",
   "patch_scope": "Partial v1.4.10.10 update: improve readability and touch targets for granular group permissions, hide OFF fields together with their labels/help text so forms reflow cleanly, and expose Employee Approvals plus Super Admin Control Center in Android navigation for authorized roles. Firestore Rules/data and Firebase project configuration remain unchanged.",
   "runtime_patch_files": ["public/index.html", "public/sw.js"],
   "support_files": ["patches/partial-updates/1.4.10.10.json", ".github/workflows/firebase-hosting-production.yml"],
@@ -17,7 +17,7 @@
     "service_worker_syntax": "Passed on pull request workflow",
     "browser_e2e": "Not run; PR preview deployed for read-only review",
     "firebase_preview": "PR preview deployed successfully",
-    "production": "Pending production deployment."
+    "production": "Passed; GitHub Actions production run #12 completed successfully and live Hosting displayed version 1.4.10.10."
   },
   "guardrails": {"firestore_rules_changed": false, "firestore_data_accessed": false, "git_push": true, "production_deployment": true},
   "security_note": "Patch changes client UI and app-shell assets only. Firestore Rules, data, and Firebase project configuration are unchanged."
