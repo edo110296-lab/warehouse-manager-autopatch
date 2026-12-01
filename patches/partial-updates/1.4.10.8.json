@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.8",
+  "baseVersion": "1.4.10.7",
+  "targetVersion": "1.4.10.8",
+  "summary": "Add searchable code and name lookup, camera barcode/QR scanning, item photo and QR preview, and consistent View detail for stock-in, stock-out, and location transfer forms.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
