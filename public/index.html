@@ -780,11 +780,8 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 
       <section class="view" id="transactions">
         <div class="page-heading"><div><div class="eyebrow">OPERASIONAL</div><h1>Transaksi stok</h1><p>Semua pencatatan barang masuk, barang keluar, dan perpindahan lokasi tersedia di sini.</p></div></div>
-        <section class="surface transaction-surface tx-type-card">
-          <div class="form-section-title"><span class="stat-icon teal">⇄</span><div><b>Pilih jenis transaksi</b><small>Pilih alur pencatatan yang ingin digunakan.</small></div></div>
-          <label>Jenis transaksi<select id="txType"><option value="in">Barang masuk</option><option value="out">Barang keluar</option><option value="move">Pindah lokasi</option></select></label>
-        </section>
-        <div id="txInPanel" class="tx-mode-panel hidden"><section class="surface transaction-surface">
+        <select id="txType" class="hidden" aria-hidden="true" tabindex="-1"><option value="move" selected>Pindah lokasi</option></select>
+        <div id="txInPanel" class="tx-mode-panel"><section class="surface transaction-surface">
           <form id="stockInForm">
             <div class="form-section-title"><span class="stat-icon teal">＋</span><div><b>Catat barang masuk</b><small>Masukkan kode atau pilih barang. Data terdaftar akan terisi otomatis.</small></div></div>
             <label>Kode barang<input id="stockInCode" list="stockInCodeList" placeholder="Ketik / pilih kode barang" autocomplete="off" required><datalist id="stockInCodeList"></datalist></label>
@@ -807,7 +804,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           <button class="button button-secondary" type="button" id="stockInNewItem">＋ Daftarkan barang baru</button>
         </section>
       </div>
-        <div id="txOutPanel" class="tx-mode-panel hidden"><section class="surface transaction-surface">
+        <div id="txOutPanel" class="tx-mode-panel"><section class="surface transaction-surface">
           <form id="stockOutForm">
             <div class="form-section-title"><span class="stat-icon orange">－</span><div><b>Catat barang keluar</b><small>Stok lokasi asal akan dikurangi dan tujuan penggunaan dicatat.</small></div></div>
             <label>Barang<select id="stockOutItem" required><option value="">Pilih barang</option></select></label>
@@ -826,7 +823,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           </form>
         </section>
       </div>
-        <section id="txMovePanel" class="surface transaction-surface hidden">
+        <section id="txMovePanel" class="surface transaction-surface">
           <form id="transactionForm">
             <div class="form-section-title"><span class="stat-icon teal">⇄</span><div><b>Pindah lokasi</b><small>Pindahkan stok barang dari satu rak ke rak lainnya.</small></div></div>
             <div class="form-grid">
@@ -2288,17 +2285,12 @@ qrLarge.addEventListener('click',openQrPreview);
 printQrBtn.addEventListener('click',()=>window.print());
 function fillTransactionSelects(){txItem.innerHTML='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');makeOptions(txFrom,'Pilih lokasi asal');makeOptions(txTo,'Pilih lokasi tujuan')}
 function switchTransactionMode(){
- const mode=txType.value;
- // Use the native hidden property as well as the CSS class so Android WebView
- // cannot leave an inactive form occupying vertical layout space.
- txInPanel.hidden=mode!=='in';
- txOutPanel.hidden=mode!=='out';
- txMovePanel.hidden=mode!=='move';
- txInPanel.classList.toggle('hidden',mode!=='in');
- txOutPanel.classList.toggle('hidden',mode!=='out');
- txMovePanel.classList.toggle('hidden',mode!=='move');
- if(mode==='in'||mode==='out')fillDedicatedStockSelects();
- if(mode==='move')fillTransactionSelects();
+ // The transaction workspace now keeps all three independent forms visible.
+ // Keep the legacy selector at "move" because the transfer form still uses it.
+ txType.value='move';
+ [txInPanel,txOutPanel,txMovePanel].forEach(panel=>{panel.hidden=false;panel.classList.remove('hidden')});
+ fillDedicatedStockSelects();
+ fillTransactionSelects();
 }
 txType.addEventListener('change',switchTransactionMode);
 let stockInMatchedItemId='',stockInPhotoLoadToken=0;
@@ -2489,7 +2481,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.6";
+const WM_APP_VERSION = "1.4.10.7";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4070,5 +4062,32 @@ signOut(auth).catch((error) => {
 .wm-gate-status{min-height:0;margin-top:8px;color:#24735d;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .wm-gate-status:empty{display:none}
 .wm-gate-status.error{color:#a33b32}
+</style><style id="wm-transaction-workspace-v14107">
+#transactions .transaction-surface{max-width:none;margin-bottom:12px}
+#transactions .tx-mode-panel{display:block;margin:0 0 12px}
+#transactions .tx-mode-panel>section{border-radius:13px;border-left:3px solid #1769aa;padding:16px 18px;box-shadow:0 5px 18px #163a5a0b}
+#txInPanel>section{border-left-color:#16866f}#txOutPanel>section{border-left-color:#d78726}#txMovePanel{border-left:3px solid #1769aa;padding:16px 18px}
+#transactions .form-section-title{margin-bottom:14px;padding-bottom:11px;border-bottom:1px solid #edf1f5}
+#transactions .form-section-title:before{content:"";width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:#1769aa;box-shadow:0 0 0 4px #eaf3fb}
+#txInPanel .form-section-title:before{content:"1";display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+#txOutPanel .form-section-title:before{content:"2";display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+#txMovePanel .form-section-title:before{content:"3";display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800}
+#stockInForm,#stockOutForm,#transactionForm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:11px 14px}
+#transactions .form-section-title,#stockInForm>.stockin-state,#stockInForm>.stockin-photo-layout,#stockInForm>.stockin-qr-row,#stockInForm>button,#stockOutForm>.form-section-title,#stockOutForm>button,#transactionForm>.form-section-title,#transactionForm>button{grid-column:1/-1}
+#transactions #stockInForm>.form-grid{display:contents}
+#transactions #stockInForm>label,#transactions #stockOutForm>label,#transactions #transactionForm>label,#transactions .form-grid label{min-width:0;margin:0}
+#transactions .form-grid{gap:11px 14px;margin:0}
+#transactions .form-grid label input,#transactions .form-grid label select{margin-top:6px}
+#stockInForm .stockin-photo-layout{display:flex;min-width:0;margin:0}
+#stockInForm .stockin-qr-row{min-height:60px;margin:0}
+#stockInForm .stockin-state{margin:0}
+#transactions #stockInForm>button,#transactions #stockOutForm>button,#transactions #transactionForm>button{justify-self:start;min-width:190px}
+#transactions .tx-mode-panel label{font-size:10px}
+#transactions .tx-mode-panel label input,#transactions .tx-mode-panel label select,#transactions .tx-mode-panel label textarea{width:100%;min-width:0}
+#transactions #stockInForm .stockin-file-button{width:auto}
+#transactions #stockInForm .stockin-photo-box{flex:0 0 72px;width:72px;height:72px}
+#transactions #stockInForm .stockin-photo-actions{min-width:0}
+@media(max-width:900px){#stockInForm,#stockOutForm,#transactionForm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#transactions .tx-mode-panel>section,#txMovePanel{padding:13px 12px}#stockInForm,#stockOutForm,#transactionForm{grid-template-columns:minmax(0,1fr);gap:10px}#transactions .form-section-title,#stockInForm>.stockin-state,#stockInForm>.stockin-photo-layout,#stockInForm>.stockin-qr-row,#stockInForm>button,#stockOutForm>.form-section-title,#stockOutForm>button,#transactionForm>.form-section-title,#transactionForm>button{grid-column:1}#transactions #stockInForm>.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#transactions #stockInForm>button,#transactions #stockOutForm>button,#transactions #transactionForm>button{width:100%}}
 </style></body>
 </html>
