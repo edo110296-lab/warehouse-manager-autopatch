@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.6",
+  "baseVersion": "1.4.10.5",
+  "targetVersion": "1.4.10.6",
+  "summary": "Normalize grouped sidebar typography and connect the Super Admin warehouse picker and quick-add form to active Firestore departments.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
