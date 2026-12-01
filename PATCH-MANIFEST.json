@@ -4,34 +4,24 @@
   "to_version": "1.4.10.6",
   "release_status": "READY_FOR_PRODUCTION",
   "patch_scope": "Partial v1.4.10.6 update: normalize the Barang & Lokasi and Mutasi Barang sidebar label sizes; load active Super Admin departments from Firestore and save quick-added departments using the existing department schema. Offline preview remains local-only.",
-  "runtime_patch_files": [
-    "public/index.html",
-    "public/sw.js"
-  ],
-  "support_files": [
-    "patches/partial-updates/1.4.10.6.json",
-    "RELEASE-NOTES-v1.4.10.6.md",
-    "tools/verify_release.sh",
-    ".github/workflows/firebase-hosting-production.yml"
-  ],
-  "unchanged_or_not_included": [
-    "firebase.json",
-    ".firebaserc",
-    "Firestore Rules",
-    "existing Firestore data",
-    "public/manifest.webmanifest",
-    "public/icons"
-  ],
+  "runtime_patch_files": ["public/index.html", "public/sw.js"],
+  "support_files": ["patches/partial-updates/1.4.10.6.json", "RELEASE-NOTES-v1.4.10.6.md", "tools/verify_release.sh", ".github/workflows/firebase-hosting-production.yml"],
+  "unchanged_or_not_included": ["firebase.json", ".firebaserc", "Firestore Rules", "existing Firestore data", "public/manifest.webmanifest", "public/icons"],
+  "checksum_normalization": "SHA-256 is calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "B1E4F2AF0D68129F2CFE1CEAD1A30DF6E20133076BFB824AFB5EB4CA2F30F69A",
-    "public/sw.js": "304122F9F2CD851D81B18711E86CA74F327C7631DFF7A476261CBE6824DDE9D6"
+    "public/index.html": "6B765888CBC564015390EE82144A7BF8528672BD438213016814C4072D0A5AE4",
+    "public/sw.js": "5E39D4BDD4E2AE53FC77FDE18A6693674E51EA87E14F8AF84DDFA9908A55AEE8"
+  },
+  "release_sha256": {
+    "public/index.html": "6B765888CBC564015390EE82144A7BF8528672BD438213016814C4072D0A5AE4",
+    "public/sw.js": "5E39D4BDD4E2AE53FC77FDE18A6693674E51EA87E14F8AF84DDFA9908A55AEE8"
   },
   "validation_status": {
-    "static_assertions": "Pending",
-    "inline_js_syntax": "Pending",
+    "static_assertions": "Pending release workflow rerun",
+    "inline_js_syntax": "Pending release workflow rerun",
     "service_worker_syntax": "Pending",
     "browser_e2e": "Not run; authenticated data writes not performed",
-    "firebase_preview": "Pending",
+    "firebase_preview": "PR preview deployed; read-only testing recommended",
     "production": "Pending deployment; current Production version 1.4.10.5"
   },
   "guardrails": {
@@ -40,9 +30,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "This patch changes app Hosting files and the Admin department picker flow. Firestore Rules and existing Firestore data are unchanged. Department creation uses the existing departments document schema and relies on the currently signed-in Super Admin and deployed Firestore Rules.",
-  "release_sha256": {
-    "public/index.html": "B1E4F2AF0D68129F2CFE1CEAD1A30DF6E20133076BFB824AFB5EB4CA2F30F69A",
-    "public/sw.js": "304122F9F2CD851D81B18711E86CA74F327C7631DFF7A476261CBE6824DDE9D6"
-  }
+  "security_note": "This patch changes app Hosting files and the Admin department picker flow. Firestore Rules and existing Firestore data are unchanged. Department creation uses the existing departments document schema and relies on the currently signed-in Super Admin and deployed Firestore Rules."
 }
