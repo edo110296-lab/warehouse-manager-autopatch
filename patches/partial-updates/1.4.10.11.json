@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.11",
+  "baseVersion": "1.4.10.10",
+  "targetVersion": "1.4.10.11",
+  "summary": "Perbaiki alur izin grup admin di layar kecil, transaksi stok multi-barang dengan View foto dan barcode, pemilihan gudang Admin Utama langsung dari departemen Firestore, serta pemindaian barcode pada Cek stok antar-gudang.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
