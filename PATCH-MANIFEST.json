@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.6",
-  "to_version": "1.4.10.7",
-  "release_status": "READY_FOR_PREVIEW",
-  "patch_scope": "Partial v1.4.10.7 update: show Barang Masuk, Barang Keluar, and Pindah Lokasi together in a responsive workspace. Existing transaction forms, validation, permissions, lookup, and persistence remain in place.",
+  "from_version": "1.4.10.7",
+  "to_version": "1.4.10.8",
+  "release_status": "READY_FOR_PRODUCTION",
+  "patch_scope": "Partial v1.4.10.8 update: add consistent searchable barcode/name selection, camera QR/barcode scanning, item photo and QR preview, and View detail to stock-in, stock-out, and location-transfer transactions. Existing validation, permissions, transaction persistence, and Firebase data configuration remain unchanged.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.7.json",
+    "patches/partial-updates/1.4.10.8.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,20 +22,20 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "dcbf4ddf6d3d8d657d532a01cc64c7ff0570955d13ad9da0a9db96e80512fbe7",
-    "public/sw.js": "f112fedfbf4c1e9372ac863733a6860ee42face27c2f7ca94f32604e4eed6113"
+    "public/index.html": "24ff249eb9ee5e209f2d6a7599c3fb75a04d0e67401a0a007c7b7958307f5654",
+    "public/sw.js": "e7e1ea2dac7929198e3429359827ca6a8f163889859eb94fe9e958291e3e3990"
   },
   "release_sha256": {
-    "public/index.html": "dcbf4ddf6d3d8d657d532a01cc64c7ff0570955d13ad9da0a9db96e80512fbe7",
-    "public/sw.js": "f112fedfbf4c1e9372ac863733a6860ee42face27c2f7ca94f32604e4eed6113"
+    "public/index.html": "24ff249eb9ee5e209f2d6a7599c3fb75a04d0e67401a0a007c7b7958307f5654",
+    "public/sw.js": "e7e1ea2dac7929198e3429359827ca6a8f163889859eb94fe9e958291e3e3990"
   },
   "validation_status": {
     "partial_update_package": "Passed on push and pull request workflows",
     "static_assertions": "Passed on pull request workflow",
     "inline_js_syntax": "Passed on pull request workflow",
     "service_worker_syntax": "Passed on pull request workflow",
-    "browser_e2e": "Not run; no authenticated data writes",
-    "firebase_preview": "PR preview deployed successfully; read-only testing recommended",
+    "browser_e2e": "Not run; PR preview deployed for read-only review",
+    "firebase_preview": "PR preview deployed successfully",
     "production": "Pending production workflow dispatch"
   },
   "guardrails": {
