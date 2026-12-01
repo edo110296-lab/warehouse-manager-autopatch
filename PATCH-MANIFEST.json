@@ -39,7 +39,7 @@
     "firestore_rules_changed": false,
     "firestore_data_accessed": false,
     "git_push": true,
-    "production_deployment": true
+    "production_deployment": false
   },
   "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged. Module permission checks remain client-side and are not a server-side security boundary.",
   "release_sha256": {
