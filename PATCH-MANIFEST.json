@@ -1,17 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.5",
-  "to_version": "1.4.10.6",
-  "release_status": "READY_FOR_PRODUCTION",
-  "patch_scope": "Partial v1.4.10.6 update: normalize the Barang & Lokasi and Mutasi Barang sidebar label sizes; load active Super Admin departments from Firestore and save quick-added departments using the existing department schema. Offline preview remains local-only.",
+  "from_version": "1.4.10.6",
+  "to_version": "1.4.10.7",
+  "release_status": "READY_FOR_PREVIEW",
+  "patch_scope": "Partial v1.4.10.7 update: show Barang Masuk, Barang Keluar, and Pindah Lokasi together in a responsive workspace. Existing transaction forms, validation, permissions, lookup, and persistence remain in place.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.6.json",
-    "RELEASE-NOTES-v1.4.10.6.md",
-    "tools/verify_release.sh",
+    "patches/partial-updates/1.4.10.7.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,22 +20,23 @@
     "public/manifest.webmanifest",
     "public/icons"
   ],
-  "checksum_normalization": "SHA-256 is calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
+  "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "6b765888cbc564015390ee82144a7bf8528672bd438213016814c4072d0a5ae4",
-    "public/sw.js": "5e39d4bdd4e2ae53fc77fde18a6693674e51ea87e14f8af84ddfa9908a55aee8"
+    "public/index.html": "dcbf4ddf6d3d8d657d532a01cc64c7ff0570955d13ad9da0a9db96e80512fbe7",
+    "public/sw.js": "f112fedfbf4c1e9372ac863733a6860ee42face27c2f7ca94f32604e4eed6113"
   },
   "release_sha256": {
-    "public/index.html": "6b765888cbc564015390ee82144a7bf8528672bd438213016814c4072d0a5ae4",
-    "public/sw.js": "5e39d4bdd4e2ae53fc77fde18a6693674e51ea87e14f8af84ddfa9908a55aee8"
+    "public/index.html": "dcbf4ddf6d3d8d657d532a01cc64c7ff0570955d13ad9da0a9db96e80512fbe7",
+    "public/sw.js": "f112fedfbf4c1e9372ac863733a6860ee42face27c2f7ca94f32604e4eed6113"
   },
   "validation_status": {
-    "static_assertions": "Pending release workflow rerun",
-    "inline_js_syntax": "Pending release workflow rerun",
-    "service_worker_syntax": "Pending",
-    "browser_e2e": "Not run; authenticated data writes not performed",
-    "firebase_preview": "PR preview deployed; read-only testing recommended",
-    "production": "Pending deployment; current Production version 1.4.10.5"
+    "partial_update_package": "Passed on push and pull request workflows",
+    "static_assertions": "Passed on pull request workflow",
+    "inline_js_syntax": "Passed on pull request workflow",
+    "service_worker_syntax": "Passed on pull request workflow",
+    "browser_e2e": "Not run; no authenticated data writes",
+    "firebase_preview": "PR preview deployed successfully; read-only testing recommended",
+    "production": "Pending production workflow dispatch"
   },
   "guardrails": {
     "firestore_rules_changed": false,
@@ -45,5 +44,5 @@
     "git_push": true,
     "production_deployment": false
   },
-  "security_note": "This patch changes app Hosting files and the Admin department picker flow. Firestore Rules and existing Firestore data are unchanged. Department creation uses the existing departments document schema and relies on the currently signed-in Super Admin and deployed Firestore Rules."
+  "security_note": "The patch changes the transaction UI and app shell version only. Firestore Rules, data, and Firebase project configuration are unchanged."
 }
