@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.7",
+  "baseVersion": "1.4.10.6",
+  "targetVersion": "1.4.10.7",
+  "summary": "Show all three stock transaction workflows together in a responsive workspace while retaining existing forms and save logic.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
