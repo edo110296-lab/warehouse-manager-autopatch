@@ -12,6 +12,7 @@ on:
           - v1.4.10.2
           - v1.4.10.3
           - v1.4.10.4
+          - v1.4.10.5
 permissions:
   contents: read
 concurrency:
@@ -19,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-production:
-    if: ${{ inputs.release_version == 'v1.4.10.0' || inputs.release_version == 'v1.4.10.1' || inputs.release_version == 'v1.4.10.2' || inputs.release_version == 'v1.4.10.3' || inputs.release_version == 'v1.4.10.4' }}
+    if: ${{ inputs.release_version == 'v1.4.10.0' || inputs.release_version == 'v1.4.10.1' || inputs.release_version == 'v1.4.10.2' || inputs.release_version == 'v1.4.10.3' || inputs.release_version == 'v1.4.10.4' || inputs.release_version == 'v1.4.10.5' }}
     runs-on: ubuntu-latest
     environment: production
     steps:
