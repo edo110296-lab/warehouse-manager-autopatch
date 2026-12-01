@@ -1,49 +1,48 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.4",
-  "to_version": "1.4.10.5",
+  "from_version": "1.4.10.5",
+  "to_version": "1.4.10.6",
   "release_status": "READY_FOR_PRODUCTION",
-  "patch_scope": "Partial v1.4.10.5 update: add Stock Opname scheduling and per-cabinet item counting, QR/manual lookup, mandatory recheck for negative differences, guarded stock adjustment/close, immutable UI audit history and CSV export; preserve existing app modules and improve Android bottom navigation for seven modules.",
+  "patch_scope": "Partial v1.4.10.6 update: normalize the Barang & Lokasi and Mutasi Barang sidebar label sizes; load active Super Admin departments from Firestore and save quick-added departments using the existing department schema. Offline preview remains local-only.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.5.json",
-    "tools/test_permission_v1.4.10.0.js",
-    "tools/package_partial_update.py",
+    "patches/partial-updates/1.4.10.6.json",
+    "RELEASE-NOTES-v1.4.10.6.md",
     "tools/verify_release.sh",
-    ".github/workflows/firebase-hosting-production.yml",
-    ".github/workflows/partial-update-package.yml"
+    ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
     ".firebaserc",
     "Firestore Rules",
+    "existing Firestore data",
     "public/manifest.webmanifest",
     "public/icons"
   ],
   "sha256": {
-    "public/index.html": "6c164da09df248ffe5d28161bd828eb3ab1ef3f87a463708866f080354b007a1",
-    "public/sw.js": "956348e6e7bad16150e98ce30888e29b097365e52f73ef14395dd778920b3bee"
+    "public/index.html": "B1E4F2AF0D68129F2CFE1CEAD1A30DF6E20133076BFB824AFB5EB4CA2F30F69A",
+    "public/sw.js": "304122F9F2CD851D81B18711E86CA74F327C7631DFF7A476261CBE6824DDE9D6"
   },
   "validation_status": {
-    "static_assertions": "Passed PR #18 patch validation",
-    "inline_js_syntax": "Passed local syntax check and PR #18 validation",
-    "service_worker_syntax": "Passed local syntax check and PR #18 validation",
-    "browser_e2e": "Firebase PR preview deployed; authenticated count/adjustment flows not tested",
-    "firebase_preview": "DEPLOYED (PR #18 preview)",
-    "production": "Pending deployment; previous version 1.4.10.4"
+    "static_assertions": "Pending",
+    "inline_js_syntax": "Pending",
+    "service_worker_syntax": "Pending",
+    "browser_e2e": "Not run; authenticated data writes not performed",
+    "firebase_preview": "Pending",
+    "production": "Pending deployment; current Production version 1.4.10.5"
   },
   "guardrails": {
     "firestore_rules_changed": false,
     "firestore_data_accessed": false,
-    "git_push": true,
+    "git_push": false,
     "production_deployment": false
   },
-  "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged. Module permission checks remain client-side and are not a server-side security boundary.",
+  "security_note": "This patch changes app Hosting files and the Admin department picker flow. Firestore Rules and existing Firestore data are unchanged. Department creation uses the existing departments document schema and relies on the currently signed-in Super Admin and deployed Firestore Rules.",
   "release_sha256": {
-    "public/index.html": "6c164da09df248ffe5d28161bd828eb3ab1ef3f87a463708866f080354b007a1",
-    "public/sw.js": "956348e6e7bad16150e98ce30888e29b097365e52f73ef14395dd778920b3bee"
+    "public/index.html": "B1E4F2AF0D68129F2CFE1CEAD1A30DF6E20133076BFB824AFB5EB4CA2F30F69A",
+    "public/sw.js": "304122F9F2CD851D81B18711E86CA74F327C7631DFF7A476261CBE6824DDE9D6"
   }
 }
