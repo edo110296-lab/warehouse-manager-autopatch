@@ -29,7 +29,7 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           git fetch --no-tags origin "$PR_BASE_SHA"
-          if git diff --name-only "$PR_BASE_SHA" "$GITHUB_SHA" | grep -Fxq 'PATCH-MANIFEST.json'; then
+          if git diff --name-only "$PR_BASE_SHA" HEAD | grep -Fxq 'PATCH-MANIFEST.json'; then
             echo "This PR updates the release manifest; verify the proposed release snapshot."
             bash tools/verify_release.sh
           else
