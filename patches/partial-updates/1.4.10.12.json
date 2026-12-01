@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.12",
+  "baseVersion": "1.4.10.11",
+  "targetVersion": "1.4.10.12",
+  "summary": "Perlebar formulir hak akses grup, dekatkan kontrol View dan Akses, dan tutup submenu Data, Mutasi, serta Admin setelah navigasi.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}

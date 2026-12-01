@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.10",
-  "to_version": "1.4.10.11",
+  "from_version": "1.4.10.11",
+  "to_version": "1.4.10.12",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Partial v1.4.10.11 update: compact granular permissions on mobile; add multi-item stock transactions with item View for photos and barcodes; open Admin-selected warehouses from their active Firebase department cloud state; add barcode scanning to cross-warehouse stock lookup. Firestore Rules, configuration, and stored data are unchanged.",
+  "patch_scope": "Perlebar formulir hak akses grup, dekatkan kontrol View dan Akses, dan tutup submenu Data, Mutasi, serta Admin setelah navigasi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.11.json",
+    "patches/partial-updates/1.4.10.12.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,20 +22,14 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "2bd30bd217a237b32a822cae3c1007c123fc56491e4d66b885a858c123b3a483",
-    "public/sw.js": "fd7b0a5ee4a198f6a477f19408dc8c1742557a55a42e25bff6d117011f78262a"
+    "public/index.html": "bc07ebe1fcdf5fe3e33b8bdde7ba724c889e4564a599ad180a1ea8be91d1ead8",
+    "public/sw.js": "01fcc8154fc539c9427f8e72b22b0f13ae71052fdabc424350b07f63a7d47c86"
   },
   "release_sha256": {
-    "public/index.html": "2bd30bd217a237b32a822cae3c1007c123fc56491e4d66b885a858c123b3a483",
-    "public/sw.js": "fd7b0a5ee4a198f6a477f19408dc8c1742557a55a42e25bff6d117011f78262a"
+    "public/index.html": "bc07ebe1fcdf5fe3e33b8bdde7ba724c889e4564a599ad180a1ea8be91d1ead8",
+    "public/sw.js": "01fcc8154fc539c9427f8e72b22b0f13ae71052fdabc424350b07f63a7d47c86"
   },
   "validation_status": {
-    "partial_update_package": "Passed on push and pull request workflows",
-    "static_assertions": "Passed on pull request workflow",
-    "inline_js_syntax": "Passed on pull request workflow",
-    "service_worker_syntax": "Passed on pull request workflow",
-    "browser_e2e": "Not run; PR preview deployed; manual app interaction still recommended",
-    "firebase_preview": "PR preview deployed successfully",
     "production": "Pending production workflow dispatch"
   },
   "guardrails": {

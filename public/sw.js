@@ -1,6 +1,6 @@
 /* Warehouse Manager PWA service worker.
    Cache only the app shell; Firebase/auth/data requests stay network-only. */
-const CACHE_NAME = 'warehouse-manager-shell-v1.4.10.11';
+const CACHE_NAME = 'warehouse-manager-shell-v1.4.10.12';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
