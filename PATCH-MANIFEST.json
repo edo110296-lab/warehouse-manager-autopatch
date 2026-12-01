@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.3",
-  "to_version": "1.4.10.4",
-  "release_status": "PENDING_DEPLOYMENT",
-  "patch_scope": "Partial v1.4.10.4 update: improve Android and zoomed mobile navigation responsiveness, prevent horizontal clipping, and keep all six bottom navigation modules accessible.",
+  "from_version": "1.4.10.4",
+  "to_version": "1.4.10.5",
+  "release_status": "READY_FOR_PRODUCTION",
+  "patch_scope": "Partial v1.4.10.5 update: add Stock Opname scheduling and per-cabinet item counting, QR/manual lookup, mandatory recheck for negative differences, guarded stock adjustment/close, immutable UI audit history and CSV export; preserve existing app modules and improve Android bottom navigation for seven modules.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.4.json",
+    "patches/partial-updates/1.4.10.5.json",
     "tools/test_permission_v1.4.10.0.js",
     "tools/package_partial_update.py",
     "tools/verify_release.sh",
@@ -24,16 +24,16 @@
     "public/icons"
   ],
   "sha256": {
-    "public/index.html": "3190df7ac996d2fdf3ea4845dae9fe28abdee2faea752e999e2ece8041836257",
-    "public/sw.js": "f0a845539e5a689dfe5cad2d758bdf6e7bee8d5422bb599688e3724de4cb5db3"
+    "public/index.html": "6c164da09df248ffe5d28161bd828eb3ab1ef3f87a463708866f080354b007a1",
+    "public/sw.js": "956348e6e7bad16150e98ce30888e29b097365e52f73ef14395dd778920b3bee"
   },
   "validation_status": {
-    "static_assertions": "Passed PR #16 workflows",
-    "inline_js_syntax": "Passed PR #16 workflows",
-    "service_worker_syntax": "Passed PR #16 workflows",
-    "browser_e2e": "Firebase PR preview deployed; authenticated Android flows not tested",
-    "firebase_preview": "DEPLOYED (PR #16 preview)",
-    "production": "Pending deployment; previous release v1.4.10.3"
+    "static_assertions": "Passed PR #18 patch validation",
+    "inline_js_syntax": "Passed local syntax check and PR #18 validation",
+    "service_worker_syntax": "Passed local syntax check and PR #18 validation",
+    "browser_e2e": "Firebase PR preview deployed; authenticated count/adjustment flows not tested",
+    "firebase_preview": "DEPLOYED (PR #18 preview)",
+    "production": "Pending deployment; previous version 1.4.10.4"
   },
   "guardrails": {
     "firestore_rules_changed": false,
@@ -41,9 +41,9 @@
     "git_push": true,
     "production_deployment": false
   },
-  "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged.",
+  "security_note": "This patch changes Hosting app files only. Firestore Rules and data are unchanged. Module permission checks remain client-side and are not a server-side security boundary.",
   "release_sha256": {
-    "public/index.html": "3190df7ac996d2fdf3ea4845dae9fe28abdee2faea752e999e2ece8041836257",
-    "public/sw.js": "f0a845539e5a689dfe5cad2d758bdf6e7bee8d5422bb599688e3724de4cb5db3"
+    "public/index.html": "6c164da09df248ffe5d28161bd828eb3ab1ef3f87a463708866f080354b007a1",
+    "public/sw.js": "956348e6e7bad16150e98ce30888e29b097365e52f73ef14395dd778920b3bee"
   }
 }
