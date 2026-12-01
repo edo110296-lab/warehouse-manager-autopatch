@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.8",
-  "to_version": "1.4.10.9",
-  "release_status": "DEPLOYED",
-  "patch_scope": "Partial v1.4.10.9 update: hierarchical group permissions for modules, actions, and individual fields with View navigation and ON/OFF controls across item, stock transaction, location, inter-warehouse transfer, and Stock Opname workflows. Firestore Rules/data and Firebase project configuration remain unchanged.",
+  "from_version": "1.4.10.9",
+  "to_version": "1.4.10.10",
+  "release_status": "READY_TO_DEPLOY",
+  "patch_scope": "Partial v1.4.10.10 update: improve readability and touch targets for granular group permissions, hide OFF fields together with their labels/help text so forms reflow cleanly, and expose Employee Approvals plus Super Admin Control Center in Android navigation for authorized roles. Firestore Rules/data and Firebase project configuration remain unchanged.",
   "runtime_patch_files": ["public/index.html", "public/sw.js"],
-  "support_files": ["patches/partial-updates/1.4.10.9.json", ".github/workflows/firebase-hosting-production.yml"],
+  "support_files": ["patches/partial-updates/1.4.10.10.json", ".github/workflows/firebase-hosting-production.yml"],
   "unchanged_or_not_included": ["firebase.json", ".firebaserc", "Firestore Rules", "existing Firestore data", "public/manifest.webmanifest", "public/icons"],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
-  "sha256": {"public/index.html": "bed9a1463742656a02f03d5f700d89a61f530052262696162a4e46b70394533b", "public/sw.js": "0c3ccedea660b832197e797771739a74e49c1c1a03b349eeafdad28d626b0e0c"},
-  "release_sha256": {"public/index.html": "bed9a1463742656a02f03d5f700d89a61f530052262696162a4e46b70394533b", "public/sw.js": "0c3ccedea660b832197e797771739a74e49c1c1a03b349eeafdad28d626b0e0c"},
+  "sha256": {"public/index.html": "29282603c62071bb2ae3fbd71929567cfe6bcde23b7a60cd11d89d91654f0611", "public/sw.js": "469d90459cadd207a9f14d9ded19ff4be49de071473ad9d9d44933e29a9b6c83"},
+  "release_sha256": {"public/index.html": "29282603c62071bb2ae3fbd71929567cfe6bcde23b7a60cd11d89d91654f0611", "public/sw.js": "469d90459cadd207a9f14d9ded19ff4be49de071473ad9d9d44933e29a9b6c83"},
   "validation_status": {
     "partial_update_package": "Passed on push and pull request workflows",
     "static_assertions": "Passed on pull request workflow",
@@ -17,8 +17,8 @@
     "service_worker_syntax": "Passed on pull request workflow",
     "browser_e2e": "Not run; PR preview deployed for read-only review",
     "firebase_preview": "PR preview deployed successfully",
-    "production": "Passed; GitHub Actions production run #11 completed successfully and live Hosting displayed version 1.4.10.9."
+    "production": "Pending production deployment."
   },
   "guardrails": {"firestore_rules_changed": false, "firestore_data_accessed": false, "git_push": true, "production_deployment": true},
-  "security_note": "Patch adds granular UI permissions and app shell changes. Firestore Rules, data, and Firebase project configuration are unchanged."
+  "security_note": "Patch changes client UI and app-shell assets only. Firestore Rules, data, and Firebase project configuration are unchanged."
 }
