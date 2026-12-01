@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.9",
+  "baseVersion": "1.4.10.8",
+  "targetVersion": "1.4.10.9",
+  "summary": "Add hierarchical group permissions for modules, actions, and individual form fields; add View navigation, ON/OFF controls, compatibility with existing permission groups, and granular guards for item, stock transaction, location, inter-warehouse transfer, and stock opname workflows.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
