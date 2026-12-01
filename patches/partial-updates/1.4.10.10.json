@@ -3,5 +3,9 @@
   "patchVersion": "1.4.10.10",
   "baseVersion": "1.4.10.9",
   "targetVersion": "1.4.10.10",
-  "summary": "Improve granular permission editor readability and mobile touch targets; hide OFF fields together with labels and help text so forms reflow without gaps; expose Admin approvals and Super Admin Control Center from Android navigation with role-aware visibility."
+  "summary": "Improve granular permission editor readability and mobile touch targets; hide OFF fields together with labels and help text so forms reflow without gaps; expose Admin approvals and Super Admin Control Center from Android navigation with role-aware visibility.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
 }
