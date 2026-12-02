@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.13",
-  "to_version": "1.4.10.14",
+  "from_version": "1.4.10.14",
+  "to_version": "1.4.10.15",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Firestore memvalidasi satu rak aktif per barcode, stok tambahan di rak yang sama, dan pindah seluruh stok.",
+  "patch_scope": "Isolasi sesi per tab dan simpan transaksi stok setelah konfirmasi Firebase.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.14.json",
+    "patches/partial-updates/1.4.10.15.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,12 +22,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "925f88f832b63457c23e7c2b7294dde13d5e48761824aad7e271ceadb657c960",
-    "public/sw.js": "1a1716599106519919e2750e8411b1048923a7ad5b2d7f639c6b441e8f4f40f3"
+    "public/index.html": "2ac96b13473d37d625e01634e84077211f00917e1a093654061bd5740077a7a8",
+    "public/sw.js": "eb73f04467263bfab546b3243d11f5697da48d21818612bcdeacedd51c4c24d4"
   },
   "release_sha256": {
-    "public/index.html": "925f88f832b63457c23e7c2b7294dde13d5e48761824aad7e271ceadb657c960",
-    "public/sw.js": "1a1716599106519919e2750e8411b1048923a7ad5b2d7f639c6b441e8f4f40f3"
+    "public/index.html": "2ac96b13473d37d625e01634e84077211f00917e1a093654061bd5740077a7a8",
+    "public/sw.js": "eb73f04467263bfab546b3243d11f5697da48d21818612bcdeacedd51c4c24d4"
   },
   "validation_status": {
     "production": "Pending production workflow dispatch"
