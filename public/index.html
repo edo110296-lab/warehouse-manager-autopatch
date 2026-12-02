@@ -2960,12 +2960,12 @@ const firebaseConfig = {
   messagingSenderId: "431600033129",
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
-const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.20";
+const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
+const WM_APP_VERSION = "1.4.10.21";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
-  if (user.uid === ADMIN_UID) return true;
+  if (ADMIN_UIDS.has(user.uid)) return true;
   try {
     const tokenResult = await getIdTokenResult(user);
     return tokenResult.claims?.wmAdmin === true;

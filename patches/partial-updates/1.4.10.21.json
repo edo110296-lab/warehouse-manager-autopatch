@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.21",
+  "baseVersion": "1.4.10.20",
+  "targetVersion": "1.4.10.21",
+  "summary": "Kenali UID admin utama kedua pada alur login aplikasi.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
