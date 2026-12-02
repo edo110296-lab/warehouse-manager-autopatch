@@ -1166,7 +1166,7 @@ function wmDecodeCloudInventory(payload){
 window.wmEncodeCloudInventory=wmEncodeCloudInventory;
 window.wmDecodeCloudInventory=wmDecodeCloudInventory;
 
-function persist(){try{wmValidateBarcodePlacement(loadDb(),db)}catch(error){db=loadDb();render();window.wmRenderStockOpname?.();showToast(error.message);return false}try{localStorage.setItem(DB_KEY,JSON.stringify(db));render();window.wmRenderStockOpname?.();if(window.wmCloudSync?.active){document.getElementById('syncState').innerHTML='<i></i> Menyimpan ke cloud…';window.wmCloudSync.queue(db)}else{document.getElementById('syncState').innerHTML='<i></i> Tersimpan di perangkat'}return true}catch(err){showToast('Penyimpanan perangkat penuh. Ekspor backup atau gunakan foto yang lebih kecil.');document.getElementById('syncState').innerHTML='<i></i> Gagal menyimpan';return false}}
+function persist(){if(window.wmCloudSync?.savingStock){db=loadDb();render();showToast("Tunggu transaksi stok selesai sebelum menyimpan perubahan lain.");return false}try{wmValidateBarcodePlacement(loadDb(),db)}catch(error){db=loadDb();render();window.wmRenderStockOpname?.();showToast(error.message);return false}try{localStorage.setItem(DB_KEY,JSON.stringify(db));render();window.wmRenderStockOpname?.();if(window.wmCloudSync?.active){document.getElementById('syncState').innerHTML='<i></i> Menyimpan ke cloud…';window.wmCloudSync.queue(db)}else{document.getElementById('syncState').innerHTML='<i></i> Tersimpan di perangkat'}return true}catch(err){showToast('Penyimpanan perangkat penuh. Ekspor backup atau gunakan foto yang lebih kecil.');document.getElementById('syncState').innerHTML='<i></i> Gagal menyimpan';return false}}
 const PHOTO_DB_NAME='warehouse-manager-photos-v1',PHOTO_STORE='photos';
 function openPhotoDb(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('Penyimpanan foto tidak didukung browser'));return}const req=indexedDB.open(PHOTO_DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(PHOTO_STORE))d.createObjectStore(PHOTO_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Gagal membuka penyimpanan foto'))})}
 async function savePhotoToDb(id,dataUrl){const d=await openPhotoDb();return new Promise((resolve,reject)=>{const tx=d.transaction(PHOTO_STORE,'readwrite');tx.objectStore(PHOTO_STORE).put(dataUrl,id);tx.oncomplete=()=>{d.close();resolve(true)};tx.onerror=()=>{const err=tx.error;d.close();reject(err||new Error('Gagal menyimpan foto'))};tx.onabort=()=>{const err=tx.error;d.close();reject(err||new Error('Penyimpanan foto dibatalkan'))}})}
@@ -2604,33 +2604,67 @@ async function wmResolveStockInDraftItems(){
   });
  }
 }
+let wmStockTransactionBusy=false;
+async function wmRunStockTransaction(kind, action){
+ if(wmStockTransactionBusy)return;
+ wmStockTransactionBusy=true;
+ document.getElementById(wmTxDraftUi[kind].save).disabled=true;
+ try{
+  window.wmCloudSync.requireStockConnection();
+  await action();
+ }catch(error){
+  showToast(error.message||"Transaksi belum tersimpan ke cloud.");
+ }finally{
+  wmStockTransactionBusy=false;
+  wmRenderTxDraft(kind);
+ }
+}
+async function wmSaveStockChanges(apply){
+ const original=db;
+ const candidate=structuredClone(original);
+ db=candidate;
+ try{apply()}finally{db=original}
+ await window.wmCloudSync.saveStock(candidate);
+}
 async function wmCommitStockInDrafts(){
  if(!window.wmRequirePermission("transactions.in.create"))return;
  if(!wmTransactionDrafts.in.length){showToast("Tambahkan satu atau beberapa barang ke daftar sebelum menyimpan transaksi.");return}
- const submit=document.getElementById("stockInSubmit");if(submit)submit.disabled=true;
- try{
+ return wmRunStockTransaction("in",async()=>{
   await wmResolveStockInDraftItems();
   for(const line of wmTransactionDrafts.in){
    const item=line.resolvedItem||itemById(line.itemId)||line.item;
    const error=wmStockRackError(item,line.locationId);
    if(error)throw new Error(error);
   }
+  const photos=new Map();
+  for(const line of wmTransactionDrafts.in){
+   const item=line.resolvedItem||itemById(line.itemId)||line.item;
+   if(line.photoData&&!line.wmDraftMaster)photos.set(line,await savePhoto(item.id,line.photoData));
+  }
+  await wmSaveStockChanges(()=>{
   const batchId=uid(),when=new Date().toISOString();
   for(const line of wmTransactionDrafts.in){
    let item=line.resolvedItem||itemById(line.itemId)||line.item;
    const canonical=itemById(item.id);
    if(canonical)item=canonical;else{item={...item};if(line.photoData)item.photo=line.photoData;db.items.push(item)}
-   if(line.photoData&&!line.wmDraftMaster)item.photo=await savePhoto(item.id,line.photoData);
+   if(photos.has(line))item.photo=photos.get(line);
    const balance=db.balances.find(candidate=>candidate.itemId===item.id&&candidate.locationId===line.locationId);
    if(balance)balance.qty+=line.qty;else db.balances.push({itemId:item.id,locationId:line.locationId,qty:line.qty});
    const location=db.locations.find(candidate=>candidate.id===line.locationId);
    db.transactions.push({id:uid(),batchId,batchIndex:db.transactions.filter(entry=>entry.batchId===batchId).length+1,batchTotal:wmTransactionDrafts.in.length,type:"in",itemId:item.id,qty:line.qty,stockAfter:totalItemStock(item.id),department:line.source||"",unit:"",from:"",to:locLabel(location),date:when,note:line.note||"Barang masuk"});
+  }
+  });
+  const savedLines=wmTransactionDrafts.in;
+  wmTransactionDrafts.in=[];
+  wmTxResetStockInForm();
+  try{
+   for(const line of savedLines){
    if(line.source)saveStockInSource(line.source);
    if(line.note){let notes=[];try{notes=JSON.parse(localStorage.getItem("wm-stockin-notes")||"[]")}catch(error){}if(!notes.includes(line.note)){notes.unshift(line.note);localStorage.setItem("wm-stockin-notes",JSON.stringify(notes.slice(0,30)))}}
-  }
-  if(!persist())return;wmTransactionDrafts.in=[];wmRenderTxDraft("in");wmTxResetStockInForm();showToast("Transaksi barang masuk berhasil disimpan.");
- }catch(error){console.error("Commit stock-in batch failed:",error);showToast(error.message||"Transaksi barang masuk gagal disimpan.");}
- finally{if(submit)submit.disabled=wmTransactionDrafts.in.length===0}
+   }
+  }catch(error){console.warn("Preferensi transaksi lokal gagal disimpan:",error)}
+  showToast("Transaksi barang masuk berhasil disimpan ke cloud.");
+ });
 }
 stockInForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission('transactions.in.create'))return;await wmCommitStockInDrafts();});
 stockOutItem.addEventListener('change',()=>{const itemId=stockOutItem.value;stockOutLocation.innerHTML='<option value="">Pilih lokasi</option>'+db.balances.filter(b=>b.itemId===itemId&&b.qty>0).map(b=>{const l=db.locations.find(x=>x.id===b.locationId);return `<option value="${b.locationId}">${esc(locLabel(l))} · ${b.qty} ${esc(itemById(itemId)?.unit||'pcs')}</option>`}).join('')});
@@ -2668,6 +2702,8 @@ function wmCommitStockOutDrafts(){
  const needed=new Map();for(const line of lines){const key=line.itemId+"|"+line.locationId;needed.set(key,(needed.get(key)||0)+line.qty)}
  for(const [key,qty] of needed){const [itemId,locationId]=key.split("|");if(locationStock(itemId,locationId)<qty){showToast("Stok berubah dan tidak lagi mencukupi. Periksa daftar sebelum menyimpan.");return}}
  for(const line of lines){if(!itemById(line.itemId)||!db.locations.some(location=>location.id===line.locationId)){showToast("Barang atau lokasi pada daftar sudah tidak tersedia.");return}}
+ return wmRunStockTransaction("out",async()=>{
+ await wmSaveStockChanges(()=>{
  const batchId=uid(),when=new Date().toISOString();
  for(const line of lines){
   const balance=db.balances.find(candidate=>candidate.itemId===line.itemId&&candidate.locationId===line.locationId),item=itemById(line.itemId),location=db.locations.find(candidate=>candidate.id===line.locationId);
@@ -2675,7 +2711,10 @@ function wmCommitStockOutDrafts(){
   const detail=["Departemen: "+line.department,"Unit: "+line.unit,line.purpose?"Penggunaan: "+line.purpose:"",line.note].filter(Boolean).join(" · ");
   db.transactions.push({id:uid(),batchId,batchIndex:db.transactions.filter(entry=>entry.batchId===batchId).length+1,batchTotal:lines.length,type:"out",itemId:line.itemId,qty:line.qty,stockAfter:totalItemStock(line.itemId),department:line.department,unit:line.unit,from:locLabel(location),to:"",date:when,note:detail});
  }
- persist();wmTransactionDrafts.out=[];wmRenderTxDraft("out");wmTxResetStockOutForm();showToast("Transaksi barang keluar berhasil disimpan.");
+ });
+ wmTransactionDrafts.out=[];wmTxResetStockOutForm();
+ showToast("Transaksi barang keluar berhasil disimpan ke cloud.");
+ });
 }
 stockOutForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequirePermission('transactions.out.create'))return;wmCommitStockOutDrafts()});
 function wmAddMoveDraft(){
@@ -2697,6 +2736,8 @@ function wmCommitMoveDrafts(){
  const needed=new Map();for(const line of lines){const key=line.itemId+"|"+line.from;needed.set(key,(needed.get(key)||0)+line.qty)}
  for(const [key,qty] of needed){const [itemId,from]=key.split("|");if(locationStock(itemId,from)!==qty){showToast("Stok berubah. Perbarui jumlah agar seluruh stok asal ikut pindah.");return}}
  for(const line of lines){if(line.from===line.to||!db.locations.some(location=>location.id===line.from)||!db.locations.some(location=>location.id===line.to)||!itemById(line.itemId)){showToast("Barang atau lokasi pada daftar sudah tidak tersedia.");return}}
+ return wmRunStockTransaction("move",async()=>{
+ await wmSaveStockChanges(()=>{
  const batchId=uid(),when=new Date().toISOString();
  for(const line of lines){
   const item=itemById(line.itemId),fromLocation=db.locations.find(location=>location.id===line.from),toLocation=db.locations.find(location=>location.id===line.to),balance=db.balances.find(candidate=>candidate.itemId===line.itemId&&candidate.locationId===line.from);
@@ -2704,7 +2745,10 @@ function wmCommitMoveDrafts(){
   const destination=db.balances.find(candidate=>candidate.itemId===line.itemId&&candidate.locationId===line.to);if(destination)destination.qty+=line.qty;else db.balances.push({itemId:line.itemId,locationId:line.to,qty:line.qty});
   db.transactions.push({id:uid(),batchId,batchIndex:db.transactions.filter(entry=>entry.batchId===batchId).length+1,batchTotal:lines.length,type:"move",itemId:line.itemId,qty:line.qty,stockAfter:totalItemStock(item.id),department:"",unit:"",from:locLabel(fromLocation),to:locLabel(toLocation),date:when,note:line.note});
  }
- if(!persist())return;wmTransactionDrafts.move=[];wmRenderTxDraft("move");wmTxResetMoveForm();showToast("Transaksi pindah lokasi berhasil disimpan.");
+ });
+ wmTransactionDrafts.move=[];wmTxResetMoveForm();
+ showToast("Transaksi pindah lokasi berhasil disimpan ke cloud.");
+ });
 }
 transactionForm.addEventListener('submit',e=>{e.preventDefault();const type=txType.value;if(!window.wmRequirePermission(type==='in'?'transactions.in.create':type==='move'?'transactions.move.create':'transactions.out.create'))return;wmCommitMoveDrafts()});
 
@@ -2815,7 +2859,7 @@ wmRenderWarehouseChoices();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, getIdTokenResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { initializeAuth, inMemoryPersistence, getIdTokenResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, setDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -2827,7 +2871,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.14";
+const WM_APP_VERSION = "1.4.10.15";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -2850,7 +2894,8 @@ function wmApplyVersionLabel() {
 }
 wmApplyVersionLabel();
 const firebaseApp = initializeApp(firebaseConfig);
-const auth = getAuth(firebaseApp);
+// Require a fresh login in this page without signing out other tabs.
+const auth = initializeAuth(firebaseApp,{persistence:inMemoryPersistence});
 
 const firestore = getFirestore(firebaseApp);
 window.wmActiveDepartments = window.wmActiveDepartments || [];
@@ -3156,18 +3201,74 @@ async function wmStartCloudSync(departmentId){
   wmCloudStatus("Cloud aktif · inventaris gudang tersambung");
 }
 function wmQueueCloudSync(snapshot){
-  if(!wmCloudSyncState.active||wmCloudSyncState.conflict)return;
-  wmCloudSyncState.pending=true;
-  clearTimeout(wmCloudSyncState.timer);
-  wmCloudSyncState.timer=setTimeout(async()=>{
+  const state=wmCloudSyncState;
+  if(!state.active||state.conflict)return;
+  state.pending=true;
+  clearTimeout(state.timer);
+  state.timer=setTimeout(async()=>{
     try{
-       const payload=window.wmEncodeCloudInventory({locations:snapshot.locations||[],items:snapshot.items||[],balances:snapshot.balances||[],transactions:snapshot.transactions||[],stockOpnames:snapshot.stockOpnames||[]});
-      if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error("Data gudang melewati batas aman uji cloud 850 KB. Foto besar tidak boleh dimasukkan ke data stok.");
-      const expected=wmCloudSyncState.baseVersion,ref=wmCloudSyncState.ref,writerId=wmCloudSyncState.writerId;
-      const nextVersion=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error("Dokumen cloud gudang tidak ditemukan.");const current=Number(snap.data().version||0);if(current!==expected)throw new Error("Konflik: ada perubahan dari perangkat lain. Muat ulang aplikasi agar data terbaru diterima sebelum mengedit lagi.");window.wmValidateBarcodePlacement(window.wmDecodeCloudInventory(snap.data().payload),window.wmDecodeCloudInventory(payload));const v=current+1;tx.set(ref,{version:v,payload,writerId,updatedAt:serverTimestamp()});tx.set(doc(firestore,"departments",wmCloudSyncState.departmentId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(snapshot)),writerId,updatedAt:serverTimestamp()});return v});
-      wmCloudSyncState.baseVersion=nextVersion;wmCloudSyncState.pending=false;wmCloudStatus("Tersinkron ke cloud");
-    }catch(error){wmCloudSyncState.pending=false;wmCloudSyncState.active=false;wmCloudStatus(error.message||"Sinkronisasi gagal",true);showToast(error.message||"Sinkronisasi cloud gagal")}
+      await wmSaveCloudInventory(snapshot,state);
+    }catch(error){
+      if(wmCloudSyncState===state&&state.active){
+        state.active=false;
+        wmCloudStatus(error.message||"Sinkronisasi gagal",true);
+        showToast(error.message||"Sinkronisasi cloud gagal");
+      }
+    }
   },650);
+}
+async function wmWriteCloudInventory(snapshot,state){
+  const {baseVersion:expected,ref,writerId,departmentId}=state;
+  const payload=window.wmEncodeCloudInventory(snapshot);
+  if(new Blob([JSON.stringify(payload)]).size>850000){
+    throw new Error("Data gudang melewati batas aman cloud 850 KB.");
+  }
+  return runTransaction(firestore,async tx=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists())throw new Error("Dokumen cloud gudang tidak ditemukan.");
+    const current=Number(snap.data().version||0);
+    if(current!==expected)throw new Error("Stok berubah dari perangkat lain. Muat ulang sebelum mencoba lagi.");
+    window.wmValidateBarcodePlacement(window.wmDecodeCloudInventory(snap.data().payload),window.wmDecodeCloudInventory(payload));
+    const version=current+1;
+    tx.set(ref,{version,payload,writerId,updatedAt:serverTimestamp()});
+    const viewRef=doc(firestore,"departments",departmentId,"stockView","current");
+    tx.set(viewRef,{payload:window.wmEncodeCloudInventory(wmStockViewPayload(snapshot)),writerId,updatedAt:serverTimestamp()});
+    return version;
+  });
+}
+async function wmSaveCloudInventory(snapshot,state){
+  try{
+    const version=await wmWriteCloudInventory(snapshot,state);
+    if(wmCloudSyncState===state&&state.active){
+      state.baseVersion=version;
+      wmCloudStatus("Tersinkron ke cloud");
+    }
+  }finally{
+    state.pending=false;
+  }
+}
+function wmRequireStockConnection(){
+  const state=wmCloudSyncState;
+  if(!auth.currentUser||!state.active||state.conflict||!navigator.onLine){
+    throw new Error("Stok belum tersambung ke Firebase. Sambungkan kembali sebelum menyimpan transaksi.");
+  }
+  if(state.pending)throw new Error("Tunggu sinkronisasi sebelumnya selesai, lalu simpan lagi.");
+}
+async function wmSaveCloudStock(snapshot){
+  wmRequireStockConnection();
+  const state=wmCloudSyncState;
+  state.pending=true;
+  state.savingStock=true;
+  wmCloudStatus("Menyimpan transaksi ke cloud…");
+  try{
+    await wmSaveCloudInventory(snapshot,state);
+  }catch(error){
+    if(wmCloudSyncState===state)wmCloudStatus("Transaksi belum tersimpan di cloud",true);
+    throw error;
+  }finally{
+    state.savingStock=false;
+  }
+  if(wmCloudSyncState===state&&state.active)window.wmApplyCloudDb(snapshot);
 }
 
 // Interwarehouse Cloud Transfer v1.4.1.
@@ -3448,7 +3549,7 @@ function wmStartCrossStockCloudReaders(departments){
   });
 }
 window.wmStartCrossStockCloudReaders=wmStartCrossStockCloudReaders;
-window.wmCloudSync={get active(){return wmCloudSyncState.active},start:wmStartCloudSync,queue:wmQueueCloudSync,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;clearTimeout(wmCloudSyncState.timer)}};
+window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;clearTimeout(wmCloudSyncState.timer)}};
 window.wmOpenAdminWarehouse=async function(departmentId,departmentName){
  if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession||!auth.currentUser)throw new Error("Hanya Admin Utama yang dapat membuka gudang.");if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi gudang sebelumnya selesai sebelum berpindah.");
  const fresh=await getDoc(doc(firestore,"departments",departmentId));if(!fresh.exists()||fresh.data().status!=="ACTIVE")throw new Error("Departemen tidak aktif atau sudah dihapus dari Firebase.");const name=String(fresh.data().name||"").trim();if(!name||name!==String(departmentName||"").trim())throw new Error("Nama departemen berubah. Muat ulang daftar gudang.");
@@ -4407,17 +4508,6 @@ forgotForm.addEventListener("submit", async (event) => {
 });
 
 
-// Keamanan alur: setiap pembukaan aplikasi meminta login eksplisit.
-// Sesi Firebase lama dibersihkan sebelum tombol Login diaktifkan.
-const loginSubmitButton = loginForm.querySelector('button[type="submit"]');
-loginSubmitButton.disabled = true;
-setMessage(loginMessage, "Menyiapkan sesi login...", false);
-signOut(auth).catch((error) => {
-  console.error("Firebase previous-session cleanup error:", error);
-}).finally(() => {
-  loginSubmitButton.disabled = false;
-  setMessage(loginMessage, "", false);
-});
 </script>
 
 <style id="wm-stock-opname-v14105">
