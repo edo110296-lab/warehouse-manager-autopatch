@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.15",
+  "baseVersion": "1.4.10.14",
+  "targetVersion": "1.4.10.15",
+  "summary": "Isolasi sesi per tab dan simpan transaksi stok setelah konfirmasi Firebase.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
