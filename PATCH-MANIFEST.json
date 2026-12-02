@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.14",
-  "to_version": "1.4.10.15",
+  "from_version": "1.4.10.15",
+  "to_version": "1.4.10.16",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Isolasi sesi per tab dan simpan transaksi stok setelah konfirmasi Firebase.",
+  "patch_scope": "Pertahankan isian barang baru saat pengecekan kode selesai.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.15.json",
+    "patches/partial-updates/1.4.10.16.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,12 +22,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "2ac96b13473d37d625e01634e84077211f00917e1a093654061bd5740077a7a8",
-    "public/sw.js": "eb73f04467263bfab546b3243d11f5697da48d21818612bcdeacedd51c4c24d4"
+    "public/index.html": "6121f8df85f7d53697657ab78bf3facc412dcf411c0f57700f5dad20c964599e",
+    "public/sw.js": "4071cd78306f8aafbe9b44f44152bef141ed4a413fee61f962debb17737614eb"
   },
   "release_sha256": {
-    "public/index.html": "2ac96b13473d37d625e01634e84077211f00917e1a093654061bd5740077a7a8",
-    "public/sw.js": "eb73f04467263bfab546b3243d11f5697da48d21818612bcdeacedd51c4c24d4"
+    "public/index.html": "6121f8df85f7d53697657ab78bf3facc412dcf411c0f57700f5dad20c964599e",
+    "public/sw.js": "4071cd78306f8aafbe9b44f44152bef141ed4a413fee61f962debb17737614eb"
   },
   "validation_status": {
     "production": "Pending production workflow dispatch"
