@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.17",
+  "baseVersion": "1.4.10.16",
+  "targetVersion": "1.4.10.17",
+  "summary": "Tampilkan jumlah dan saldo sebelum serta sesudah setiap transaksi stok.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
