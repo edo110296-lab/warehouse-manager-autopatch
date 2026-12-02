@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.12",
-  "to_version": "1.4.10.13",
+  "from_version": "1.4.10.13",
+  "to_version": "1.4.10.14",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Barcode menentukan rak stok aktif per departemen. Penambahan, penerimaan dan perpindahan stok diperiksa sebelum disimpan.",
+  "patch_scope": "Firestore memvalidasi satu rak aktif per barcode, stok tambahan di rak yang sama, dan pindah seluruh stok.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.13.json",
+    "patches/partial-updates/1.4.10.14.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,12 +22,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "b666de747d3f0ea659caefceffd9c4999920215be45e3bb92110b2215dfa37ff",
-    "public/sw.js": "af55e192c3e17dde522b2be8089fad6d73652b8e43699f7333e8df3563cc7f80"
+    "public/index.html": "925f88f832b63457c23e7c2b7294dde13d5e48761824aad7e271ceadb657c960",
+    "public/sw.js": "1a1716599106519919e2750e8411b1048923a7ad5b2d7f639c6b441e8f4f40f3"
   },
   "release_sha256": {
-    "public/index.html": "b666de747d3f0ea659caefceffd9c4999920215be45e3bb92110b2215dfa37ff",
-    "public/sw.js": "af55e192c3e17dde522b2be8089fad6d73652b8e43699f7333e8df3563cc7f80"
+    "public/index.html": "925f88f832b63457c23e7c2b7294dde13d5e48761824aad7e271ceadb657c960",
+    "public/sw.js": "1a1716599106519919e2750e8411b1048923a7ad5b2d7f639c6b441e8f4f40f3"
   },
   "validation_status": {
     "production": "Pending production workflow dispatch"

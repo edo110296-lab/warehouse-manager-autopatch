@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.14",
+  "baseVersion": "1.4.10.13",
+  "targetVersion": "1.4.10.14",
+  "summary": "Firestore memvalidasi satu rak aktif per barcode, stok tambahan di rak yang sama, dan pindah seluruh stok.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}

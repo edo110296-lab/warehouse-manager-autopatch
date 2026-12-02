@@ -1108,6 +1108,64 @@ function wmValidateBarcodePlacement(previous,next){
 }
 window.wmStockRackError=wmStockRackError;
 window.wmValidateBarcodePlacement=wmValidateBarcodePlacement;
+// Wire format v2 stores active stock once per normalized barcode in each department.
+function wmEncodeCloudInventory(inventory){
+  const {balances=[],...metadata}=inventory;
+  const items=new Map((metadata.items||[]).map(item=>[item.id,item]));
+  const locations=new Set((metadata.locations||[]).map(location=>location.id));
+  const activeStock=new Map();
+  for(const {itemId,locationId,qty} of balances){
+    if(!Number.isFinite(Number(qty))||Number(qty)<0)throw new Error('Jumlah stok tidak valid.');
+    if(Number(qty)===0)continue;
+    const item=items.get(itemId);
+    if(!item||!locations.has(locationId))throw new Error('Barang atau rak stok tidak ditemukan.');
+    const barcode=wmBarcodeKey(item.barcode||item.code||item.id);
+    if(!barcode)throw new Error('Barcode stok kosong.');
+    const key="B_"+encodeURIComponent(barcode);
+    const current=activeStock.get(key);
+    if(current&&(current.locationId!==locationId||current.itemId!==itemId)){
+      throw new Error('Barcode '+barcode+' memiliki lebih dari satu rak atau barang. Rapikan stok sebelum migrasi.');
+    }
+    const total=(current?.qty||0)+Number(qty);
+    if(!Number.isFinite(total))throw new Error('Jumlah stok tidak valid.');
+    activeStock.set(key,{itemId,locationId,qty:total});
+  }
+  const encoded=Array.from(activeStock,([key,{itemId,locationId,qty}])=>[
+    key,encodeURIComponent(itemId),encodeURIComponent(locationId),qty
+  ].join('|'));
+  return {formatVersion:2,metadata:JSON.stringify(metadata),activeStock:encoded};
+}
+
+function wmDecodeCloudInventory(payload){
+  if(typeof payload==='string'||!payload)return JSON.parse(payload||'{}');
+  if(payload.formatVersion!==2||typeof payload.metadata!=='string'||!Array.isArray(payload.activeStock)){
+    throw new Error('Format penyimpanan stok tidak didukung.');
+  }
+  const metadata=JSON.parse(payload.metadata);
+  const items=new Map((metadata.items||[]).map(item=>[item.id,item]));
+  const locations=new Set((metadata.locations||[]).map(location=>location.id));
+  const balances=[];
+  const seen=new Set();
+  for(const record of payload.activeStock){
+    if(typeof record!=='string')throw new Error('Format saldo barcode tidak valid.');
+    const parts=record.split('|');
+    if(parts.length!==4)throw new Error('Satu barcode hanya dapat menyimpan satu rak.');
+    const [key]=parts;
+    if(seen.has(key))throw new Error('Barcode stok duplikat: '+key);
+    seen.add(key);
+    const itemId=decodeURIComponent(parts[1]),locationId=decodeURIComponent(parts[2]),qty=Number(parts[3]);
+    const item=items.get(itemId);
+    if(!item||key!=="B_"+encodeURIComponent(wmBarcodeKey(item.barcode||item.code||item.id))||
+        !locations.has(locationId)||!Number.isFinite(qty)||qty<=0){
+      throw new Error('Data rak aktif untuk barcode '+key+' tidak valid.');
+    }
+    balances.push({itemId,locationId,qty});
+  }
+  return {...metadata,balances};
+}
+window.wmEncodeCloudInventory=wmEncodeCloudInventory;
+window.wmDecodeCloudInventory=wmDecodeCloudInventory;
+
 function persist(){try{wmValidateBarcodePlacement(loadDb(),db)}catch(error){db=loadDb();render();window.wmRenderStockOpname?.();showToast(error.message);return false}try{localStorage.setItem(DB_KEY,JSON.stringify(db));render();window.wmRenderStockOpname?.();if(window.wmCloudSync?.active){document.getElementById('syncState').innerHTML='<i></i> Menyimpan ke cloud…';window.wmCloudSync.queue(db)}else{document.getElementById('syncState').innerHTML='<i></i> Tersimpan di perangkat'}return true}catch(err){showToast('Penyimpanan perangkat penuh. Ekspor backup atau gunakan foto yang lebih kecil.');document.getElementById('syncState').innerHTML='<i></i> Gagal menyimpan';return false}}
 const PHOTO_DB_NAME='warehouse-manager-photos-v1',PHOTO_STORE='photos';
 function openPhotoDb(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('Penyimpanan foto tidak didukung browser'));return}const req=indexedDB.open(PHOTO_DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(PHOTO_STORE))d.createObjectStore(PHOTO_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Gagal membuka penyimpanan foto'))})}
@@ -2769,7 +2827,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.13";
+const WM_APP_VERSION = "1.4.10.14";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3065,11 +3123,25 @@ async function wmStartCloudSync(departmentId){
   if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();
   const ref=doc(firestore,"departments",departmentId,"cloudState","current");
   wmCloudSyncState={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false};
-  const initial=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(snap.exists())return snap.data();tx.set(ref,{version:0,payload:JSON.stringify({locations:[],items:[],balances:[],transactions:[]}),writerId:"system",updatedAt:serverTimestamp()});return {version:0,payload:JSON.stringify({locations:[],items:[],balances:[],transactions:[]}),writerId:"system"}});
-  let remote;try{remote=JSON.parse(initial.payload||"{}")}catch{throw new Error("Data cloud gudang tidak dapat dibaca. Tidak ada data lokal yang diunggah.")}
-  wmCloudSyncState.baseVersion=Number(initial.version||0);
   const stockViewRef=doc(firestore,"departments",departmentId,"stockView","current");
-  await runTransaction(firestore,async tx=>{const viewSnap=await tx.get(stockViewRef);if(!viewSnap.exists())tx.set(stockViewRef,{payload:JSON.stringify(wmStockViewPayload(remote)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});});
+  const writerId=wmCloudSyncState.writerId;
+  const initial=await runTransaction(firestore,async tx=>{
+    const [stateSnap,viewSnap]=await Promise.all([tx.get(ref),tx.get(stockViewRef)]);
+    const state=stateSnap.exists()?stateSnap.data():null;
+    const inventory=state?window.wmDecodeCloudInventory(state.payload):{locations:[],items:[],balances:[],transactions:[]};
+    const needsMigration=state&&typeof state.payload==="string";
+    const version=state?Number(state.version||0)+(needsMigration?1:0):0;
+    if(!state||needsMigration){
+      const payload=window.wmEncodeCloudInventory(inventory);
+      tx.set(ref,{version,payload,writerId,updatedAt:serverTimestamp()});
+    }
+    if(!state||needsMigration||!viewSnap.exists()||typeof viewSnap.data().payload==="string"){
+      tx.set(stockViewRef,{payload:window.wmEncodeCloudInventory(wmStockViewPayload(inventory)),writerId,updatedAt:serverTimestamp()});
+    }
+    return {inventory,version};
+  });
+  const remote=initial.inventory;
+  wmCloudSyncState.baseVersion=initial.version;
   window.wmApplyCloudDb?.(remote);
   wmCloudSyncState.active=true;
   wmStartTransferListener(departmentId);
@@ -3079,7 +3151,7 @@ async function wmStartCloudSync(departmentId){
     if(data.writerId===wmCloudSyncState.writerId){wmCloudSyncState.baseVersion=version;return}
     if(version<=wmCloudSyncState.baseVersion)return;
     if(wmCloudSyncState.pending){wmCloudSyncState.conflict=true;wmCloudSyncState.active=false;wmCloudStatus("Konflik perubahan — muat ulang untuk mengambil data terbaru",true);return}
-    try{const next=JSON.parse(data.payload||"{}");wmCloudSyncState.baseVersion=version;window.wmApplyCloudDb?.(next);wmCloudStatus("Tersinkron · data terbaru diterima")}catch(error){wmCloudStatus("Gagal membaca pembaruan cloud",true)}
+    try{const next=window.wmDecodeCloudInventory(data.payload);wmCloudSyncState.baseVersion=version;window.wmApplyCloudDb?.(next);wmCloudStatus("Tersinkron · data terbaru diterima")}catch(error){wmCloudStatus("Gagal membaca pembaruan cloud",true)}
   },error=>{wmCloudSyncState.active=false;wmCloudStatus("Koneksi cloud terputus",true);console.error(error)});
   wmCloudStatus("Cloud aktif · inventaris gudang tersambung");
 }
@@ -3089,10 +3161,10 @@ function wmQueueCloudSync(snapshot){
   clearTimeout(wmCloudSyncState.timer);
   wmCloudSyncState.timer=setTimeout(async()=>{
     try{
-       const payload=JSON.stringify({locations:snapshot.locations||[],items:snapshot.items||[],balances:snapshot.balances||[],transactions:snapshot.transactions||[],stockOpnames:snapshot.stockOpnames||[]});
-      if(new Blob([payload]).size>850000)throw new Error("Data gudang melewati batas aman uji cloud 850 KB. Foto besar tidak boleh dimasukkan ke data stok.");
+       const payload=window.wmEncodeCloudInventory({locations:snapshot.locations||[],items:snapshot.items||[],balances:snapshot.balances||[],transactions:snapshot.transactions||[],stockOpnames:snapshot.stockOpnames||[]});
+      if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error("Data gudang melewati batas aman uji cloud 850 KB. Foto besar tidak boleh dimasukkan ke data stok.");
       const expected=wmCloudSyncState.baseVersion,ref=wmCloudSyncState.ref,writerId=wmCloudSyncState.writerId;
-      const nextVersion=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error("Dokumen cloud gudang tidak ditemukan.");const current=Number(snap.data().version||0);if(current!==expected)throw new Error("Konflik: ada perubahan dari perangkat lain. Muat ulang aplikasi agar data terbaru diterima sebelum mengedit lagi.");window.wmValidateBarcodePlacement(JSON.parse(snap.data().payload||'{}'),JSON.parse(payload));const v=current+1;tx.set(ref,{version:v,payload,writerId,updatedAt:serverTimestamp()});tx.set(doc(firestore,"departments",wmCloudSyncState.departmentId,"stockView","current"),{payload:JSON.stringify(wmStockViewPayload(snapshot)),writerId,updatedAt:serverTimestamp()});return v});
+      const nextVersion=await runTransaction(firestore,async tx=>{const snap=await tx.get(ref);if(!snap.exists())throw new Error("Dokumen cloud gudang tidak ditemukan.");const current=Number(snap.data().version||0);if(current!==expected)throw new Error("Konflik: ada perubahan dari perangkat lain. Muat ulang aplikasi agar data terbaru diterima sebelum mengedit lagi.");window.wmValidateBarcodePlacement(window.wmDecodeCloudInventory(snap.data().payload),window.wmDecodeCloudInventory(payload));const v=current+1;tx.set(ref,{version:v,payload,writerId,updatedAt:serverTimestamp()});tx.set(doc(firestore,"departments",wmCloudSyncState.departmentId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(snapshot)),writerId,updatedAt:serverTimestamp()});return v});
       wmCloudSyncState.baseVersion=nextVersion;wmCloudSyncState.pending=false;wmCloudStatus("Tersinkron ke cloud");
     }catch(error){wmCloudSyncState.pending=false;wmCloudSyncState.active=false;wmCloudStatus(error.message||"Sinkronisasi gagal",true);showToast(error.message||"Sinkronisasi cloud gagal")}
   },650);
@@ -3162,7 +3234,7 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions){
     const [stateSnap,transferSnap]=await Promise.all([tx.get(stateRef),tx.get(transferRef)]);
     if(!stateSnap.exists())throw new Error("Data cloud gudang asal tidak ditemukan.");
     if(transferSnap.exists())throw new Error("Nomor pengiriman sudah pernah digunakan. Buat ulang pengiriman.");
-    const raw=stateSnap.data(),payload=JSON.parse(raw.payload||"{}");
+    const raw=stateSnap.data(),payload=window.wmDecodeCloudInventory(raw.payload);
     for(const line of shipment.items){
       let remaining=Number(line.qty)||0;
       const item=payload.items.find(x=>x.id===line.itemId);
@@ -3176,8 +3248,9 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions){
     }
     payload.transactions=[...(payload.transactions||[]),...outTransactions];
     const nextVersion=Number(raw.version||0)+1;
-    tx.set(stateRef,{version:nextVersion,payload:JSON.stringify(payload),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
-    tx.set(doc(firestore,"departments",fromId,"stockView","current"),{payload:JSON.stringify(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+    const encoded=window.wmEncodeCloudInventory(payload);
+    tx.set(stateRef,{version:nextVersion,payload:encoded,writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+    tx.set(doc(firestore,"departments",fromId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
     tx.set(transferRef,{...shipment,fromDepartmentId:fromId,toDepartmentId:toId,status:"Menunggu pengecekan",createdAt:shipment.createdAt||new Date().toISOString(),updatedAt:serverTimestamp()});
     return {payload,version:nextVersion};
   });
@@ -3198,7 +3271,7 @@ async function wmReceiveInterwarehouseTransfer(transferId,receiveItems,receiveNo
     const shipment=transferSnap.data();
     if(shipment.toDepartmentId!==departmentId)throw new Error("Pengiriman ini bukan untuk gudang Anda.");
     if(shipment.status!=="Menunggu pengecekan")throw new Error("Pengiriman sudah diproses oleh perangkat lain.");
-    const raw=stateSnap.data(),payload=JSON.parse(raw.payload||"{}");
+    const raw=stateSnap.data(),payload=window.wmDecodeCloudInventory(raw.payload);
     for(const received of receiveItems){
       const line=shipment.items.find(x=>x.itemId===received.itemId||String(x.code||"").toUpperCase()===String(received.code||"").toUpperCase());
       if(!line)throw new Error("Rincian barang penerimaan tidak sesuai dengan pengiriman.");
@@ -3219,8 +3292,9 @@ async function wmReceiveInterwarehouseTransfer(transferId,receiveItems,receiveNo
     }
     const hasDiff=receiveItems.some(x=>Number(x.damaged)>0||Number(x.short)>0);
     const nextVersion=Number(raw.version||0)+1;
-    tx.set(stateRef,{version:nextVersion,payload:JSON.stringify(payload),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
-    tx.set(doc(firestore,"departments",departmentId,"stockView","current"),{payload:JSON.stringify(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+    const encoded=window.wmEncodeCloudInventory(payload);
+    tx.set(stateRef,{version:nextVersion,payload:encoded,writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+    tx.set(doc(firestore,"departments",departmentId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
     tx.update(transferRef,{items:shipment.items.map(line=>{const r=receiveItems.find(x=>x.itemId===line.itemId)||receiveItems.find(x=>String(x.code||"").toUpperCase()===String(line.code||"").toUpperCase());return {...line,good:Number(r?.good)||0,damaged:Number(r?.damaged)||0,short:Number(r?.short)||0}}),receiveNote,status:hasDiff?"Proses tindak lanjut":"Diterima selesai",receivedAt:new Date().toISOString(),updatedAt:serverTimestamp()});
     if(shipment.parentTransferId){
       const parentRef=doc(firestore,"interwarehouseTransfers",shipment.parentTransferId);
@@ -3258,7 +3332,7 @@ async function wmCreateShortageFollowup(originalId,additionalNote=""){
   if(original.status!=="Proses tindak lanjut")throw new Error("Status pengiriman tidak lagi memerlukan tindak lanjut.");
   const shortages=(original.items||[]).filter(x=>Number(x.short)>0);
   if(!shortages.length)throw new Error("Tidak ada barang kurang untuk dikirim susulan.");
-  const payload=JSON.parse(ss.data().payload||"{}");
+  const payload=window.wmDecodeCloudInventory(ss.data().payload);
   const followItems=[];
   const out=[];
   for(const line of shortages){
@@ -3275,8 +3349,9 @@ async function wmCreateShortageFollowup(originalId,additionalNote=""){
   payload.transactions=[...(payload.transactions||[]),...out];
   const ver=Number(ss.data().version||0)+1;
   const follow={id:followId,from:original.from,to:original.to,fromDepartmentId:departmentId,toDepartmentId:original.toDepartmentId,createdAt:new Date().toISOString(),status:"Menunggu pengecekan",parentTransferId:originalId,items:followItems,note:("Pengiriman susulan untuk "+originalId+(additionalNote.trim()?" · Catatan: "+additionalNote.trim():"")) ,followupNote:additionalNote.trim()};
-  tx.set(stateRef,{version:ver,payload:JSON.stringify(payload),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
-  tx.set(doc(firestore,"departments",departmentId,"stockView","current"),{payload:JSON.stringify(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+  const encoded=window.wmEncodeCloudInventory(payload);
+  tx.set(stateRef,{version:ver,payload:encoded,writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+  tx.set(doc(firestore,"departments",departmentId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
   tx.set(doc(firestore,"interwarehouseTransfers",followId),follow);
   tx.update(originalRef,{status:"Menunggu penerimaan susulan",followupTransferId:followId,followupNote:additionalNote.trim(),updatedAt:serverTimestamp()});
   wmCloudSyncState.baseVersion=ver;return {follow,payload,version:ver};
@@ -3295,7 +3370,7 @@ async function wmProposeShortageClosure(originalId,reason){
   if(d.fromDepartmentId!==departmentId)throw new Error("Hanya gudang pengirim yang dapat mengonfirmasi barang habis.");
   if(d.status==="Selesai - barang habis dikembalikan"||d.shortageReturnApplied===true)throw new Error("Kekurangan ini sudah dikembalikan sebelumnya.");
   if(d.status!=="Proses tindak lanjut")throw new Error("Status pengiriman berubah atau sudah ditindaklanjuti.");
-  const raw=stateSnap.data(),payload=JSON.parse(raw.payload||"{}");
+  const raw=stateSnap.data(),payload=window.wmDecodeCloudInventory(raw.payload);
   const restored=[];
   for(const line of (d.items||[])){
    const qty=Number(line.short)||0;if(qty<=0)continue;
@@ -3318,8 +3393,9 @@ async function wmProposeShortageClosure(originalId,reason){
    payload.transactions=[...(payload.transactions||[]),{id:originalId+"-SHORT-RETURN-"+line.itemId,type:"in",itemId:line.itemId,qty,stockAfter,from:"Pengembalian kekurangan pengiriman "+originalId,to:"Lokasi stok asal",date:new Date().toISOString(),note:"Barang tidak tersedia untuk dikirim ulang. Keterangan: "+reason.trim()}];
   }
   const ver=Number(raw.version||0)+1;
-  tx.set(stateRef,{version:ver,payload:JSON.stringify(payload),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
-  tx.set(doc(firestore,"departments",departmentId,"stockView","current"),{payload:JSON.stringify(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+  const encoded=window.wmEncodeCloudInventory(payload);
+  tx.set(stateRef,{version:ver,payload:encoded,writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
+  tx.set(doc(firestore,"departments",departmentId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
   tx.update(ref,{status:"Selesai - barang habis dikembalikan",shortageReturnApplied:true,shortageReturnAppliedAt:new Date().toISOString(),resolutionStatus:"Selesai - saldo kekurangan dikembalikan",resolutionNote:reason.trim(),resolvedAt:new Date().toISOString(),updatedAt:serverTimestamp()});
   return {payload,version:ver,restored};
  });
@@ -3353,14 +3429,14 @@ function wmStartCrossStockCloudReaders(departments){
           backfillStarted.add(department.id);
           try{
             const fullSnap=await getDoc(doc(firestore,"departments",department.id,"cloudState","current"));
-            if(fullSnap.exists()){
-              const full=JSON.parse(fullSnap.data().payload||"{}");
-              await setDoc(stateRef,{payload:JSON.stringify(wmStockViewPayload(full)),writerId:"admin-stock-view-backfill",updatedAt:serverTimestamp()});
+            if(fullSnap.exists()&&fullSnap.data().payload?.formatVersion===2){
+              const full=window.wmDecodeCloudInventory(fullSnap.data().payload);
+              await setDoc(stateRef,{payload:window.wmEncodeCloudInventory(wmStockViewPayload(full)),writerId:"admin-stock-view-backfill",updatedAt:serverTimestamp()});
             }
           }catch(backfillError){console.error("Backfill tampilan stok gagal:",department.name,backfillError);}
         }
       }else{
-        try{window.wmCrossStockCloudData[department.id]=JSON.parse(snap.data().payload||"{}");}
+        try{window.wmCrossStockCloudData[department.id]=window.wmDecodeCloudInventory(snap.data().payload);}
         catch(parseError){console.error("Payload stok lintas gudang rusak:",department.name,parseError);delete window.wmCrossStockCloudData[department.id];}
       }
       window.dispatchEvent(new CustomEvent("wm-cross-stock-cloud-updated"));
@@ -4125,7 +4201,7 @@ function wmStartAdminMonitor(){
  wmStopAdminMonitor();const panel=document.getElementById("wmAdminMonitor"),card=document.querySelector("#wmOfflinePreviewGate .wm-gate-card");panel?.classList.add("active");if(card)card.style.display="none";
  const depts=window.wmActiveDepartments||[];const rows=document.getElementById("wmAdminMonitorWarehouseRows");if(!depts.length){rows.innerHTML='<tr><td colspan="5" class="wm-admin-monitor-empty">Tidak ada gudang aktif yang dapat dipantau.</td></tr>';wmRenderAdminMonitor();return}
  rows.innerHTML=depts.map(d=>`<tr><td><b>${wmMonitorEsc(d.name)}</b></td><td colspan="4">Menghubungkan ke cloud…</td></tr>`).join("");
- depts.forEach(dep=>{const ref=doc(firestore,"departments",dep.id,"cloudState","current");const unsub=onSnapshot(ref,snap=>{if(!snap.exists()){wmAdminMonitorData.set(dep.id,null);wmRenderAdminMonitor();return}const raw=snap.data();let payload={};try{payload=JSON.parse(raw.payload||"{}")}catch(e){console.warn("Snapshot cloud tidak dapat dibaca untuk",dep.name,e)}wmAdminMonitorData.set(dep.id,{version:Number(raw.version||0),payload});wmRenderAdminMonitor()},error=>{console.error("Admin monitor listener error",dep.name,error);wmAdminMonitorData.set(dep.id,{error:true});wmRenderAdminMonitor()});wmAdminMonitorUnsubs.push(unsub)});
+ depts.forEach(dep=>{const ref=doc(firestore,"departments",dep.id,"cloudState","current");const unsub=onSnapshot(ref,snap=>{if(!snap.exists()){wmAdminMonitorData.set(dep.id,null);wmRenderAdminMonitor();return}const raw=snap.data();let payload={};try{payload=window.wmDecodeCloudInventory(raw.payload)}catch(e){console.warn("Snapshot cloud tidak dapat dibaca untuk",dep.name,e)}wmAdminMonitorData.set(dep.id,{version:Number(raw.version||0),payload});wmRenderAdminMonitor()},error=>{console.error("Admin monitor listener error",dep.name,error);wmAdminMonitorData.set(dep.id,{error:true});wmRenderAdminMonitor()});wmAdminMonitorUnsubs.push(unsub)});
 }
 document.getElementById("wmOpenAdminMonitor")?.addEventListener("click",wmStartAdminMonitor);
 document.getElementById("wmAdminMonitorRefresh")?.addEventListener("click",wmStartAdminMonitor);
