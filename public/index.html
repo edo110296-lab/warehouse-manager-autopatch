@@ -2446,7 +2446,7 @@ document.querySelectorAll("#transactionModeNav [data-tx-mode]").forEach(button=>
  txType.value=button.dataset.txMode;switchTransactionMode();
  requestAnimationFrame(()=>document.getElementById("transactionModeNav")?.scrollIntoView({behavior:"smooth",block:"start"}));
 }));
-let stockInMatchedItemId='',stockInPhotoLoadToken=0;
+let stockInMatchedItemId='',stockInPhotoLoadToken=0,stockInMasterLookupToken=0;
 async function stockInShowPhoto(item){
  const token=++stockInPhotoLoadToken;
  const photoRef=item?.photo||item?.image||item?.photoData||item?.imageData||'';
@@ -2457,6 +2457,7 @@ async function stockInShowPhoto(item){
  if(src){stockInPhotoPreview.onload=()=>{if(token===stockInPhotoLoadToken){stockInPhotoPreview.classList.remove('hidden');stockInPhotoEmpty.classList.add('hidden')}};stockInPhotoPreview.onerror=()=>{if(token===stockInPhotoLoadToken){stockInPhotoPreview.classList.add('hidden');stockInPhotoEmpty.classList.remove('hidden');stockInPhotoEmpty.innerHTML='⚠<small>Foto tersimpan tetapi gagal dibaca</small>'}};stockInPhotoPreview.src=src;if(stockInPhotoPreview.complete&&stockInPhotoPreview.naturalWidth>0){stockInPhotoPreview.classList.remove('hidden');stockInPhotoEmpty.classList.add('hidden')}}else{stockInPhotoPreview.removeAttribute('src');stockInPhotoPreview.classList.add('hidden');stockInPhotoEmpty.classList.remove('hidden');stockInPhotoEmpty.innerHTML='⚠<small>Referensi foto tidak ditemukan di penyimpanan perangkat</small>'}
 }
 function stockInSetItem(item){
+ stockInMasterLookupToken++;
  stockInMatchedItemId=item?.id||'';
  if(item){
   stockInCode.value=item.code||'';stockInName.value=item.name||'';stockInItem.value=item.id;stockInName.readOnly=true;
@@ -2477,7 +2478,6 @@ function stockInSetItem(item){
   stockInQrPreview.textContent='QR baru';stockInQrHint.textContent='QR unik dibuat otomatis setelah data barang baru disimpan.';
  }
 }
-let stockInMasterLookupToken=0;
 async function stockInResolveCurrentCode(){
  const code=wmBarcodeKey(stockInCode.value);
  const token=++stockInMasterLookupToken;
@@ -2487,7 +2487,7 @@ async function stockInResolveCurrentCode(){
  stockInItemState.textContent='Memeriksa Master Barang Pusat…';stockInItemState.className='stockin-state';
  try{
   const master=await window.wmMasterItems?.get(code);
-  if(token!==stockInMasterLookupToken)return;
+  if(token!==stockInMasterLookupToken||code!==wmBarcodeKey(stockInCode.value))return;
   if(master){
    item={id:master.id,code:master.code,name:master.name,category:master.category||'',unit:master.unit||'pcs',photo:master.photo||'',masterId:master.id};
    const existing=db.items.find(i=>String(i.code||'').trim().toUpperCase()===code);
@@ -2495,11 +2495,12 @@ async function stockInResolveCurrentCode(){
    showToast('Barang ditemukan di Master Barang Pusat.');
    return;
   }
- }catch(err){console.warn('Master lookup:',err);if(token===stockInMasterLookupToken){stockInItemState.textContent='Master pusat belum dapat dihubungi. Periksa internet dan login Firebase.';stockInItemState.className='stockin-state new';return}}
- if(token!==stockInMasterLookupToken)return;
- stockInSetItem(null);stockInCode.value=code;stockInItemState.textContent='Kode belum terdaftar di Master Pusat. Isi nama dan foto untuk mendaftarkan barang baru.';stockInItemState.className='stockin-state new';
+ }catch(err){console.warn('Master lookup:',err);if(token===stockInMasterLookupToken&&code===wmBarcodeKey(stockInCode.value)){stockInItemState.textContent='Master pusat belum dapat dihubungi. Periksa internet dan login Firebase.';stockInItemState.className='stockin-state new';return}}
+ if(token!==stockInMasterLookupToken||code!==wmBarcodeKey(stockInCode.value))return;
+ // The input handler already reset the form for this code. Keep the draft on a miss.
+ stockInCode.value=code;stockInItemState.textContent='Kode belum terdaftar di Master Pusat. Isi nama dan foto untuk mendaftarkan barang baru.';stockInItemState.className='stockin-state new';
 }
-stockInCode.addEventListener('input',()=>{const code=String(stockInCode.value||'').toUpperCase();stockInCode.value=code;const local=wmFindStockBarcode(code);if(local)stockInSetItem(local);else{stockInMasterLookupToken++;stockInSetItem(null);stockInItemState.textContent='Tekan Tab atau keluar dari kolom untuk mencari Master Barang Pusat.';stockInItemState.className='stockin-state'}});
+stockInCode.addEventListener('input',()=>{const code=String(stockInCode.value||'').toUpperCase();stockInCode.value=code;const local=wmFindStockBarcode(code);if(local)stockInSetItem(local);else{stockInSetItem(null);stockInItemState.textContent='Tekan Tab atau keluar dari kolom untuk mencari Master Barang Pusat.';stockInItemState.className='stockin-state'}});
 stockInCode.addEventListener('change',stockInResolveCurrentCode);
 stockInCode.addEventListener('blur',stockInResolveCurrentCode);
 stockInItem.addEventListener('change',()=>{const item=itemById(stockInItem.value);if(item)stockInSetItem(item);else if(!stockInCode.value.trim())stockInSetItem(null)});
@@ -2871,7 +2872,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.15";
+const WM_APP_VERSION = "1.4.10.16";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
