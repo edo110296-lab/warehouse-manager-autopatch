@@ -486,6 +486,32 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 @media(max-width:960px){.mobile-nav{grid-template-columns:repeat(8,minmax(0,1fr));padding-left:3px;padding-right:3px}.mobile-nav>button,.mobile-nav-group>button{font-size:clamp(7px,1.8vw,9px)}.mobile-nav button span{font-size:clamp(14px,4vw,17px)}.mobile-nav .mobile-nav-menu{bottom:calc(88px + env(safe-area-inset-bottom));max-height:min(48vh,320px)}.wm-admin-permission-grid{max-height:none;overflow:visible}.wm-perm-row{grid-template-columns:minmax(0,1fr) 56px 68px;gap:5px;min-height:58px}.wm-perm-header{grid-template-columns:minmax(0,1fr) 56px 68px;gap:5px}.wm-perm-module>summary{min-height:56px}}
 @media(max-width:390px){.wm-perm-row{grid-template-columns:minmax(0,1fr) 50px 62px;gap:3px;padding-left:5px!important;padding-right:5px!important}.wm-perm-header{grid-template-columns:minmax(0,1fr) 50px 62px;gap:3px}.wm-perm-label{font-size:12px}.wm-perm-label small{font-size:10px}.wm-perm-view{padding:7px 5px}.wm-perm-switch{min-width:60px;font-size:10px}}
 </style>
+<style>
+.dashboard-grid>section{min-width:0}
+.recent-panel .table-scroll{min-width:0}
+.recent-panel table{width:100%;min-width:0;table-layout:fixed}
+.recent-panel th,.recent-panel td{overflow-wrap:anywhere}
+.recent-panel th:last-child{width:70px}
+.quick-panel .quick-action{min-width:0}
+.quick-panel .quick-action>span:nth-child(2){min-width:0;flex:1;overflow-wrap:anywhere}
+.stock-minimum-panel{margin-top:16px;min-width:0}
+.stock-minimum-panel[hidden],.stock-minimum-form[hidden]{display:none}
+.stock-minimum-form,.stock-minimum-list article{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.stock-minimum-form label{min-width:0;flex:1 1 180px}
+.stock-minimum-form input,.stock-minimum-form select{box-sizing:border-box;width:100%}
+.stock-minimum-list article{justify-content:space-between;padding:12px 0;border-top:1px solid #e5edf3}
+.stock-minimum-list article>div{min-width:0;overflow-wrap:anywhere}
+.stock-minimum-list small{display:block;margin-top:3px}
+@media(max-width:700px){
+ .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+ .recent-panel table,.recent-panel tbody{display:block;width:100%}
+ .recent-panel thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .recent-panel tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 12px;padding:8px 0}
+ .recent-panel td{display:block;padding:3px 0;border:0;min-width:0}
+ .recent-panel td:first-child,.recent-panel td.empty-cell{grid-column:1/-1}
+ .recent-panel td[data-label]::before{content:attr(data-label);display:block;color:#52677b;font-size:.75rem}
+}
+</style>
 </head>
 <body><style>
 #wmAppShell{display:none!important}
@@ -686,10 +712,22 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           <article class="stat-card"><div class="stat-top"><span>Aktivitas hari ini</span><span class="stat-icon amber">↗</span></div><strong id="statActivity">0</strong><small>Transaksi tercatat</small></article>
         </div>
         <div class="dashboard-grid">
-          <section class="surface recent-panel"><div class="section-heading"><div><h2>Barang terbaru</h2><p>Daftar barang yang sudah didaftarkan</p></div><button class="text-button" data-goto="inventory">Lihat semua →</button></div><div class="table-scroll"><table><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr></tbody></table></div></section>
+          <section class="surface recent-panel"><div class="section-heading"><div><h2>Barang terbaru</h2><p>Daftar barang yang sudah didaftarkan</p></div><button class="text-button" data-goto="inventory">Lihat semua →</button></div><div class="table-scroll"><table><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>LIHAT</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr></tbody></table></div></section>
           <section class="surface quick-panel"><div class="section-heading"><div><h2>Akses cepat</h2><p>Mulai pekerjaan gudang</p></div></div><button class="quick-action" data-goto="scan"><span class="quick-icon scan-icon">⌗</span><span><b>Scan inventaris</b><small>Daftarkan barang dan stok awal</small></span><i>→</i></button><button class="quick-action" data-open="item"><span class="quick-icon item-icon">＋</span><span><b>Tambah barang</b><small>Masukkan barang secara manual</small></span><i>→</i></button><button class="quick-action" data-goto="transactions"><span class="quick-icon move-icon">⇄</span><span><b>Catat pergerakan</b><small>Barang masuk, keluar, atau pindah</small></span><i>→</i></button><button class="quick-action" data-goto="receiving"><span class="quick-icon item-icon">📦</span><span><b>Penerimaan barang</b><small>Periksa kiriman dari gudang lain</small></span><i>→</i></button></section>
         </div>
-        <section class="surface getting-started"><div class="getting-icon">✦</div><div><b>Mulai dari struktur gudang Anda</b><p>Tambahkan gudang, lemari, dan rak terlebih dahulu. Setelah itu, pilih rak dan mulai scan barang satu per satu.</p></div><button class="button button-secondary" data-goto="locations">Atur lokasi</button></section>
+        <section class="surface stock-minimum-panel" id="stockMinimumPanel" hidden>
+ <div class="section-heading"><h2>Peringatan Stok Minimum</h2></div>
+ <form class="stock-minimum-form" id="stockMinimumForm" hidden>
+  <label>Barang<select id="stockMinimumItem" required></select></label>
+  <label>Batas minimum<input id="stockMinimumValue" type="number" min="0" max="1000000000" step="1" required></label>
+  <button type="submit" class="button button-primary">Simpan batas</button>
+  <button type="button" class="button button-secondary" id="stockMinimumRemove">Hapus batas</button>
+ </form>
+ <p id="stockMinimumStatus" role="status"></p>
+ <div class="stock-minimum-list" id="stockMinimumAlerts" hidden></div>
+ <div id="stockMinimumInbox" hidden><h3>Permintaan Penambahan Stok Gudang Ini</h3><div class="stock-minimum-list" id="stockMinimumRequests"></div></div>
+</section>
+<section class="surface getting-started"><div class="getting-icon">✦</div><div><b>Mulai dari struktur gudang Anda</b><p>Tambahkan gudang, lemari, dan rak terlebih dahulu. Setelah itu, pilih rak dan mulai scan barang satu per satu.</p></div><button class="button button-secondary" data-goto="locations">Atur lokasi</button></section>
       </section>
 
       <section class="view" id="inventory">
@@ -1845,7 +1883,16 @@ function render(){
  const units=db.balances.reduce((n,b)=>n+b.qty,0),today=new Date().toDateString(),todayTx=db.transactions.filter(t=>new Date(t.date).toDateString()===today).length;
  statItems.textContent=db.items.length;statUnits.textContent=units;statLocations.textContent=db.locations.length;statActivity.textContent=todayTx;
  reportItemCount.textContent=db.items.length;reportUnitCount.textContent=units;
- const recent=[...db.items].slice(-5).reverse();recentRows.innerHTML=recent.map(i=>{const locs=db.balances.filter(b=>b.itemId===i.id&&b.qty>0).map(b=>locLabel(db.locations.find(l=>l.id===b.locationId))).join(', ');return `<tr><td><b>${esc(i.name)}</b></td><td>${esc(i.code)}</td><td>${esc(locs||'—')}</td><td><b>${totalStock(i.id)} ${esc(i.unit||'pcs')}</b></td></tr>`}).join('')||'<tr><td colspan="4" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr>';
+ const recent=[...db.items].slice(-5).reverse();
+ const canViewRecent=window.wmHasPermission?.('inventory.item.view')===true;
+ recentRows.innerHTML=recent.map(item=>{
+   const locations=db.balances.filter(balance=>balance.itemId===item.id&&balance.qty>0)
+     .map(balance=>locLabel(db.locations.find(location=>location.id===balance.locationId))).join(', ');
+   const view=canViewRecent?'<button type="button" class="button button-secondary" data-recent-view="'+esc(item.id)+'">View</button>':'—';
+   return '<tr><td><b>'+esc(item.name)+'</b></td><td data-label="Kode">'+esc(item.code)+'</td><td data-label="Lokasi">'+esc(locations||'—')+'</td><td data-label="Stok"><b>'+totalStock(item.id)+' '+esc(item.unit||'pcs')+'</b></td><td>'+view+'</td></tr>';
+ }).join('')||'<tr><td colspan="5" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr>';
+ recentRows.querySelectorAll('[data-recent-view]').forEach(button=>button.addEventListener('click',()=>showQr(button.dataset.recentView)));
+ window.wmRenderStockMinimum?.();
  const q=(itemSearch?.value||'').toLowerCase(),filter=locationFilter?.value||'';const items=db.items.filter(i=>(i.name+' '+i.code+' '+(i.category||'')).toLowerCase().includes(q)&&(!filter||db.balances.some(b=>b.itemId===i.id&&b.locationId===filter)));
  resultCount.textContent=`${items.length} barang`;inventoryGrid.innerHTML=items.map(i=>{const bs=db.balances.filter(b=>b.itemId===i.id&&b.qty>0);return `<article class="item-tile"><div class="item-tile-top"><div class="item-thumb">▤</div><strong class="stock-total">${totalStock(i.id)} <small>${esc(i.unit||'pcs')}</small></strong></div><h3>${esc(i.name)}</h3><div class="item-code">${esc(i.code)} · ${esc(i.category||'Tanpa kategori')}</div><div class="item-locations">${bs.map(b=>`<span class="location-chip">${esc(locLabel(db.locations.find(l=>l.id===b.locationId)))} · ${b.qty} ${esc(i.unit||'pcs')}</span>`).join('')||'<span class="location-chip">Belum ada stok</span>'}</div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:10px"><button class="text-button" style="padding:0" data-edititem="${i.id}">✎ Edit barang</button><button class="text-button" style="padding:0" data-showqr="${i.id}">Lihat QR barang →</button></div></article>`}).join('')||`<div class="empty-state"><div class="empty-illustration">▤</div><b>${db.items.length?'Barang tidak ditemukan':'Belum ada data barang'}</b><p>${db.items.length?'Coba kata kunci lain.':'Barang yang Anda daftarkan akan muncul di sini.'}</p><button class="button button-primary" data-goto="scan">Mulai pendataan</button></div>`;
  inventoryGrid.querySelectorAll('[data-showqr]').forEach(b=>b.onclick=()=>showQr(b.dataset.showqr));inventoryGrid.querySelectorAll('[data-edititem]').forEach(b=>b.onclick=()=>openEditItemDialog(b.dataset.edititem));inventoryGrid.querySelector('[data-goto]')?.addEventListener('click',()=>showView('scan'));
@@ -2950,7 +2997,7 @@ wmRenderWarehouseChoices();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { initializeAuth, inMemoryPersistence, getIdTokenResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, setDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, setDoc, deleteDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBn-G_An15ZerUYmbzhKEBjHs0JqGyZmeM",
@@ -2961,7 +3008,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.21";
+const WM_APP_VERSION = "1.4.10.22";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -2997,6 +3044,7 @@ const WM_PERMISSION_FIELDS = [
 const WM_PERMISSION_MODULES = [
   {id:"dashboard",label:"Ringkasan",view:"dashboard",actions:[["view","Lihat ringkasan",[]],["quick.scan","Akses cepat · Scan inventaris",[]],["quick.item","Akses cepat · Daftarkan barang",WM_PERMISSION_FIELDS],["quick.transaction","Akses cepat · Catat pergerakan",[]],["quick.receive","Akses cepat · Penerimaan barang",[]]]},
   {id:"inventory",label:"Barang & Lokasi · Inventaris",view:"inventory",actions:[["view","Lihat daftar barang",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Edit barang",WM_PERMISSION_FIELDS],["item.delete","Hapus barang",[]],["item.view","Lihat foto, barcode & detail barang",[]],["catalog.select","Pilih dari katalog bersama",[]]]},
+  {id:"stockMinimum",label:"Stok Minimum",view:"dashboard",actions:[["view","Lihat peringatan stok minimum",[]],["request","Ajukan penambahan stok",[]],["manage","Kelola permintaan gudang sendiri (Admin Gudang)",[]]]},
   {id:"crossStock",label:"Cek stok antar-gudang",view:"crossStock",actions:[["view","Lihat stok gudang lain",[]],["filter","Cari dan filter gudang/barang",[]],["scan","Scan barcode barang",[]],["export","Ekspor stok lintas gudang",[]]]},
   {id:"scan",label:"Scan Inventaris",view:"scan",actions:[["view","Buka pemindai inventaris",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Ubah data barang",WM_PERMISSION_FIELDS],["scan.camera","Aktifkan kamera dan scan kode",[]],["scan.upload","Unggah foto barcode",[]],["item.search","Cari kode / barcode",[]],["item.view","Lihat foto, barcode & detail",[]]]},
   {id:"locations",label:"Lokasi gudang",view:"locations",actions:[["view","Lihat lokasi gudang",[]],["location.create","Tambah gudang / lemari / rak",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.edit","Ubah lokasi",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.delete","Hapus lokasi",[]],["stock.view","Lihat stok per lokasi",[]]]},
@@ -3038,6 +3086,7 @@ const WM_VIEW_PERMISSION_MAP = {
 };
 window.wmViewPermissionMap = WM_VIEW_PERMISSION_MAP;
 function wmResetAccessContext(){
+  if(window.wmRenderStockMinimum)wmStopStockMinimum();
   wmAccessUnsubscribers.forEach(unsub=>{try{unsub()}catch(e){}});
   wmAccessUnsubscribers=[];
   window.wmAccessContext=null;
@@ -3139,6 +3188,149 @@ window.wmCanAccessDepartment=function(departmentId){
   if(!context || context.uid!==auth.currentUser.uid || !navigator.onLine || !context.verifiedAt) return false;
   return context.role==="SUPER_ADMIN" || context.departmentId===departmentId;
 };
+
+
+const wmMinimumPanel=document.getElementById("stockMinimumPanel");
+const wmMinimumForm=document.getElementById("stockMinimumForm");
+const wmMinimumItem=document.getElementById("stockMinimumItem");
+const wmMinimumValue=document.getElementById("stockMinimumValue");
+const wmMinimumRemove=document.getElementById("stockMinimumRemove");
+const wmMinimumAlerts=document.getElementById("stockMinimumAlerts");
+const wmMinimumInbox=document.getElementById("stockMinimumInbox");
+const wmMinimumRequests=document.getElementById("stockMinimumRequests");
+const wmMinimumStatus=document.getElementById("stockMinimumStatus");
+let wmMinimumSession=null;
+
+function wmMinimumAccess(){
+  const account=window.wmAccessContext;
+  const department=window.wmCloudDepartmentId;
+  if(!account||!department||!auth.currentUser||!window.wmCanAccessDepartment(department))return null;
+  const configure=account.role==="SUPER_ADMIN";
+  const view=window.wmHasPermission("stockMinimum.view");
+  const request=view&&window.wmHasPermission("stockMinimum.request");
+  const manage=configure||(account.role==="ADMIN_GUDANG"&&window.wmHasPermission("stockMinimum.manage"));
+  return view||manage?{uid:account.uid,department,configure,view,request,manage}:null;
+}
+function wmStopStockMinimum(){
+  wmMinimumSession?.subscriptions.forEach(unsubscribe=>unsubscribe());
+  wmMinimumSession=null;
+  wmMinimumPanel.hidden=true;
+  wmMinimumAlerts.replaceChildren();
+  wmMinimumRequests.replaceChildren();
+  wmMinimumItem.replaceChildren();
+  wmMinimumValue.value="";
+  wmMinimumStatus.textContent="";
+}
+function wmMinimumRef(access,collectionName,itemId){
+  return doc(firestore,"departments",access.department,collectionName,encodeURIComponent(itemId));
+}
+function wmRenderMinimumDetails(session){
+  wmMinimumForm.hidden=!session.configure;
+  wmMinimumAlerts.hidden=!session.view;
+  wmMinimumInbox.hidden=!session.manage;
+  const items=new Map(db.items.map(item=>[item.id,item]));
+  if(session.configure){
+    const previousItem=wmMinimumItem.value;
+    wmMinimumItem.replaceChildren(new Option("Pilih barang",""),...db.items.map(item=>new Option(item.code+" — "+item.name,item.id)));
+    wmMinimumItem.value=items.has(previousItem)?previousItem:"";
+    wmMinimumRemove.disabled=!session.limits.has(wmMinimumItem.value);
+  }
+  const loading=session.waiting.size>0;
+  wmMinimumStatus.textContent=session.failed?"Data stok minimum gagal dimuat. Buka kembali gudang untuk mencoba lagi.":loading?"Memuat stok minimum…":"";
+  if(loading||session.failed){wmMinimumAlerts.replaceChildren();wmMinimumRequests.replaceChildren();return}
+  const alerts=[...session.limits].flatMap(([id,rule])=>{
+    const item=items.get(id);
+    if(!item)return [];
+    const quantity=totalStock(id);
+    if(quantity>rule.minimum)return [];
+    const pending=session.requests.get(id)?.status==="PENDING";
+    const units=esc(item.unit||"pcs");
+    const locationNames=db.balances.filter(balance=>balance.itemId===id&&balance.qty>0)
+      .map(balance=>db.locations.find(location=>location.id===balance.locationId))
+      .filter(Boolean).map(locLabel).join(", ");
+    const action=pending?'<small>Permintaan menunggu Admin Gudang</small>':session.request?'<button class="button button-primary" type="button" data-minimum-request="'+esc(id)+'">Minta Penambahan Stok</button>':"";
+    return ['<article><div><b>'+esc(item.name)+'</b><small>'+esc(item.code)+' · '+esc(locationNames||"Belum ada stok di rak")+'</small><small>Stok '+quantity+' '+units+' · Minimum '+rule.minimum+' '+units+'</small></div>'+action+'</article>'];
+  });
+  wmMinimumAlerts.innerHTML=alerts.join("")||"<p>Tidak ada barang yang mencapai batas minimum.</p>";
+  const requests=[...session.requests.values()].filter(request=>request.status==="PENDING");
+  wmMinimumRequests.innerHTML=requests.map(request=>'<article><div><b>'+esc(items.get(request.itemId)?.name||request.itemName)+'</b><small>'+esc(items.get(request.itemId)?.code||request.itemCode)+' · Permintaan '+request.quantity+' '+esc(items.get(request.itemId)?.unit||request.unit)+'</small></div><button class="button button-secondary" type="button" data-minimum-done="'+esc(request.itemId)+'">Tandai Selesai</button></article>').join("")||"<p>Belum ada permintaan penambahan stok.</p>";
+}
+window.wmRenderStockMinimum=function(){
+  const access=wmMinimumAccess();
+  if(!access){wmStopStockMinimum();return}
+  const key=JSON.stringify(access);
+  if(key===wmMinimumSession?.key){wmRenderMinimumDetails(wmMinimumSession);return}
+  wmStopStockMinimum();
+  const session={...access,key,limits:new Map(),requests:new Map(),subscriptions:[],waiting:new Set(),failed:false};
+  wmMinimumSession=session;
+  wmMinimumPanel.hidden=false;
+  const listen=(name,property)=>{
+    session.waiting.add(property);
+    session.subscriptions.push(onSnapshot(collection(firestore,"departments",access.department,name),snapshot=>{
+      if(wmMinimumSession!==session)return;
+      session[property]=new Map(snapshot.docs.map(entry=>[entry.data().itemId,entry.data()]));
+      session.waiting.delete(property);
+      wmRenderMinimumDetails(session);
+    },()=>{
+      if(wmMinimumSession!==session)return;
+      session.failed=true;session.waiting.delete(property);wmRenderMinimumDetails(session);
+    }));
+  };
+  if(access.view)listen("stockMinimums","limits");
+  if(access.request||access.manage)listen("stockRequests","requests");
+  wmRenderMinimumDetails(session);
+};
+wmMinimumItem.addEventListener("change",()=>{
+  const saved=wmMinimumSession?.limits.get(wmMinimumItem.value);
+  wmMinimumValue.value=saved?.minimum??"";
+  wmMinimumRemove.disabled=!saved;
+});
+wmMinimumForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  const access=wmMinimumAccess(),itemId=wmMinimumItem.value,minimum=Number(wmMinimumValue.value);
+  if(!access?.configure||!db.items.some(item=>item.id===itemId)||!wmMinimumValue.reportValidity())return;
+  setDoc(wmMinimumRef(access,"stockMinimums",itemId),{itemId,minimum,updatedBy:access.uid,updatedAt:serverTimestamp()})
+    .then(()=>showToast("Batas stok minimum tersimpan."))
+    .catch(()=>showToast("Batas stok minimum gagal disimpan."));
+});
+wmMinimumRemove.addEventListener("click",()=>{
+  const access=wmMinimumAccess(),itemId=wmMinimumItem.value;
+  if(!access?.configure||!wmMinimumSession?.limits.has(itemId))return;
+  deleteDoc(wmMinimumRef(access,"stockMinimums",itemId)).then(()=>{
+    if(wmMinimumItem.value===itemId)wmMinimumValue.value="";
+    showToast("Batas stok minimum dihapus.");
+  }).catch(()=>showToast("Batas stok minimum gagal dihapus."));
+});
+wmMinimumPanel.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-minimum-request],[data-minimum-done]");
+  const access=wmMinimumAccess();
+  if(!button||!access||button.disabled)return;
+  const itemId=button.dataset.minimumRequest||button.dataset.minimumDone;
+  const requestRef=wmMinimumRef(access,"stockRequests",itemId);
+  const item=db.items.find(candidate=>candidate.id===itemId);
+  if(button.dataset.minimumRequest&&(!item||!access.request))return;
+  if(button.dataset.minimumDone&&!access.manage)return;
+  button.disabled=true;
+  try{
+    await runTransaction(firestore,async transaction=>{
+      const saved=await transaction.get(requestRef);
+      if(button.dataset.minimumDone){
+        if(saved.data()?.status!=="PENDING")throw new Error("Permintaan ini sudah ditangani.");
+        transaction.update(requestRef,{status:"DONE",closedBy:access.uid,closedAt:serverTimestamp()});
+        return;
+      }
+      if(saved.data()?.status==="PENDING")throw new Error("Permintaan untuk barang ini sudah menunggu Admin Gudang.");
+      const limit=await transaction.get(wmMinimumRef(access,"stockMinimums",itemId));
+      if(wmMinimumAccess()?.department!==access.department)throw new Error("Gudang aktif berubah. Buka kembali permintaan.");
+      const stock=totalStock(itemId),minimum=limit.data()?.minimum;
+      if(!limit.exists()||stock>minimum)throw new Error("Stok barang sudah di atas batas minimum.");
+      transaction.set(requestRef,{itemId,itemCode:item.code,itemName:item.name,unit:item.unit||"pcs",stock,minimum,
+        quantity:Math.max(1,Math.ceil(minimum-stock+1)),status:"PENDING",requestedBy:access.uid,requestedAt:serverTimestamp()});
+    });
+    showToast(button.dataset.minimumDone?"Permintaan ditandai selesai.":"Permintaan dikirim ke Admin Gudang ini.");
+  }catch(error){showToast(error.message||"Permintaan gagal disimpan.")}
+  finally{button.disabled=false}
+});
 
 let wmAdminGroupsCache = [];
 let wmAdminGroupEditingId = null;
