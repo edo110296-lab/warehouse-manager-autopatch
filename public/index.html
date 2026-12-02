@@ -2116,8 +2116,23 @@ function renderBarcodeLookupResult({status,message,rawValue='',barcodeImage='',i
  const locationText=balances.map(b=>`${locLabel(db.locations.find(l=>l.id===b.locationId))}: ${b.qty} ${item.unit||'pcs'}`).join(' · ')||'Belum ada stok tercatat';
  result.innerHTML=`<div class="barcode-result-status found">✓ Barang ditemukan di data gudang</div><div class="barcode-result-meta"><b>${esc(item.name)}</b><br>Kode barang: <b>${esc(item.code)}</b><br>Stok: <b>${totalStock(item.id)} ${esc(item.unit||'pcs')}</b><br>Lokasi: ${esc(locationText)}</div><div class="barcode-result-media"><figure><img id="matchedItemPhoto" alt="Foto barang"><figcaption>Foto barang</figcaption><button type="button" class="button button-secondary" id="downloadMatchedItemPhoto">↓ Download foto</button></figure><figure><img id="uploadedBarcodePreview" alt="Foto barcode yang diunggah"><figcaption>Foto barcode</figcaption><button type="button" class="button button-secondary" id="downloadUploadedBarcode">↓ Download barcode</button></figure></div>`;
  const barcodeImg=document.getElementById('uploadedBarcodePreview');
- if(barcodeImg&&barcodeImage){barcodeImg.src=barcodeImage;barcodeImg.addEventListener('click',()=>openMediaPreview(barcodeImage,'Foto barcode','barcode-'+safeDownloadName(item.code)+'.jpg'))}
- document.getElementById('downloadUploadedBarcode')?.addEventListener('click',()=>downloadDataUrl(barcodeImage,'barcode-'+safeDownloadName(item.code)+'.jpg'));
+ const barcodeDownload=document.getElementById('downloadUploadedBarcode');
+ if(barcodeImg&&barcodeImage){
+  barcodeImg.src=barcodeImage;
+  barcodeImg.addEventListener('click',()=>wmOpenBarcodeLabel(barcodeImg,item.code,item.name));
+  barcodeDownload?.addEventListener('click',()=>{
+   const label=wmBarcodeLabelImage(barcodeImg,item.code,item.name);
+   if(label)downloadDataUrl(label,safeDownloadName(item.code)+'_barcode.png');
+   else showToast('Barcode belum siap. Coba beberapa saat lagi.');
+  });
+ }else{
+  const qrContainer=document.createElement('div');
+  qrContainer.setAttribute('aria-label','QR barang');
+  barcodeImg?.replaceWith(qrContainer);
+  createQr(qrContainer,item.code||item.id);
+  qrContainer.addEventListener('click',()=>wmOpenQrFrom(qrContainer,item.code||item.id,item.name));
+  barcodeDownload?.addEventListener('click',()=>wmOpenQrFrom(qrContainer,item.code||item.id,item.name));
+ }
  const photo=document.getElementById('matchedItemPhoto');
  loadPhoto(item.photo||'').then(src=>{
   if(src){photo.src=src;photo.addEventListener('click',()=>openMediaPreview(src,'Foto '+item.name,safeDownloadName(item.code)+'_foto.jpg'));document.getElementById('downloadMatchedItemPhoto')?.addEventListener('click',()=>downloadDataUrl(src,safeDownloadName(item.code)+'_foto.jpg'))}
@@ -2443,14 +2458,51 @@ function openPhotoPreview(){
  const item=itemById(activeQrItemId)||((activeCrossStockDetail&&String(activeCrossStockDetail.item.id)===String(activeQrItemId))?activeCrossStockDetail.item:null);
  openMediaPreview(qrItemPhoto.src,'Foto '+(item?.name||'barang'),safeDownloadName(item?.code||item?.name)+'_foto.jpg');
 }
+function wmBarcodeLabelImage(source,code,name){
+ const width=source?.naturalWidth||source?.width,height=source?.naturalHeight||source?.height;
+ if(!width||!height)return '';
+ const label=document.createElement('canvas'),padding=36,labelWidth=720;
+ const context=label.getContext('2d');
+ if(!context)return '';
+ const lines=[];
+ function addText(value,font,step){
+  context.font=font;
+  let line='';
+  for(const word of String(value||'').trim().split(/\s+/).filter(Boolean)){
+   const next=line?line+' '+word:word;
+   if(line&&context.measureText(next).width>labelWidth-2*padding){
+    lines.push({text:line,font,step});line=word;
+   }else line=next;
+  }
+  if(line)lines.push({text:line,font,step});
+ }
+ addText(code,'bold 42px sans-serif',54);
+ addText(name,'28px sans-serif',38);
+ const textHeight=lines.reduce((sum,line)=>sum+line.step,0);
+ const scale=Math.min(560/width,560/height);
+ const imageWidth=Math.round(width*scale),imageHeight=Math.round(height*scale);
+ label.width=labelWidth;label.height=padding*3+textHeight+imageHeight;
+ context.fillStyle='#fff';context.fillRect(0,0,label.width,label.height);
+ context.fillStyle='#000';context.textAlign='center';context.textBaseline='middle';
+ let y=padding;
+ for(const line of lines){
+  context.font=line.font;context.fillText(line.text,label.width/2,y+line.step/2,label.width-2*padding);
+  y+=line.step;
+ }
+ context.imageSmoothingEnabled=false;
+ context.drawImage(source,Math.round((label.width-imageWidth)/2),y+padding,imageWidth,imageHeight);
+ return label.toDataURL('image/png');
+}
+function wmOpenBarcodeLabel(source,code,name){
+ const image=wmBarcodeLabelImage(source,code,name);
+ if(!image){showToast('Barcode belum siap. Coba beberapa saat lagi.');return}
+ openMediaPreview(image,'QR Code '+code,safeDownloadName(code||name)+'_QR.png');
+}
+function wmOpenQrFrom(target,code,name){
+ wmOpenBarcodeLabel(target.querySelector('canvas')||target.querySelector('img'),code,name);
+}
 function openQrPreview(){
- if(!activeQrItemId)return;
- const item=itemById(activeQrItemId)||((activeCrossStockDetail&&String(activeCrossStockDetail.item.id)===String(activeQrItemId))?activeCrossStockDetail.item:null);if(!item)return;
- const canvas=qrLarge.querySelector('canvas');
- if(canvas){openMediaPreview(canvas.toDataURL('image/png'),'QR Code '+item.code,safeDownloadName(item.code||item.name)+'_QR.png');return}
- const image=qrLarge.querySelector('img');
- if(image?.src){openMediaPreview(image.src,'QR Code '+item.code,safeDownloadName(item.code||item.name)+'_QR.png');return}
- showToast('QR Code belum siap. Coba beberapa saat lagi.');
+ if(activeQrItemId)wmOpenQrFrom(qrLarge,qrItemCode.textContent,qrItemName.textContent);
 }
 mediaPreviewDownload.addEventListener('click',()=>{
  if(!previewDownloadUrl){showToast('Gambar tidak tersedia untuk diunduh.');return}
@@ -2542,12 +2594,9 @@ stockInPhotoPreview.addEventListener('click',()=>{
  if(stockInPhotoPreview.classList.contains('hidden')||!stockInPhotoPreview.src||!stockInPhotoPreview.naturalWidth){showToast('Foto barang belum tersedia.');return}
  openMediaPreview(stockInPhotoPreview.src,'Foto '+(stockInName.value||'barang'),stockInMediaFileBase()+'_foto.jpg');
 });
-stockInQrPreview.addEventListener('click',()=>{
- const canvas=stockInQrPreview.querySelector('canvas');
- if(canvas){openMediaPreview(canvas.toDataURL('image/png'),'QR Code '+(stockInCode.value||''),stockInMediaFileBase()+'_QR.png');return}
- const image=stockInQrPreview.querySelector('img');
- if(image?.src){openMediaPreview(image.src,'QR Code '+(stockInCode.value||''),stockInMediaFileBase()+'_QR.png');return}
- showToast('QR Code akan tersedia setelah barang baru disimpan.');
+stockInQrPreview.addEventListener('click',()=>wmOpenQrFrom(stockInQrPreview,stockInCode.value,stockInName.value));
+qrPreview.addEventListener('click',()=>{
+ if(qrPreview.querySelector('canvas,img'))wmOpenQrFrom(qrPreview,itemCode.value,itemName.value);
 });
 
 stockInNewItem.addEventListener('click',()=>{if(!db.locations.length){showToast('Buat lokasi rak terlebih dahulu.');showView('locations');return}showView('transactions');txType.value='in';switchTransactionMode();stockInCode.value='';stockInSetItem(null);stockInName.focus()});
@@ -2803,7 +2852,7 @@ const wmTxLookupConfigs={
 let wmTxScanStream=null,wmTxScanFrame=0,wmTxScanToken=0;
 function wmTxItemBySearch(value){const q=String(value||'').trim().toLocaleLowerCase('id-ID');if(!q)return null;return db.items.find(item=>String(item.code||'').trim().toLocaleLowerCase('id-ID')===q)||db.items.find(item=>String(item.code||'').toLocaleLowerCase('id-ID').includes(q)||String(item.name||'').toLocaleLowerCase('id-ID').includes(q))||null}
 function wmTxSelectItem(kind,item){if(!item)return;const config=wmTxLookupConfigs[kind];if(!config)return;config.select.value=item.id;config.select.dispatchEvent(new Event('change',{bubbles:true}));if(kind==='in')stockInSetItem(item);const widget=document.querySelector(`[data-tx-lookup="${kind}"]`);if(widget){widget.querySelector('.tx-item-search-input').value=`${item.code||''} — ${item.name||''}`;widget.querySelector('.tx-item-results').hidden=true;wmTxRenderItemPreview(widget,item)}}
-async function wmTxRenderItemPreview(widget,item){const preview=widget.querySelector('.tx-item-preview');if(!item){preview.hidden=true;preview.innerHTML='';return}const token=String(item.id);preview.dataset.itemId=token;preview.hidden=false;preview.innerHTML=`<img class="tx-item-photo" alt="Foto ${esc(item.name||'barang')}" hidden><div class="tx-item-no-photo">▤<small>Memuat foto barang…</small></div><div class="tx-item-copy"><b>${esc(item.name||'Barang')}</b><small>Kode barcode: ${esc(item.code||'—')} · ${esc(item.unit||'pcs')}</small><div class="tx-item-qr" aria-label="Barcode QR barang"></div></div><button type="button" class="button button-secondary tx-item-view">View</button>`;const image=preview.querySelector('.tx-item-photo'),empty=preview.querySelector('.tx-item-no-photo'),qr=preview.querySelector('.tx-item-qr');createQr(qr,item.code||item.id);preview.querySelector('.tx-item-view').addEventListener('click',()=>{if(window.wmRequirePermission('transactions.item.view'))showQr(item.id)});let photo='';try{photo=await loadPhoto(item.photo||item.image||item.photoData||item.imageData||'')}catch(e){}if(widget.querySelector('.tx-item-preview')!==preview||preview.hidden||preview.dataset.itemId!==token)return;if(photo){image.src=photo;image.hidden=false;empty.hidden=true;image.onerror=()=>{image.hidden=true;empty.hidden=false;empty.innerHTML='⚠<small>Foto tidak dapat ditampilkan</small>'}}else{image.removeAttribute('src');image.hidden=true;empty.hidden=false;empty.innerHTML='▤<small>Foto barang belum tersedia</small>'}}
+async function wmTxRenderItemPreview(widget,item){const preview=widget.querySelector('.tx-item-preview');if(!item){preview.hidden=true;preview.innerHTML='';return}const token=String(item.id);preview.dataset.itemId=token;preview.hidden=false;preview.innerHTML=`<img class="tx-item-photo" alt="Foto ${esc(item.name||'barang')}" hidden><div class="tx-item-no-photo">▤<small>Memuat foto barang…</small></div><div class="tx-item-copy"><b>${esc(item.name||'Barang')}</b><small>Kode barcode: ${esc(item.code||'—')} · ${esc(item.unit||'pcs')}</small><div class="tx-item-qr" aria-label="Barcode QR barang"></div></div><button type="button" class="button button-secondary tx-item-view">View</button>`;const image=preview.querySelector('.tx-item-photo'),empty=preview.querySelector('.tx-item-no-photo'),qr=preview.querySelector('.tx-item-qr');createQr(qr,item.code||item.id);qr.title='Ketuk untuk melihat label QR';qr.addEventListener('click',()=>{if(window.wmRequirePermission('transactions.item.view'))wmOpenQrFrom(qr,item.code||item.id,item.name)});preview.querySelector('.tx-item-view').addEventListener('click',()=>{if(window.wmRequirePermission('transactions.item.view'))showQr(item.id)});let photo='';try{photo=await loadPhoto(item.photo||item.image||item.photoData||item.imageData||'')}catch(e){}if(widget.querySelector('.tx-item-preview')!==preview||preview.hidden||preview.dataset.itemId!==token)return;if(photo){image.src=photo;image.hidden=false;empty.hidden=true;image.onerror=()=>{image.hidden=true;empty.hidden=false;empty.innerHTML='⚠<small>Foto tidak dapat ditampilkan</small>'}}else{image.removeAttribute('src');image.hidden=true;empty.hidden=false;empty.innerHTML='▤<small>Foto barang belum tersedia</small>'}}
 function wmTxRenderSearch(widget,query){const list=widget.querySelector('.tx-item-results'),q=String(query||'').trim().toLocaleLowerCase('id-ID');const matches=(db.items||[]).filter(item=>!q||String(item.code||'').toLocaleLowerCase('id-ID').includes(q)||String(item.name||'').toLocaleLowerCase('id-ID').includes(q)).slice(0,8);list.innerHTML=matches.length?matches.map(item=>`<button type="button" class="tx-item-result" data-item-id="${esc(item.id)}"><b>${esc(item.code||'—')}</b><span>${esc(item.name||'Barang')}</span></button>`).join(''):`<div class="tx-item-result-empty">${q?'Barang tidak ditemukan. Cek kode atau nama barang.':'Belum ada barang terdaftar.'}</div>`;list.hidden=false}
 function wmTxStopScanner(){wmTxScanToken++;if(wmTxScanFrame)cancelAnimationFrame(wmTxScanFrame);wmTxScanFrame=0;wmTxScanStream?.getTracks().forEach(track=>track.stop());wmTxScanStream=null;document.querySelectorAll('.tx-item-camera').forEach(panel=>{const video=panel.querySelector('video');if(video){video.pause();video.srcObject=null}panel.hidden=true})}
 async function wmTxStartScanner(widget){if(!window.wmRequirePermission('transactions.item.scan'))return;wmTxStopScanner();const panel=widget.querySelector('.tx-item-camera'),video=panel.querySelector('video');if(!navigator.mediaDevices?.getUserMedia){showToast('Browser tidak menyediakan akses kamera. Ketik kode barcode pada kolom pencarian.');return}const token=++wmTxScanToken;panel.hidden=false;try{wmTxScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(token!==wmTxScanToken){wmTxScanStream?.getTracks().forEach(track=>track.stop());return}video.srcObject=wmTxScanStream;await video.play();let detector=null;if('BarcodeDetector'in window){try{const supported=await BarcodeDetector.getSupportedFormats();const formats=['qr_code','code_128','code_39','code_93','ean_13','ean_8','upc_a','upc_e','itf','codabar'].filter(format=>supported.includes(format));if(formats.length)detector=new BarcodeDetector({formats})}catch(e){console.debug('BarcodeDetector transaksi tidak tersedia:',e)}}const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let scanning=false;const tick=async()=>{if(token!==wmTxScanToken||!wmTxScanStream)return;if(!scanning&&video.readyState>=2){scanning=true;let value='';try{if(detector){const found=await detector.detect(video);value=found[0]?.rawValue||''}if(!value&&typeof window.jsQR==='function'&&context){canvas.width=video.videoWidth;canvas.height=video.videoHeight;if(canvas.width&&canvas.height){context.drawImage(video,0,0);value=window.jsQR(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'attemptBoth'})?.data||''}}}catch(e){console.debug('Pemindaian barcode transaksi:',e)}scanning=false;if(value){const item=wmTxItemBySearch(value);wmTxStopScanner();if(item){wmTxSelectItem(widget.dataset.txLookup,item);showToast(`Barang ${item.code||item.name} ditemukan.`)}else{const input=widget.querySelector('.tx-item-search-input');input.value=value;wmTxRenderSearch(widget,value);showToast(`Kode ${value} terbaca tetapi belum terdaftar pada gudang ini.`)}return}}wmTxScanFrame=requestAnimationFrame(tick)};wmTxScanFrame=requestAnimationFrame(tick)}catch(error){wmTxStopScanner();console.error('Kamera transaksi stok gagal:',error);showToast('Kamera tidak dapat dibuka. Izinkan akses kamera atau masukkan kode barcode secara manual.')}}
@@ -2912,7 +2961,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.19";
+const WM_APP_VERSION = "1.4.10.20";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
