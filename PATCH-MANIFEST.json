@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.19",
-  "to_version": "1.4.10.20",
+  "from_version": "1.4.10.20",
+  "to_version": "1.4.10.21",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Unduh label barcode dengan kode dan nama barang di atas gambar.",
+  "patch_scope": "Kenali UID admin utama kedua pada alur login aplikasi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.20.json",
+    "patches/partial-updates/1.4.10.21.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,12 +22,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "5fa4d1666e3a3aad03e704a3ef6853fda583416daf40972d80ff7064c35cd5b8",
-    "public/sw.js": "4c153ab8ea57936e416f1339f8522acc4e8d45d56c30a15bad3bda987f1129df"
+    "public/index.html": "995d9a7f846ccb8d4ac7fb3b32e50f2212d29c1891ebd7adda5a61f8ddeabf73",
+    "public/sw.js": "e1ee298d8b09ce9012465850c872dc3f727814bd3db9e10f124de827d9d95e9e"
   },
   "release_sha256": {
-    "public/index.html": "5fa4d1666e3a3aad03e704a3ef6853fda583416daf40972d80ff7064c35cd5b8",
-    "public/sw.js": "4c153ab8ea57936e416f1339f8522acc4e8d45d56c30a15bad3bda987f1129df"
+    "public/index.html": "995d9a7f846ccb8d4ac7fb3b32e50f2212d29c1891ebd7adda5a61f8ddeabf73",
+    "public/sw.js": "e1ee298d8b09ce9012465850c872dc3f727814bd3db9e10f124de827d9d95e9e"
   },
   "validation_status": {
     "production": "Pending production workflow dispatch"
