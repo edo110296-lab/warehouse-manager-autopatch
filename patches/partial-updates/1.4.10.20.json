@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.20",
+  "baseVersion": "1.4.10.19",
+  "targetVersion": "1.4.10.20",
+  "summary": "Unduh label barcode dengan kode dan nama barang di atas gambar.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
