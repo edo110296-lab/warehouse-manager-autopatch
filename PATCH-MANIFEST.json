@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.18",
-  "to_version": "1.4.10.19",
+  "from_version": "1.4.10.19",
+  "to_version": "1.4.10.20",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Isi otomatis rak asal Barang Keluar dan Pindah Lokasi jika stok hanya berada di satu rak.",
+  "patch_scope": "Unduh label barcode dengan kode dan nama barang di atas gambar.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.19.json",
+    "patches/partial-updates/1.4.10.20.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,12 +22,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "26041e3403548cf9e4085a704855c84415f493f00a04f2b12d79703d6f8caa6b",
-    "public/sw.js": "8522cc44503aa4b63e6bdcd138fb6e425894cdef60358b94885f05bb9b95f648"
+    "public/index.html": "5fa4d1666e3a3aad03e704a3ef6853fda583416daf40972d80ff7064c35cd5b8",
+    "public/sw.js": "4c153ab8ea57936e416f1339f8522acc4e8d45d56c30a15bad3bda987f1129df"
   },
   "release_sha256": {
-    "public/index.html": "26041e3403548cf9e4085a704855c84415f493f00a04f2b12d79703d6f8caa6b",
-    "public/sw.js": "8522cc44503aa4b63e6bdcd138fb6e425894cdef60358b94885f05bb9b95f648"
+    "public/index.html": "5fa4d1666e3a3aad03e704a3ef6853fda583416daf40972d80ff7064c35cd5b8",
+    "public/sw.js": "4c153ab8ea57936e416f1339f8522acc4e8d45d56c30a15bad3bda987f1129df"
   },
   "validation_status": {
     "production": "Pending production workflow dispatch"
