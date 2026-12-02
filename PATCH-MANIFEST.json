@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.15",
-  "to_version": "1.4.10.16",
+  "from_version": "1.4.10.16",
+  "to_version": "1.4.10.17",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Pertahankan isian barang baru saat pengecekan kode selesai.",
+  "patch_scope": "Tampilkan saldo sebelum dan sesudah transaksi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.16.json",
+    "patches/partial-updates/1.4.10.17.json",
     ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
@@ -22,12 +22,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "6121f8df85f7d53697657ab78bf3facc412dcf411c0f57700f5dad20c964599e",
-    "public/sw.js": "4071cd78306f8aafbe9b44f44152bef141ed4a413fee61f962debb17737614eb"
+    "public/index.html": "0ed8957eea7c31a173bff7c0a69e698550795748c04d2b4e3914fdbb881d75e7",
+    "public/sw.js": "b452c3b15d2ad4349c7c1ccbce9fe8b93eabb0d64aef46165c0b4bd87f359b21"
   },
   "release_sha256": {
-    "public/index.html": "6121f8df85f7d53697657ab78bf3facc412dcf411c0f57700f5dad20c964599e",
-    "public/sw.js": "4071cd78306f8aafbe9b44f44152bef141ed4a413fee61f962debb17737614eb"
+    "public/index.html": "0ed8957eea7c31a173bff7c0a69e698550795748c04d2b4e3914fdbb881d75e7",
+    "public/sw.js": "b452c3b15d2ad4349c7c1ccbce9fe8b93eabb0d64aef46165c0b4bd87f359b21"
   },
   "validation_status": {
     "production": "Pending production workflow dispatch"
