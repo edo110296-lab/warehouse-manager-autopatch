@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.22",
+  "baseVersion": "1.4.10.21",
+  "targetVersion": "1.4.10.22",
+  "summary": "Beranda responsif, View barang terbaru, peringatan stok minimum dan permintaan per gudang.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
