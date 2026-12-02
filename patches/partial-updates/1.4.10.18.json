@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.18",
+  "baseVersion": "1.4.10.17",
+  "targetVersion": "1.4.10.18",
+  "summary": "Catat dan tampilkan nama akun pelaku transaksi stok.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
