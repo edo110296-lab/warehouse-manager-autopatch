@@ -853,7 +853,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
             <div class="tx-draft-actions"><button class="button button-secondary" type="button" id="txMoveAddToList">＋ Tambah ke Daftar</button><button class="button button-primary" type="submit" id="txMoveSubmit" disabled>Simpan Transaksi</button></div>
           </form>
         </section>
-        <section class="surface history-surface"><div class="section-heading"><div><h2>Riwayat transaksi</h2><p>Aktivitas yang tercatat di perangkat ini.</p></div></div><div class="transaction-filters">
+        <section class="surface history-surface"><div class="section-heading"><div><h2>Riwayat transaksi</h2><p>Perubahan stok sebelum dan sesudah setiap transaksi.</p></div></div><div class="transaction-filters">
           <details class="transaction-filter" id="timeFilterDetails">
             <summary>◷ Waktu <span id="timeFilterSummary">Semua tanggal</span></summary>
             <div class="transaction-filter-panel">
@@ -885,7 +885,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           <button type="button" class="text-button clear-all-filters" id="clearTransactionFilters">Reset filter</button>
           <button type="button" class="button button-primary" id="exportTransactionExcel">↓ Unduh Excel</button>
         </div>
-        <div class="table-scroll" id="transactionHistoryScroll"><table><thead><tr id="transactionHeaderRow"><th>WAKTU</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>LIHAT</th></tr></thead><tbody id="transactionRows"><tr><td colspan="10" class="empty-cell">Belum ada transaksi.</td></tr></tbody></table></div></section>
+        <div class="table-scroll" id="transactionHistoryScroll"><table><thead><tr id="transactionHeaderRow"><th>WAKTU</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th title="Saldo setelah transaksi ini">STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>LIHAT</th></tr></thead><tbody id="transactionRows"><tr><td colspan="11" class="empty-cell">Belum ada transaksi.</td></tr></tbody></table></div></section>
       </section>
 
       <section class="view" id="employeeApprovals">
@@ -1190,6 +1190,30 @@ function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 function locLabel(l){return l?`${l.warehouse} / ${l.cabinet} / ${l.rack}`:'—'}
 function itemById(id){return db.items.find(x=>x.id===id)}
 function totalStock(itemId){return db.balances.filter(x=>x.itemId===itemId).reduce((a,b)=>a+b.qty,0)}
+function transactionStockHistory(transactions){
+ const amount=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
+ const balances=new Map(), nextBefore=new Map();
+ for(let index=transactions.length-1;index>=0;index--){
+  const tx=transactions[index], qty=amount(tx.qty);
+  const after=amount(tx.stockAfter)??nextBefore.get(tx.itemId)??null;
+  const delta=tx.type==='move'?0:qty!==null&&tx.type==='in'?qty:qty!==null&&tx.type==='out'?-qty:null;
+  const inferred=after!==null&&delta!==null?after-delta:null;
+  const before=amount(tx.stockBefore)??(inferred!==null&&inferred>=0?inferred:null);
+  balances.set(tx,{before,after,delta});
+  nextBefore.set(tx.itemId,before);
+ }
+ const previousAfter=new Map();
+ for(const tx of transactions){
+  const row=balances.get(tx);
+  const prior=previousAfter.get(tx.itemId)??null;
+  const before=row.before??prior;
+  const inferred=before!==null&&row.delta!==null?before+row.delta:null;
+  const after=row.after??(inferred!==null&&inferred>=0?inferred:null);
+  balances.set(tx,{before,after});
+  previousAfter.set(tx.itemId,after);
+ }
+ return balances;
+}
 function formatTransactionDate(value){const d=new Date(value);if(Number.isNaN(d.getTime()))return esc(value||'—');return new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d)}
 
 function locationStock(itemId,locationId){return db.balances.find(x=>x.itemId===itemId&&x.locationId===locationId)?.qty||0}
@@ -1905,9 +1929,10 @@ function render(){
      return `<tr><td>${esc(g.item.code||'—')}</td><td><b>${esc(g.item.name)}</b></td><td>${esc(rackNames||'—')}</td><td><b>${g.qty} ${esc(g.item.unit||'pcs')}</b></td><td>${g.total} ${esc(g.item.unit||'pcs')}</td><td><div class="transaction-location-lines">${g.locs.map(x=>`<span>${esc(locLabel(x.location))} · <b>${x.qty} ${esc(g.item.unit||'pcs')}</b></span>`).join('')}</div></td><td>—</td><td>—</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(g.item.id)}">View</button></td></tr>`;
    }).join('')||'<tr><td colspan="9" class="empty-cell">Tidak ada stok barang di gudang ini.</td></tr>';
  }else{
-   transactionHeaderRow.innerHTML='<th>WAKTU</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>LIHAT</th>';
+   transactionHeaderRow.innerHTML='<th>WAKTU</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th title="Saldo setelah transaksi ini">STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>LIHAT</th>';
+   const stockHistory=transactionStockHistory(db.transactions);
    const filteredTransactions=[...db.transactions].filter(t=>{const d=new Date(t.date);if(dateFrom){const start=new Date(dateFrom+'T00:00:00');if(d<start)return false}if(dateTo){const finish=new Date(dateTo+'T23:59:59.999');if(d>finish)return false}if(typeFilter&&t.type!==typeFilter)return false;return true});
-   transactionRows.innerHTML=filteredTransactions.reverse().map(t=>{const i=itemById(t.itemId);const note=String(t.note||'');const transferMatch=note.match(/Penerimaan antar-gudang\s+(TRF-[A-Z0-9-]+)/i);const legacyTransferDept=t.type==='in'&&transferMatch?(String(t.from||'').replace(/^Pengiriman\s+/i,'')+' - '+transferMatch[1]):'';const dept=t.department||legacyTransferDept||((note.match(/(?:^| · )Departemen: ([^·]+)/)||[])[1]||((t.type==='in'&&note&&!['Barang masuk','Pendataan awal'].includes(note)&&!transferMatch)?note:''));const unit=t.unit||((note.match(/(?:^| · )Unit: ([^·]+)/)||[])[1]||'');const stock=i?`${totalStock(i.id)} ${esc(i.unit||'pcs')}`:'—';return `<tr><td class="transaction-time">${formatTransactionDate(t.date)}</td><td>${t.type==='in'?'Masuk':t.type==='out'?'Keluar':t.type==='adjust'?'Koreksi':'Pindah'}</td><td>${esc(i?.code||'—')}</td><td>${esc(i?.name||'Barang')}</td><td>${t.qty} ${esc(i?.unit||'pcs')}</td><td>${stock}</td><td>${esc(t.from||'—')} ${t.to?'→ '+esc(t.to):''}</td><td>${esc(dept||'—')}</td><td>${esc(unit||'—')}</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(t.itemId)}">View</button></td></tr>`}).join('')||'<tr><td colspan="10" class="empty-cell">Tidak ada transaksi sesuai filter.</td></tr>';
+   transactionRows.innerHTML=filteredTransactions.reverse().map(t=>{const i=itemById(t.itemId);const note=String(t.note||'');const transferMatch=note.match(/Penerimaan antar-gudang\s+(TRF-[A-Z0-9-]+)/i);const legacyTransferDept=t.type==='in'&&transferMatch?(String(t.from||'').replace(/^Pengiriman\s+/i,'')+' - '+transferMatch[1]):'';const dept=t.department||legacyTransferDept||((note.match(/(?:^| · )Departemen: ([^·]+)/)||[])[1]||((t.type==='in'&&note&&!['Barang masuk','Pendataan awal'].includes(note)&&!transferMatch)?note:''));const unit=t.unit||((note.match(/(?:^| · )Unit: ([^·]+)/)||[])[1]||'');const {before,after}=stockHistory.get(t);const stock=value=>value===null?'—':`${value} ${esc(i?.unit||'pcs')}`;return `<tr><td class="transaction-time">${formatTransactionDate(t.date)}</td><td>${t.type==='in'?'Masuk':t.type==='out'?'Keluar':t.type==='adjust'?'Koreksi':'Pindah'}</td><td>${esc(i?.code||'—')}</td><td>${esc(i?.name||'Barang')}</td><td>${t.qty} ${esc(i?.unit||'pcs')}</td><td>${stock(before)}</td><td>${stock(after)}</td><td>${esc(t.from||'—')} ${t.to?'→ '+esc(t.to):''}</td><td>${esc(dept||'—')}</td><td>${esc(unit||'—')}</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(t.itemId)}">View</button></td></tr>`}).join('')||'<tr><td colspan="11" class="empty-cell">Tidak ada transaksi sesuai filter.</td></tr>';
  }
  transactionRows.querySelectorAll('[data-transaction-view]').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.transactionView)));
 
@@ -2872,7 +2897,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.16";
+const WM_APP_VERSION = "1.4.10.17";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
