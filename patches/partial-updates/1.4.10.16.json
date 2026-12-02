@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.16",
+  "baseVersion": "1.4.10.15",
+  "targetVersion": "1.4.10.16",
+  "summary": "Pertahankan isian barang baru saat pengecekan kode Master Barang Pusat selesai.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
