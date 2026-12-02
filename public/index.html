@@ -1228,7 +1228,7 @@ function savedStockInSources(){try{const v=JSON.parse(localStorage.getItem('wm-s
 function saveStockInSource(value){const v=String(value||'').trim();if(!v)return;const a=savedStockInSources();if(!a.some(x=>x.toLowerCase()===v.toLowerCase())){a.unshift(v);localStorage.setItem('wm-stockin-sources',JSON.stringify(a.slice(0,100)))}}
 
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),2600)}
-function fillDedicatedStockSelects(){const itemOptions='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockInItem.innerHTML='<option value="">Pilih barang terdaftar (opsional)</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockOutItem.innerHTML=itemOptions;const locOptions='<option value="">Pilih lokasi / rak</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');stockInLocation.innerHTML=locOptions;stockOutLocation.innerHTML=locOptions;stockInCodeList.innerHTML=db.items.map(i=>`<option value="${esc(i.code)}">${esc(i.name)}</option>`).join('');let notes=[];try{notes=JSON.parse(localStorage.getItem('wm-stockin-notes')||'[]')}catch(e){}stockInNotePreset.innerHTML='<option value="">Pilih catatan tersimpan (opsional)</option>'+notes.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');stockInSourceList.innerHTML=savedStockInSources().map(n=>`<option value="${esc(n)}"></option>`).join('')}
+function fillDedicatedStockSelects(){const itemOptions='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockInItem.innerHTML='<option value="">Pilih barang terdaftar (opsional)</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockOutItem.innerHTML=itemOptions;const locOptions='<option value="">Pilih lokasi / rak</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');stockInLocation.innerHTML=locOptions;wmFillTransactionSource(stockOutLocation,stockOutItem.value,'Pilih lokasi');stockInCodeList.innerHTML=db.items.map(i=>`<option value="${esc(i.code)}">${esc(i.name)}</option>`).join('');let notes=[];try{notes=JSON.parse(localStorage.getItem('wm-stockin-notes')||'[]')}catch(e){}stockInNotePreset.innerHTML='<option value="">Pilih catatan tersimpan (opsional)</option>'+notes.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');stockInSourceList.innerHTML=savedStockInSources().map(n=>`<option value="${esc(n)}"></option>`).join('')}
 function wmWarehouseKey(name){return 'wm-prototype-v02::'+String(name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')}
 function wmAllWarehouseNames(){return [...new Set([...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses(),localStorage.getItem('wm-selected-warehouse-v1')||''])].filter(Boolean)}
 function wmDepartmentNamesForCrossStock(){
@@ -2460,7 +2460,7 @@ mediaPreviewDownload.addEventListener('click',()=>{
 qrItemPhoto.addEventListener('click',openPhotoPreview);
 qrLarge.addEventListener('click',openQrPreview);
 printQrBtn.addEventListener('click',()=>window.print());
-function fillTransactionSelects(){txItem.innerHTML='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');makeOptions(txFrom,'Pilih lokasi asal');makeOptions(txTo,'Pilih lokasi tujuan')}
+function fillTransactionSelects(){txItem.innerHTML='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');wmFillTransactionSource(txFrom,txItem.value,'Pilih lokasi asal');makeOptions(txTo,'Pilih lokasi tujuan')}
 function switchTransactionMode(){
  const mode=["in","out","move"].includes(txType.value)?txType.value:"in";
  txType.value=mode;
@@ -2583,7 +2583,7 @@ function wmTxClearItemLookup(kind){
  if(input)input.value="";if(results)results.hidden=true;if(preview){preview.hidden=true;preview.innerHTML=""}
 }
 function wmTxResetStockInForm(){stockInForm.reset();stockInSetItem(null);stockInQty.value=1;stockInNotePreset.value="";fillDedicatedStockSelects();wmTxClearItemLookup("in")}
-function wmTxResetStockOutForm(){stockOutForm.reset();fillDedicatedStockSelects();stockOutLocation.innerHTML='<option value="">Pilih lokasi / rak</option>';stockOutDepartmentChoices.classList.add("hidden");stockOutUnitChoices.classList.add("hidden");wmTxClearItemLookup("out")}
+function wmTxResetStockOutForm(){stockOutForm.reset();fillDedicatedStockSelects();stockOutDepartmentChoices.classList.add("hidden");stockOutUnitChoices.classList.add("hidden");wmTxClearItemLookup("out")}
 function wmTxResetMoveForm(){transactionForm.reset();fillTransactionSelects();wmTxClearItemLookup("move")}
 function wmTxDraftDuplicate(kind,code){return wmTransactionDrafts[kind].some(line=>String(wmTxDraftItem(line).code||"").trim().toUpperCase()===String(code||"").trim().toUpperCase())}
 async function wmAddStockInDraft(){
@@ -2699,7 +2699,16 @@ async function wmCommitStockInDrafts(){
  });
 }
 stockInForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission('transactions.in.create'))return;await wmCommitStockInDrafts();});
-stockOutItem.addEventListener('change',()=>{const itemId=stockOutItem.value;stockOutLocation.innerHTML='<option value="">Pilih lokasi</option>'+db.balances.filter(b=>b.itemId===itemId&&b.qty>0).map(b=>{const l=db.locations.find(x=>x.id===b.locationId);return `<option value="${b.locationId}">${esc(locLabel(l))} · ${b.qty} ${esc(itemById(itemId)?.unit||'pcs')}</option>`}).join('')});
+function wmFillTransactionSource(select,itemId,placeholder){
+ const item=itemById(itemId);
+ const racks=item?db.locations.map(location=>({location,qty:locationStock(itemId,location.id)})).filter(rack=>rack.qty>0):[];
+ select.innerHTML='<option value="">'+esc(placeholder)+'</option>'+racks.map(({location,qty})=>
+  '<option value="'+esc(location.id)+'">'+esc(locLabel(location))+' · '+qty+' '+esc(item.unit||'pcs')+'</option>'
+ ).join('');
+ select.value=racks.length===1?racks[0].location.id:'';
+}
+stockOutItem.addEventListener('change',()=>wmFillTransactionSource(stockOutLocation,stockOutItem.value,'Pilih lokasi'));
+txItem.addEventListener('change',()=>wmFillTransactionSource(txFrom,txItem.value,'Pilih lokasi asal'));
 function readSavedStockOutList(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function saveStockOutChoice(key,value){const clean=String(value||'').trim();if(!clean)return;const values=readSavedStockOutList(key);if(!values.some(x=>x.toLowerCase()===clean.toLowerCase())){values.unshift(clean);localStorage.setItem(key,JSON.stringify(values.slice(0,100)))}}
 function bindSearchableSavedChoice(input,list,key){
@@ -2903,7 +2912,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UID = "1vcaB6TLo9XX9c0m14vdNZn8r8u2";
-const WM_APP_VERSION = "1.4.10.18";
+const WM_APP_VERSION = "1.4.10.19";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.

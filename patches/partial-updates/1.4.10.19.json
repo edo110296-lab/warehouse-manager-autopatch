@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patchVersion": "1.4.10.19",
+  "baseVersion": "1.4.10.18",
+  "targetVersion": "1.4.10.19",
+  "summary": "Isi otomatis rak asal Barang Keluar dan Pindah Lokasi jika stok hanya berada di satu rak.",
+  "files": [
+    "public/index.html",
+    "public/sw.js"
+  ]
+}
