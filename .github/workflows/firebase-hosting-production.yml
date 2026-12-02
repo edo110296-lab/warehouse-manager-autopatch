@@ -28,6 +28,7 @@ on:
           - v1.4.10.18
           - v1.4.10.19
           - v1.4.10.20
+          - v1.4.10.21
 permissions:
   contents: read
 concurrency:
@@ -35,7 +36,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy-production:
-    if: ${{ inputs.release_version == 'v1.4.10.0' || inputs.release_version == 'v1.4.10.1' || inputs.release_version == 'v1.4.10.2' || inputs.release_version == 'v1.4.10.3' || inputs.release_version == 'v1.4.10.4' || inputs.release_version == 'v1.4.10.5' || inputs.release_version == 'v1.4.10.6' || inputs.release_version == 'v1.4.10.7' || inputs.release_version == 'v1.4.10.8' || inputs.release_version == 'v1.4.10.9' || inputs.release_version == 'v1.4.10.10' || inputs.release_version == 'v1.4.10.11' || inputs.release_version == 'v1.4.10.12' || inputs.release_version == 'v1.4.10.13' || inputs.release_version == 'v1.4.10.14' || inputs.release_version == 'v1.4.10.15' || inputs.release_version == 'v1.4.10.16' || inputs.release_version == 'v1.4.10.17' || inputs.release_version == 'v1.4.10.18' || inputs.release_version == 'v1.4.10.19' || inputs.release_version == 'v1.4.10.20' }}
+    if: ${{ inputs.release_version == 'v1.4.10.0' || inputs.release_version == 'v1.4.10.1' || inputs.release_version == 'v1.4.10.2' || inputs.release_version == 'v1.4.10.3' || inputs.release_version == 'v1.4.10.4' || inputs.release_version == 'v1.4.10.5' || inputs.release_version == 'v1.4.10.6' || inputs.release_version == 'v1.4.10.7' || inputs.release_version == 'v1.4.10.8' || inputs.release_version == 'v1.4.10.9' || inputs.release_version == 'v1.4.10.10' || inputs.release_version == 'v1.4.10.11' || inputs.release_version == 'v1.4.10.12' || inputs.release_version == 'v1.4.10.13' || inputs.release_version == 'v1.4.10.14' || inputs.release_version == 'v1.4.10.15' || inputs.release_version == 'v1.4.10.16' || inputs.release_version == 'v1.4.10.17' || inputs.release_version == 'v1.4.10.18' || inputs.release_version == 'v1.4.10.19' || inputs.release_version == 'v1.4.10.20' || inputs.release_version == 'v1.4.10.21' }}
     runs-on: ubuntu-latest
     environment: production
     steps:
