@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.33",
-  "to_version": "1.4.10.34",
+  "from_version": "1.4.10.34",
+  "to_version": "1.4.10.35",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Batas stok Admin Utama, jadwal Stock Opname dan pemantauan aktivitas lintas gudang.",
+  "patch_scope": "Memperbaiki View barang pemantauan dan pembukaan jadwal pada gudang Admin Utama.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "00b925d10644075e24f225335e8ca919a7d89decc0b196cfc14cb8b516588230",
-    "public/sw.js": "b965947a25a9c8f647f7e81baa7b90b7625ec4218efced032d3433d1fc5a6a42"
+    "public/index.html": "79ad9bfb600929026e97a34316b2918506258a9e9ebaf3b25078227aae25a729",
+    "public/sw.js": "56c194965b4865756aae58fdb1b3b11ed557106ff5cb42cbabbba8858484edc1"
   },
   "release_sha256": {
-    "public/index.html": "00b925d10644075e24f225335e8ca919a7d89decc0b196cfc14cb8b516588230",
-    "public/sw.js": "b965947a25a9c8f647f7e81baa7b90b7625ec4218efced032d3433d1fc5a6a42"
+    "public/index.html": "79ad9bfb600929026e97a34316b2918506258a9e9ebaf3b25078227aae25a729",
+    "public/sw.js": "56c194965b4865756aae58fdb1b3b11ed557106ff5cb42cbabbba8858484edc1"
   },
   "validation_status": {
     "production": "Menunggu deploy."
