@@ -1,16 +1,16 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.22",
-  "to_version": "1.4.10.23",
+  "from_version": "1.4.10.23",
+  "to_version": "1.4.10.24",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Permintaan stok rendah otomatis, scan, Excel, dan mutasi antar gudang.",
+  "patch_scope": "Delegasi pengaturan stok minimum per gudang melalui izin grup Admin Gudang.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
     ".github/workflows/firebase-hosting-production.yml",
-    "patches/partial-updates/1.4.10.23.firestore.rules.fragment"
+    "patches/partial-updates/1.4.10.24.firestore.rules.fragment"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
@@ -21,22 +21,21 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "cd7405aa2703fe4488e83268e86329a48b40e74edda9f5f40c34a3bada0c2278",
-    "public/sw.js": "d07e42251f152bf715a2b7aefe339fd0f1ecaf173c9cc5660c1b3133859f71bc"
+    "public/index.html": "5b1ec68c18fcd5eff6f8fabcf8c10d47f0bf7450702d6e94316f0fbb44599bd4",
+    "public/sw.js": "9c47cdc193dde3cc726dc9becc130f581b519861b4cc267a9353b24f99e8f197"
   },
   "release_sha256": {
-    "public/index.html": "cd7405aa2703fe4488e83268e86329a48b40e74edda9f5f40c34a3bada0c2278",
-    "public/sw.js": "d07e42251f152bf715a2b7aefe339fd0f1ecaf173c9cc5660c1b3133859f71bc"
+    "public/index.html": "5b1ec68c18fcd5eff6f8fabcf8c10d47f0bf7450702d6e94316f0fbb44599bd4",
+    "public/sw.js": "9c47cdc193dde3cc726dc9becc130f581b519861b4cc267a9353b24f99e8f197"
   },
   "validation_status": {
-    "local": "JavaScript, Excel, dan Firestore emulator lulus.",
     "production": "Menunggu deployment."
   },
   "guardrails": {
     "firestore_rules_changed": true,
     "firestore_data_accessed": false,
-    "git_push": true,
+    "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Aturan tambahan hanya mencakup koleksi warehouseRestockRequests."
+  "security_note": "Publikasikan aturan stockMinimums bersama patch ini. Izin konfigurasi harus diberikan secara eksplisit."
 }
