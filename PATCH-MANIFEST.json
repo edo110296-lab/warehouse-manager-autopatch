@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.31",
-  "to_version": "1.4.10.32",
+  "from_version": "1.4.10.32",
+  "to_version": "1.4.10.33",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Menghapus catatan teknis dan menyederhanakan pesan aplikasi.",
+  "patch_scope": "Menghapus catatan teknis penetapan grup dan sisa teks Firestore di antarmuka.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "e86607779cc4b9b6a4bffd563cd1152dba721f840597abaefd9dabb50777373e",
-    "public/sw.js": "753f17c2b375d01a5fef86d30d8099aa165fe0eb723a97c8dc67dfc04bb41b39"
+    "public/index.html": "03c730fe9f63269c0354a6a34c5d806199d9087b97e9fc652a23ba0aa4ebdec7",
+    "public/sw.js": "55dda0ce93316100d1def26f78bf4e1ed3410ecd979cc9568798886d0ffe9557"
   },
   "release_sha256": {
-    "public/index.html": "e86607779cc4b9b6a4bffd563cd1152dba721f840597abaefd9dabb50777373e",
-    "public/sw.js": "753f17c2b375d01a5fef86d30d8099aa165fe0eb723a97c8dc67dfc04bb41b39"
+    "public/index.html": "03c730fe9f63269c0354a6a34c5d806199d9087b97e9fc652a23ba0aa4ebdec7",
+    "public/sw.js": "55dda0ce93316100d1def26f78bf4e1ed3410ecd979cc9568798886d0ffe9557"
   },
   "validation_status": {
     "production": "Menunggu deploy."
