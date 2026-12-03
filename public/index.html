@@ -3181,7 +3181,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.34";
+const WM_APP_VERSION = "1.4.10.35";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -5133,7 +5133,10 @@ wmMon('wmMonitorMinimumRows').addEventListener('click',event=>{
  const payload=wmAdminMonitorData.get(id)?.payload;
  const item=payload?.items?.find(row=>String(row.id)===button.dataset.monitorItem);
  const department=(window.wmActiveDepartments||[]).find(dep=>dep.id===id);
- if(item&&department)wmShowWarehouseItem(item,department.name,payload);
+ if(item&&department){
+  for(const id of ['qrDialog','mediaPreviewDialog']){const dialog=wmMon(id);if(dialog.parentElement!==document.body)document.body.append(dialog)}
+  wmShowWarehouseItem(item,department.name,payload);
+ }
 });
 wmMon('wmMonitorMinimumForm').addEventListener('submit',async event=>{
  event.preventDefault();
@@ -5195,10 +5198,11 @@ wmMon('wmMonitorScheduleForm').addEventListener('submit',async event=>{
 });
 window.wmStartScheduledOpname=async id=>{
  const access=window.wmAccessContext||{};
- if(!window.wmRequirePermission('stockOpname.count')||!access.departmentId||!wmCloudSyncState.active||wmCloudSyncState.pending||wmCloudSyncState.savingStock)throw new Error('Pastikan izin dan sinkronisasi stok aktif sebelum memulai.');
- return wmUpdateWarehouseSchedule(access.departmentId,inventory=>{
+ const departmentId=access.role==='SUPER_ADMIN'?wmCloudSyncState.departmentId:access.departmentId;
+ if(!window.wmRequirePermission('stockOpname.count')||!departmentId||!wmCloudSyncState.active||departmentId!==wmCloudSyncState.departmentId||wmCloudSyncState.pending||wmCloudSyncState.savingStock)throw new Error('Pastikan izin dan sinkronisasi stok aktif sebelum memulai.');
+ return wmUpdateWarehouseSchedule(departmentId,inventory=>{
   const op=(inventory.stockOpnames||[]).find(row=>row.id===id);
-  if(!op||op.departmentId!==access.departmentId||op.scheduledDate>wmWarehouseDay())throw new Error('Jadwal belum tersedia.');
+  if(!op||op.departmentId!==departmentId||op.scheduledDate>wmWarehouseDay())throw new Error('Jadwal belum tersedia.');
   if(op.status!=='SCHEDULED')return;
   const keys=op.cabinets.map(c=>c.key);
   if(inventory.stockOpnames.some(row=>row.id!==id&&row.status!=='SCHEDULED'&&row.status!=='CLOSED'&&row.cabinets.some(c=>keys.includes(c.key))))throw new Error('Selesaikan opname aktif pada lemari yang sama terlebih dahulu.');
