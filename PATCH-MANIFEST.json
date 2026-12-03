@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.30",
-  "to_version": "1.4.10.31",
+  "from_version": "1.4.10.31",
+  "to_version": "1.4.10.32",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Judul Warehouse Manager dan indikator koneksi aktif pada Pengiriman serta Penerimaan Barang.",
+  "patch_scope": "Menghapus catatan teknis dan menyederhanakan pesan aplikasi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "06b734e46407f629b14afdf8787c265d7850aa0c956c605245cb2d9880bc52ad",
-    "public/sw.js": "1f3a9ff8473ba57d180d366b6bd17e77496763ab176dbb7e8fdba8c38c2f5eec"
+    "public/index.html": "e86607779cc4b9b6a4bffd563cd1152dba721f840597abaefd9dabb50777373e",
+    "public/sw.js": "753f17c2b375d01a5fef86d30d8099aa165fe0eb723a97c8dc67dfc04bb41b39"
   },
   "release_sha256": {
-    "public/index.html": "06b734e46407f629b14afdf8787c265d7850aa0c956c605245cb2d9880bc52ad",
-    "public/sw.js": "1f3a9ff8473ba57d180d366b6bd17e77496763ab176dbb7e8fdba8c38c2f5eec"
+    "public/index.html": "e86607779cc4b9b6a4bffd563cd1152dba721f840597abaefd9dabb50777373e",
+    "public/sw.js": "753f17c2b375d01a5fef86d30d8099aa165fe0eb723a97c8dc67dfc04bb41b39"
   },
   "validation_status": {
     "production": "Menunggu deploy."
@@ -36,5 +36,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Perubahan judul dan tampilan status koneksi."
+  "security_note": "Pembaruan teks antarmuka."
 }
