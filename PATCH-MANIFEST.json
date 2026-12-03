@@ -1,16 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.25",
-  "to_version": "1.4.10.26",
+  "from_version": "1.4.10.26",
+  "to_version": "1.4.10.27",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Editor izin, navigasi View ke kontrol dan izin yang ditetapkan pada waktu login.",
+  "patch_scope": "Tampilan responsif untuk permintaan dan riwayat Persetujuan Karyawan.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    ".github/workflows/firebase-hosting-production.yml",
-    "patches/partial-updates/1.4.10.26.firestore.rules.patch"
+    ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
@@ -21,22 +20,21 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "74ff0bd1db0e69868667cb8662f2e46d7bd46259bdf7f092cb0ca37db2dedae7",
-    "public/sw.js": "d36b2676b7a995b1bbc796ff1d63071e9687fc31e29da3d19a8433fcca4914f5"
+    "public/index.html": "2405eecc569828aec98b98a1ba86a2fba25191e44c7cd269acacce025b93c616",
+    "public/sw.js": "1f0d90946a0898e202c746ce98881ca5f7b2c1175c19681d24c84416244da771"
   },
   "release_sha256": {
-    "public/index.html": "74ff0bd1db0e69868667cb8662f2e46d7bd46259bdf7f092cb0ca37db2dedae7",
-    "public/sw.js": "d36b2676b7a995b1bbc796ff1d63071e9687fc31e29da3d19a8433fcca4914f5"
+    "public/index.html": "2405eecc569828aec98b98a1ba86a2fba25191e44c7cd269acacce025b93c616",
+    "public/sw.js": "1f0d90946a0898e202c746ce98881ca5f7b2c1175c19681d24c84416244da771"
   },
   "validation_status": {
-    "local": "UI lokal dan emulator Firestore lulus",
     "production": "Menunggu deploy."
   },
   "guardrails": {
-    "firestore_rules_changed": true,
+    "firestore_rules_changed": false,
     "firestore_data_accessed": false,
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Izin baru berlaku saat login berikutnya. Sesi sebelum pembaruan perlu login kembali satu kali."
+  "security_note": "Pembaruan tampilan Persetujuan Karyawan."
 }
