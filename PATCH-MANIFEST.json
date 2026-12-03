@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.36",
-  "to_version": "1.4.10.37",
+  "from_version": "1.4.10.37",
+  "to_version": "1.4.10.38",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Daftar pemantauan bergulir, riwayat dan Excel, detail stok minimum, serta pemilih lemari responsif.",
+  "patch_scope": "Daftar dan ekspor hanya menampilkan notifikasi batas minimum.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "385506fa64693ca5081e3401da47d296edc7ee8de229275b59243401ee8b566e",
-    "public/sw.js": "14bad749dc5d7ee3d596de838ca4764045af5cc6c23a944611fe9c430793fa8e"
+    "public/index.html": "4acc53fe79601f8e3188372fe2d7b7d1cf011bec27b7ca276cb7d57410efbe99",
+    "public/sw.js": "9cb87760205b599386045791d8ea22780c381ed6447a5b68ba9be55f7b52ea00"
   },
   "release_sha256": {
-    "public/index.html": "385506fa64693ca5081e3401da47d296edc7ee8de229275b59243401ee8b566e",
-    "public/sw.js": "14bad749dc5d7ee3d596de838ca4764045af5cc6c23a944611fe9c430793fa8e"
+    "public/index.html": "4acc53fe79601f8e3188372fe2d7b7d1cf011bec27b7ca276cb7d57410efbe99",
+    "public/sw.js": "9cb87760205b599386045791d8ea22780c381ed6447a5b68ba9be55f7b52ea00"
   },
   "validation_status": {
     "production": "Menunggu deploy."
