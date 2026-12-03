@@ -497,6 +497,8 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 .stock-minimum-panel{margin-top:16px;min-width:0}
 .stock-minimum-panel[hidden],.stock-minimum-form[hidden]{display:none}
 .stock-minimum-form,.stock-minimum-list article{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.stock-minimum-lookup{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.stock-minimum-lookup .tx-item-camera{flex-basis:100%}
 .stock-minimum-form label{min-width:0;flex:1 1 180px}
 .stock-minimum-form input,.stock-minimum-form select{box-sizing:border-box;width:100%}
 .stock-minimum-list article{justify-content:space-between;padding:12px 0;border-top:1px solid #e5edf3}
@@ -718,14 +720,18 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
         <section class="surface stock-minimum-panel" id="stockMinimumPanel" hidden>
  <div class="section-heading"><h2>Peringatan Stok Minimum</h2></div>
  <form class="stock-minimum-form" id="stockMinimumForm" hidden>
+  <div class="stock-minimum-lookup"><label>Kode barang / barcode<input id="stockMinimumSearch" type="search" autocomplete="off"></label>
+   <button type="button" class="button button-secondary" id="stockMinimumFind">Cari</button>
+   <button type="button" class="button button-secondary" id="stockMinimumScan">Scan Barcode</button>
+   <div class="tx-item-camera" hidden><video playsinline muted></video><button type="button" class="button button-secondary" id="stockMinimumStop">Tutup kamera</button></div>
+  </div>
   <label>Barang<select id="stockMinimumItem" required></select></label>
   <label>Batas minimum<input id="stockMinimumValue" type="number" min="0" max="1000000000" step="1" required></label>
   <button type="submit" class="button button-primary">Simpan batas</button>
   <button type="button" class="button button-secondary" id="stockMinimumRemove">Hapus batas</button>
  </form>
  <p id="stockMinimumStatus" role="status"></p>
- <div class="stock-minimum-list" id="stockMinimumAlerts" hidden></div>
- <div id="stockMinimumInbox" hidden><h3>Permintaan Penambahan Stok Gudang Ini</h3><div class="stock-minimum-list" id="stockMinimumRequests"></div></div>
+ <div id="stockMinimumInbox" hidden><div class="section-heading"><h3>Permintaan Penambahan Stok Gudang Ini</h3><button type="button" class="button button-secondary" id="stockMinimumExcel">Unduh Excel</button></div><div class="stock-minimum-list" id="stockMinimumRequests"></div></div>
 </section>
 <section class="surface getting-started"><div class="getting-icon">✦</div><div><b>Mulai dari struktur gudang Anda</b><p>Tambahkan gudang, lemari, dan rak terlebih dahulu. Setelah itu, pilih rak dan mulai scan barang satu per satu.</p></div><button class="button button-secondary" data-goto="locations">Atur lokasi</button></section>
       </section>
@@ -791,13 +797,15 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           </div>
           <div id="shipItems"></div>
           <p class="recv-note" id="shipAvailable">Tambahkan barang yang akan dikirim.</p>
+          <p id="shipRestockDraft" hidden></p><button type="button" id="shipRestockCancel" class="button button-secondary" hidden>Batal memproses permintaan</button>
           <label class="recv-label">Catatan pengiriman<textarea id="shipNote" rows="2" placeholder="Catatan (opsional)"></textarea></label>
           <div class="recv-actions" style="flex-direction:column">
             <button class="button button-secondary" id="shipAddItem" type="button">＋ Tambahkan barang</button>
             <button class="button button-primary" id="shipCreate" type="button">＋ Buat pengiriman</button>
           </div>
         </section>
-        <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Notifikasi selisih</h2><p>Laporan dari gudang penerima untuk ditindaklanjuti.</p></div></div><div id="shipNotifications" class="ship-list"></div></section><section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Daftar pengiriman</h2><p>Pengiriman dari dan ke gudang ini.</p></div></div><div id="shipList" class="ship-list"></div></section>
+        <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Notifikasi selisih</h2><p>Laporan dari gudang penerima untuk ditindaklanjuti.</p></div></div><div id="shipNotifications" class="ship-list"></div></section><section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Permintaan stok dari gudang lain</h2></div></div><div id="shipRestockRequests"></div></section>
+        <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Daftar pengiriman</h2><p>Pengiriman dari dan ke gudang ini.</p></div></div><div id="shipList" class="ship-list"></div></section>
       </section>
 
       <section class="view" id="receiving">
@@ -1720,6 +1728,36 @@ function renderResolutionRequests(){
 }
 
 
+let wmRestockDraft=null;
+window.wmClearRestockDraft=()=>{
+ const draft=wmRestockDraft;
+ wmRestockDraft=null;
+ document.getElementById('shipRestockDraft').hidden=true;
+ document.getElementById('shipRestockCancel').hidden=true;
+ if(draft){
+  document.querySelectorAll('.ship-item-row').forEach(stopShipCamera);
+  document.getElementById('shipItems').replaceChildren();
+  document.getElementById('shipNote').value='';
+  fillShippingForm();
+ }
+};
+document.getElementById('shipRestockCancel').onclick=window.wmClearRestockDraft;
+window.wmSetRestockDraft=(id,request,to,itemId,quantity)=>{
+ document.querySelectorAll('.ship-item-row').forEach(stopShipCamera);
+ document.getElementById('shipItems').replaceChildren();
+ fillShippingForm();
+ document.getElementById('shipTo').value=to;
+ const row=document.querySelector('.ship-item-row');
+ row.querySelector('.ship-item-select').value=itemId;
+ row.querySelector('.ship-item-qty').value=quantity;
+ updateShipRow(row);
+ wmRestockDraft={id,request,to,itemId};
+ const label=document.getElementById('shipRestockDraft');
+ label.textContent='Permintaan '+request.code+' dari '+to;
+ label.hidden=false;
+ document.getElementById('shipRestockCancel').hidden=false;
+ label.scrollIntoView({block:'center'});
+};
 function collectShipPlan(){
  const from=activeWarehouseName(),to=document.getElementById('shipTo').value;
  const rows=[...document.querySelectorAll('.ship-item-row')],planned=[],seen=new Set();
@@ -1736,7 +1774,11 @@ function collectShipPlan(){
   if(!item||available<qty){showToast(`Stok ${item?.name||'barang'} tidak mencukupi. Tersedia ${available} ${item?.unit||'pcs'}.`);return null}
   planned.push({item,qty,balances,available});
  }
- return {from,to,planned};
+ if(wmRestockDraft&&(to!==wmRestockDraft.to||planned.length!==1||
+    planned[0].item.id!==wmRestockDraft.itemId||planned[0].qty>wmRestockDraft.request.quantity)){
+   showToast('Barang, gudang tujuan, atau jumlah tidak sesuai permintaan.');return null;
+ }
+ return {from,to,planned,restockId:wmRestockDraft?.id};
 }
 function openShipConfirmation(plan){
  const summary=document.getElementById('shipConfirmSummary');
@@ -1753,13 +1795,15 @@ async function commitShipPlan(){
  const from=fresh.from,to=fresh.to,planned=fresh.planned;
  const id='TRF-'+new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)+'-'+crypto.randomUUID().slice(0,8).toUpperCase();
  const items=planned.map(x=>({itemId:x.item.id,code:x.item.code,name:x.item.name,unit:x.item.unit||'pcs',qty:x.qty,good:x.qty,damaged:0,short:0,photo:x.item.photo||''}));
+ if(fresh.restockId)items[0].restockBarcode=wmRestockDraft.request.barcode;
  const shipment={id,from,to,createdAt:new Date().toISOString(),status:'Menunggu pengecekan',items,note:document.getElementById('shipNote').value.trim()};
  const outTransactions=planned.map(x=>({...wmTransactionActor(),id:uid(),type:'out',itemId:x.item.id,qty:x.qty,stockAfter:Math.max(0,totalItemStock(x.item.id)-x.qty),from:'Pengiriman ke '+to,to:'',date:new Date().toISOString(),note:'Pengiriman antar-gudang '+id}));
  const button=document.getElementById('shipConfirmApprove');button.disabled=true;
  try{
-   const cloudPayload=await window.wmInterwarehouseCloud.create(shipment,outTransactions);
+   const cloudPayload=await window.wmInterwarehouseCloud.create(shipment,outTransactions,fresh.restockId);
    window.wmApplyCloudDb?.(cloudPayload);
    recvShipments.unshift(shipment);transferSave();renderShipList();renderRecvList();
+   window.wmClearRestockDraft();
    document.getElementById('shipNote').value='';fillShippingForm();
    showToast(`Pengiriman ${id} tersimpan di cloud. Stok gudang asal telah dikurangi.`);
  }catch(error){console.error('Pengiriman cloud gagal:',error);showToast(error.message||'Pengiriman gagal disimpan ke cloud. Stok tidak diubah.')}
@@ -1783,11 +1827,12 @@ window.wmApplyTransfers=function(list){
  const localById=new Map(recvShipments.map(x=>[x.id,x]));
  recvShipments=list.map(x=>({...x,items:Array.isArray(x.items)?x.items:[]})).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
  transferSave();
+ window.wmRenderStockMinimum?.();
  if(typeof renderShipList==='function')renderShipList();
  if(typeof renderRecvList==='function')renderRecvList();
 };
 function selectedShipment(){return recvShipments.find(x=>x.id===recvSelectedId)}
-function findReceivingItem(it){return db.items.find(z=>z.id===it.itemId)||db.items.find(z=>String(z.code||'').toUpperCase()===String(it.code||'').toUpperCase())}
+function findReceivingItem(it,inventory=db){if(it.restockBarcode)return inventory.items.find(item=>wmBarcodeKey(item.barcode||item.code)===it.restockBarcode&&String(item.unit||"pcs")===it.unit);return inventory.items.find(z=>z.id===it.itemId)||inventory.items.find(z=>String(z.code||'').toUpperCase()===String(it.code||'').toUpperCase())}
 function autoReceivingLocation(it){const item=findReceivingItem(it);if(!item)return null;const candidates=db.balances.filter(b=>b.itemId===item.id&&Number(b.qty)>0).map(b=>({balance:b,location:db.locations.find(l=>l.id===b.locationId)})).filter(x=>x.location);candidates.sort((a,b)=>Number(b.balance.qty)-Number(a.balance.qty));return candidates[0]||null}
 function renderRecvAutoLocations(){const x=selectedShipment(),info=document.getElementById('recvAutoLocationInfo'),wrap=document.getElementById('recvFallbackWrap'),loc=document.getElementById('recvLocation');if(!info||!wrap||!loc)return;loc.innerHTML='<option value="">Pilih lokasi penerimaan</option>'+db.locations.map(l=>`<option value="${esc(l.id)}">${esc(locLabel(l))}</option>`).join('');if(!x){info.textContent='Lokasi rak akan dideteksi otomatis dari data stok gudang ini.';wrap.style.display='none';return}const missing=x.items.filter(it=>!autoReceivingLocation(it));const lines=x.items.map(it=>{const found=autoReceivingLocation(it);return `<div style="padding:7px 0;border-bottom:1px solid #e5edf4"><b>${esc(it.name)}</b><div style="font-size:12px;color:#71869b">${found?'Otomatis: '+esc(locLabel(found.location)):'Belum ada stok di gudang ini — perlu pilih rak'}</div></div>`}).join('');info.innerHTML=lines||'Tidak ada rincian barang.';wrap.style.display=missing.length?'block':'none'}
 function renderRecvDetail(){const x=selectedShipment();if(!x){document.getElementById('recvTransferId').textContent='Belum ada pengiriman';document.getElementById('recvFrom').textContent='Pilih pengiriman dari daftar.';document.getElementById('recvStatus').textContent='-';document.getElementById('recvItems').innerHTML='<div class="mini-empty">Belum ada pengiriman dipilih.</div>';document.getElementById('recvGoodTotal').textContent='0 unit';renderRecvAutoLocations();return}document.getElementById('recvTransferId').textContent=x.id;document.getElementById('recvFrom').textContent=`Dari: ${x.from} · Tujuan: ${x.to} · ${new Date(x.createdAt).toLocaleString('id-ID')}${x.receivedAt?' · Diterima: '+new Date(x.receivedAt).toLocaleString('id-ID'):''}`;document.getElementById('recvStatus').textContent=x.status;document.getElementById('recvItems').innerHTML=x.items.map((it,i)=>`<div class="recv-item"><b>${esc(it.name)}</b><small>Dikirim: ${it.qty} ${esc(it.unit)}</small><label>Baik<input type="number" min="0" max="${it.qty}" value="${it.good}" data-good="${i}" ${x.status!=='Menunggu pengecekan'?'disabled':''}></label><label>Rusak<input type="number" min="0" max="${it.qty}" value="${it.damaged}" data-damaged="${i}" ${x.status!=='Menunggu pengecekan'?'disabled':''}></label><label>Kurang<input type="number" min="0" max="${it.qty}" value="${it.short}" data-short="${i}" ${x.status!=='Menunggu pengecekan'?'disabled':''}></label></div>`).join('');document.getElementById('recvNotes').value=x.receiveNote||'';let outcome=document.getElementById('recvHistoryOutcome');if(!outcome){outcome=document.createElement('div');outcome.id='recvHistoryOutcome';outcome.className='recv-history-outcome';document.getElementById('recvItems').after(outcome)}if(x.status!=='Menunggu pengecekan'){const good=x.items.reduce((n,it)=>n+(Number(it.good)||0),0),damaged=x.items.reduce((n,it)=>n+(Number(it.damaged)||0),0),short=x.items.reduce((n,it)=>n+(Number(it.short)||0),0);outcome.innerHTML=`<b>Hasil pemeriksaan penerimaan</b><div class="recv-history-stats"><span>Baik <strong>${good}</strong></span><span>Rusak <strong>${damaged}</strong></span><span>Kurang <strong>${short}</strong></span></div>${x.receiveNote?`<p><b>Catatan:</b> ${esc(x.receiveNote)}</p>`:''}${x.items.filter(it=>Number(it.damaged)>0||Number(it.short)>0).map(it=>`<p>${esc(it.name)}: rusak ${Number(it.damaged)||0} ${esc(it.unit)}, kurang ${Number(it.short)||0} ${esc(it.unit)}</p>`).join('')||'<p>Tidak ada kekurangan atau kerusakan yang dilaporkan.</p>'}`;outcome.style.display='block'}else{outcome.innerHTML='';outcome.style.display='none'}document.getElementById('recvConfirm').disabled=x.status!=='Menunggu pengecekan';document.getElementById('recvFollowup').disabled=x.status!=='Menunggu pengecekan';updateRecvTotal();renderRecvAutoLocations()}
@@ -2032,20 +2077,27 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
  else if(appliedTransactionWarehouse){reportTitle='STOK GUDANG';subtitle='Gudang: '+appliedTransactionWarehouse+' | Tanggal cetak: '+new Date().toLocaleDateString('id-ID')}
  if(appliedTransactionType==='out'||appliedTransactionType==='in')subtitle='Tanggal transaksi: '+period;
 
+ wmDownloadWarehouseExcel(reportTitle,subtitle,headers,records);
+});
+
+ renderSession();
+}
+function wmDownloadWarehouseExcel(reportTitle,subtitle,headers,records){
  // Build a real .xlsx file locally (no internet/library dependency), compatible with Excel and Google Sheets on Android.
  const escXml=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
  const colName=n=>{let out='';while(n){let r=(n-1)%26;out=String.fromCharCode(65+r)+out;n=Math.floor((n-1)/26)}return out};
- const allRows=[[reportTitle],[subtitle],headers,...records];
- const sheetRows=allRows.map((row,ri)=>'<row r="'+(ri+1)+'">'+row.map((v,ci)=>'<c r="'+colName(ci+1)+(ri+1)+'" t="inlineStr"'+(ri===2?' s="1"':'')+'><is><t xml:space="preserve">'+escXml(v)+'</t></is></c>').join('')+'</row>').join('');
+ const headerIndex=subtitle===null?0:2;
+ const allRows=subtitle===null?[headers,...records]:[[reportTitle],[subtitle],headers,...records];
+ const sheetRows=allRows.map((row,ri)=>'<row r="'+(ri+1)+'">'+row.map((v,ci)=>typeof v==='number'?'<c r="'+colName(ci+1)+(ri+1)+'"><v>'+v+'</v></c>':'<c r="'+colName(ci+1)+(ri+1)+'" t="inlineStr"'+(ri===headerIndex?' s="1"':'')+'><is><t xml:space="preserve">'+escXml(v)+'</t></is></c>').join('')+'</row>').join('');
  const keep=headers.map((_,i)=>i); // Kolom yang diekspor; seluruh kolom laporan dipertahankan.
  const lastCol=colName(headers.length),lastRow=allRows.length;
  const files={
   '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
   '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-  'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Riwayat Transaksi" sheetId="1" r:id="rId1"/></sheets></workbook>',
+  'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Laporan" sheetId="1" r:id="rId1"/></sheets></workbook>',
   'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
   'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF176BAA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-  'xl/worksheets/sheet1.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:'+lastCol+lastRow+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'+keep.map((_,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(i===0?22:i===3?28:18)+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sheetRows+'</sheetData><autoFilter ref="A1:'+lastCol+lastRow+'"/></worksheet>'
+  'xl/worksheets/sheet1.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:'+lastCol+lastRow+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>'+keep.map((_,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(i===0?22:i===3?28:18)+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sheetRows+'</sheetData><autoFilter ref="A'+(headerIndex+1)+':'+lastCol+lastRow+'"/></worksheet>'
  };
 
  const encoder=new TextEncoder();
@@ -2068,9 +2120,6 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
  a.href=url;a.download='Warehouse_'+reportTitle.replace(/\s+/g,'_')+'_'+stamp+'.xlsx';document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
  showToast('File Excel .xlsx berhasil dibuat ('+records.length+' baris).');
-});
-
- renderSession();
 }
 function fillItemLocationSelect(selected=''){itemLocation.innerHTML='<option value="">Pilih lokasi</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');if(selected)itemLocation.value=selected;}
 document.getElementById('sharedCatalogPick')?.addEventListener('change',e=>{const x=wmReadSharedCatalog().find(v=>v.id===e.target.value);const fields=['itemCode','itemName','itemCategory','itemUnit'];if(x){itemCode.value=x.code||'';itemName.value=x.name||'';itemCategory.value=x.category||'';itemUnit.value=x.unit||'pcs';itemCode.readOnly=true;itemName.readOnly=true;itemCategory.readOnly=true;itemUnit.disabled=true;qrPreview.textContent=x.code||'Barang katalog bersama';}else{itemCode.readOnly=false;itemName.readOnly=false;itemCategory.readOnly=false;itemUnit.disabled=false;itemCode.value='';itemName.value='';itemCategory.value='';itemUnit.value='pcs';qrPreview.textContent='QR Code akan dibuat dari Kode Barang';}});
@@ -2487,7 +2536,7 @@ function stopCamera(){
  cameraBtn.textContent='◎ Aktifkan kamera';
 }
 let activeQrItemId='';
-async function showQr(itemId,itemOverride=null){const activeView=document.querySelector('.view.active')?.id,viewPermission=activeView==='scan'?'scan.item.view':activeView==='transactions'?'transactions.item.view':'inventory.item.view';if(!window.wmRequirePermission(viewPermission))return;const item=itemOverride||itemById(itemId);if(!item)return;activeCrossStockDetail=null;activeQrItemId=itemId;const balances=db.balances.filter(x=>x.itemId===item.id&&x.qty>0);qrItemName.textContent=item.name;qrItemCode.textContent=item.code;qrItemLocation.textContent=balances.length?balances.map(b=>locLabel(db.locations.find(l=>l.id===b.locationId))).join(' · '):'Belum memiliki lokasi stok';qrItemTotal.textContent=`${totalStock(item.id)} ${item.unit||'pcs'}`;qrItemLocations.innerHTML=balances.map(b=>`<div class="qr-location-row"><span>${esc(locLabel(db.locations.find(l=>l.id===b.locationId)))}</span><b>${b.qty} ${esc(item.unit||'pcs')}</b></div>`).join('')||'<small>Belum ada stok pada lokasi mana pun.</small>';let photoSrc='';try{photoSrc=await loadPhoto(item.photo||'')}catch(err){photoSrc=''}if(photoSrc){qrItemPhoto.onload=()=>{qrItemPhoto.classList.remove('hidden');qrNoPhoto.classList.add('hidden')};qrItemPhoto.onerror=()=>{qrItemPhoto.classList.add('hidden');qrNoPhoto.classList.remove('hidden');qrNoPhoto.innerHTML='⚠<small>Foto tidak dapat ditampilkan</small>'};qrItemPhoto.src=photoSrc;if(qrItemPhoto.complete&&qrItemPhoto.naturalWidth>0){qrItemPhoto.classList.remove('hidden');qrNoPhoto.classList.add('hidden')}}else{qrItemPhoto.onload=null;qrItemPhoto.removeAttribute('src');qrItemPhoto.classList.add('hidden');qrNoPhoto.classList.remove('hidden');qrNoPhoto.innerHTML='▤<small>Foto belum tersedia / tidak ditemukan</small>'}createQr(qrLarge,item.code||item.id);
+async function showQr(itemId,itemOverride=null,permission=null){const activeView=document.querySelector('.view.active')?.id,viewPermission=permission||(activeView==='scan'?'scan.item.view':activeView==='transactions'?'transactions.item.view':'inventory.item.view');if(!window.wmRequirePermission(viewPermission))return;const item=itemOverride||itemById(itemId);if(!item)return;activeCrossStockDetail=null;activeQrItemId=itemId;const balances=db.balances.filter(x=>x.itemId===item.id&&x.qty>0);qrItemName.textContent=item.name;qrItemCode.textContent=item.code;qrItemLocation.textContent=balances.length?balances.map(b=>locLabel(db.locations.find(l=>l.id===b.locationId))).join(' · '):'Belum memiliki lokasi stok';qrItemTotal.textContent=`${totalStock(item.id)} ${item.unit||'pcs'}`;qrItemLocations.innerHTML=balances.map(b=>`<div class="qr-location-row"><span>${esc(locLabel(db.locations.find(l=>l.id===b.locationId)))}</span><b>${b.qty} ${esc(item.unit||'pcs')}</b></div>`).join('')||'<small>Belum ada stok pada lokasi mana pun.</small>';let photoSrc='';try{photoSrc=await loadPhoto(item.photo||'')}catch(err){photoSrc=''}if(photoSrc){qrItemPhoto.onload=()=>{qrItemPhoto.classList.remove('hidden');qrNoPhoto.classList.add('hidden')};qrItemPhoto.onerror=()=>{qrItemPhoto.classList.add('hidden');qrNoPhoto.classList.remove('hidden');qrNoPhoto.innerHTML='⚠<small>Foto tidak dapat ditampilkan</small>'};qrItemPhoto.src=photoSrc;if(qrItemPhoto.complete&&qrItemPhoto.naturalWidth>0){qrItemPhoto.classList.remove('hidden');qrNoPhoto.classList.add('hidden')}}else{qrItemPhoto.onload=null;qrItemPhoto.removeAttribute('src');qrItemPhoto.classList.add('hidden');qrNoPhoto.classList.remove('hidden');qrNoPhoto.innerHTML='▤<small>Foto belum tersedia / tidak ditemukan</small>'}createQr(qrLarge,item.code||item.id);
  qrItemPhoto.title='Ketuk untuk mengunduh foto barang';
  qrLarge.title='Ketuk untuk mengunduh QR Code';
  qrDialog.showModal()}
@@ -2902,7 +2951,7 @@ function wmTxSelectItem(kind,item){if(!item)return;const config=wmTxLookupConfig
 async function wmTxRenderItemPreview(widget,item){const preview=widget.querySelector('.tx-item-preview');if(!item){preview.hidden=true;preview.innerHTML='';return}const token=String(item.id);preview.dataset.itemId=token;preview.hidden=false;preview.innerHTML=`<img class="tx-item-photo" alt="Foto ${esc(item.name||'barang')}" hidden><div class="tx-item-no-photo">▤<small>Memuat foto barang…</small></div><div class="tx-item-copy"><b>${esc(item.name||'Barang')}</b><small>Kode barcode: ${esc(item.code||'—')} · ${esc(item.unit||'pcs')}</small><div class="tx-item-qr" aria-label="Barcode QR barang"></div></div><button type="button" class="button button-secondary tx-item-view">View</button>`;const image=preview.querySelector('.tx-item-photo'),empty=preview.querySelector('.tx-item-no-photo'),qr=preview.querySelector('.tx-item-qr');createQr(qr,item.code||item.id);qr.title='Ketuk untuk melihat label QR';qr.addEventListener('click',()=>{if(window.wmRequirePermission('transactions.item.view'))wmOpenQrFrom(qr,item.code||item.id,item.name)});preview.querySelector('.tx-item-view').addEventListener('click',()=>{if(window.wmRequirePermission('transactions.item.view'))showQr(item.id)});let photo='';try{photo=await loadPhoto(item.photo||item.image||item.photoData||item.imageData||'')}catch(e){}if(widget.querySelector('.tx-item-preview')!==preview||preview.hidden||preview.dataset.itemId!==token)return;if(photo){image.src=photo;image.hidden=false;empty.hidden=true;image.onerror=()=>{image.hidden=true;empty.hidden=false;empty.innerHTML='⚠<small>Foto tidak dapat ditampilkan</small>'}}else{image.removeAttribute('src');image.hidden=true;empty.hidden=false;empty.innerHTML='▤<small>Foto barang belum tersedia</small>'}}
 function wmTxRenderSearch(widget,query){const list=widget.querySelector('.tx-item-results'),q=String(query||'').trim().toLocaleLowerCase('id-ID');const matches=(db.items||[]).filter(item=>!q||String(item.code||'').toLocaleLowerCase('id-ID').includes(q)||String(item.name||'').toLocaleLowerCase('id-ID').includes(q)).slice(0,8);list.innerHTML=matches.length?matches.map(item=>`<button type="button" class="tx-item-result" data-item-id="${esc(item.id)}"><b>${esc(item.code||'—')}</b><span>${esc(item.name||'Barang')}</span></button>`).join(''):`<div class="tx-item-result-empty">${q?'Barang tidak ditemukan. Cek kode atau nama barang.':'Belum ada barang terdaftar.'}</div>`;list.hidden=false}
 function wmTxStopScanner(){wmTxScanToken++;if(wmTxScanFrame)cancelAnimationFrame(wmTxScanFrame);wmTxScanFrame=0;wmTxScanStream?.getTracks().forEach(track=>track.stop());wmTxScanStream=null;document.querySelectorAll('.tx-item-camera').forEach(panel=>{const video=panel.querySelector('video');if(video){video.pause();video.srcObject=null}panel.hidden=true})}
-async function wmTxStartScanner(widget){if(!window.wmRequirePermission('transactions.item.scan'))return;wmTxStopScanner();const panel=widget.querySelector('.tx-item-camera'),video=panel.querySelector('video');if(!navigator.mediaDevices?.getUserMedia){showToast('Browser tidak menyediakan akses kamera. Ketik kode barcode pada kolom pencarian.');return}const token=++wmTxScanToken;panel.hidden=false;try{wmTxScanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(token!==wmTxScanToken){wmTxScanStream?.getTracks().forEach(track=>track.stop());return}video.srcObject=wmTxScanStream;await video.play();let detector=null;if('BarcodeDetector'in window){try{const supported=await BarcodeDetector.getSupportedFormats();const formats=['qr_code','code_128','code_39','code_93','ean_13','ean_8','upc_a','upc_e','itf','codabar'].filter(format=>supported.includes(format));if(formats.length)detector=new BarcodeDetector({formats})}catch(e){console.debug('BarcodeDetector transaksi tidak tersedia:',e)}}const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let scanning=false;const tick=async()=>{if(token!==wmTxScanToken||!wmTxScanStream)return;if(!scanning&&video.readyState>=2){scanning=true;let value='';try{if(detector){const found=await detector.detect(video);value=found[0]?.rawValue||''}if(!value&&typeof window.jsQR==='function'&&context){canvas.width=video.videoWidth;canvas.height=video.videoHeight;if(canvas.width&&canvas.height){context.drawImage(video,0,0);value=window.jsQR(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'attemptBoth'})?.data||''}}}catch(e){console.debug('Pemindaian barcode transaksi:',e)}scanning=false;if(value){const item=wmTxItemBySearch(value);wmTxStopScanner();if(item){wmTxSelectItem(widget.dataset.txLookup,item);showToast(`Barang ${item.code||item.name} ditemukan.`)}else{const input=widget.querySelector('.tx-item-search-input');input.value=value;wmTxRenderSearch(widget,value);showToast(`Kode ${value} terbaca tetapi belum terdaftar pada gudang ini.`)}return}}wmTxScanFrame=requestAnimationFrame(tick)};wmTxScanFrame=requestAnimationFrame(tick)}catch(error){wmTxStopScanner();console.error('Kamera transaksi stok gagal:',error);showToast('Kamera tidak dapat dibuka. Izinkan akses kamera atau masukkan kode barcode secara manual.')}}
+async function wmTxStartScanner(widget,onScan){if(!onScan&&!window.wmRequirePermission('transactions.item.scan'))return;wmTxStopScanner();const panel=widget.querySelector('.tx-item-camera'),video=panel.querySelector('video');if(!navigator.mediaDevices?.getUserMedia){showToast('Browser tidak menyediakan akses kamera. Ketik kode barcode pada kolom pencarian.');return}const token=++wmTxScanToken;panel.hidden=false;try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(token!==wmTxScanToken){stream.getTracks().forEach(track=>track.stop());return}wmTxScanStream=stream;video.srcObject=stream;await video.play();let detector=null;if('BarcodeDetector'in window){try{const supported=await BarcodeDetector.getSupportedFormats();const formats=['qr_code','code_128','code_39','code_93','ean_13','ean_8','upc_a','upc_e','itf','codabar'].filter(format=>supported.includes(format));if(formats.length)detector=new BarcodeDetector({formats})}catch(e){console.debug('BarcodeDetector transaksi tidak tersedia:',e)}}const canvas=document.createElement('canvas'),context=canvas.getContext('2d',{willReadFrequently:true});let scanning=false;const tick=async()=>{if(token!==wmTxScanToken||!wmTxScanStream)return;if(!scanning&&video.readyState>=2){scanning=true;let value='';try{if(detector){const found=await detector.detect(video);value=found[0]?.rawValue||''}if(!value&&typeof window.jsQR==='function'&&context){canvas.width=video.videoWidth;canvas.height=video.videoHeight;if(canvas.width&&canvas.height){context.drawImage(video,0,0);value=window.jsQR(context.getImageData(0,0,canvas.width,canvas.height).data,canvas.width,canvas.height,{inversionAttempts:'attemptBoth'})?.data||''}}}catch(e){console.debug('Pemindaian barcode transaksi:',e)}scanning=false;if(value){if(token!==wmTxScanToken)return;wmTxStopScanner();if(onScan){onScan(value);return}const item=wmTxItemBySearch(value);if(item){wmTxSelectItem(widget.dataset.txLookup,item);showToast(`Barang ${item.code||item.name} ditemukan.`)}else{const input=widget.querySelector('.tx-item-search-input');input.value=value;wmTxRenderSearch(widget,value);showToast(`Kode ${value} terbaca tetapi belum terdaftar pada gudang ini.`)}return}}wmTxScanFrame=requestAnimationFrame(tick)};wmTxScanFrame=requestAnimationFrame(tick)}catch(error){wmTxStopScanner();console.error('Kamera transaksi stok gagal:',error);showToast('Kamera tidak dapat dibuka. Izinkan akses kamera atau masukkan kode barcode secara manual.')}}
 function wmInitTransactionItemLookup(){document.querySelectorAll('.tx-item-tools').forEach(widget=>{if(widget.dataset.ready==='true')return;widget.dataset.ready='true';const kind=widget.dataset.txLookup;widget.innerHTML=`<div class="tx-item-search-row"><label class="tx-item-search-label">Cari kode barcode / nama barang<input type="search" class="tx-item-search-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${wmTxLookupConfigs[kind].searchPlaceholder}"></label><button type="button" class="button button-secondary tx-item-scan">▦ Scan Barcode</button></div><div class="tx-item-results" role="listbox" hidden></div><div class="tx-item-camera" hidden><video playsinline muted></video><button type="button" class="button button-secondary tx-item-camera-stop">Tutup kamera</button></div><div class="tx-item-preview" hidden></div>`;const input=widget.querySelector('.tx-item-search-input');input.addEventListener('focus',()=>{if(!window.wmRequirePermission('transactions.item.search'))return;wmTxRenderSearch(widget,input.value)});input.addEventListener('input',()=>{if(!window.wmRequirePermission('transactions.item.search'))return;const exact=wmTxItemBySearch(input.value);wmTxRenderSearch(widget,input.value);if(exact&&String(exact.code||'').toLocaleLowerCase('id-ID')===input.value.trim().toLocaleLowerCase('id-ID'))wmTxSelectItem(kind,exact)});widget.querySelector('.tx-item-results').addEventListener('click',event=>{const button=event.target.closest('[data-item-id]');if(button)wmTxSelectItem(kind,itemById(button.dataset.itemId))});widget.querySelector('.tx-item-scan').addEventListener('click',()=>wmTxStartScanner(widget));widget.querySelector('.tx-item-camera-stop').addEventListener('click',wmTxStopScanner);const select=wmTxLookupConfigs[kind].select;select.addEventListener('change',()=>{const item=itemById(select.value);if(item){input.value=`${item.code||''} — ${item.name||''}`;wmTxRenderItemPreview(widget,item)}else{input.value='';wmTxRenderItemPreview(widget,null)}});document.addEventListener('click',event=>{if(!widget.contains(event.target))widget.querySelector('.tx-item-results').hidden=true});if(kind==='in')stockInForm.addEventListener('reset',()=>{input.value='';widget.querySelector('.tx-item-results').hidden=true;wmTxRenderItemPreview(widget,null)});wmTxRenderSearch(widget,'')});}
 wmInitTransactionItemLookup();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)wmTxStopScanner()});
@@ -3008,7 +3057,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.22";
+const WM_APP_VERSION = "1.4.10.23";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3195,7 +3244,8 @@ const wmMinimumForm=document.getElementById("stockMinimumForm");
 const wmMinimumItem=document.getElementById("stockMinimumItem");
 const wmMinimumValue=document.getElementById("stockMinimumValue");
 const wmMinimumRemove=document.getElementById("stockMinimumRemove");
-const wmMinimumAlerts=document.getElementById("stockMinimumAlerts");
+const wmMinimumSearch=document.getElementById('stockMinimumSearch');
+const wmMinimumExcel=document.getElementById('stockMinimumExcel');
 const wmMinimumInbox=document.getElementById("stockMinimumInbox");
 const wmMinimumRequests=document.getElementById("stockMinimumRequests");
 const wmMinimumStatus=document.getElementById("stockMinimumStatus");
@@ -3215,7 +3265,10 @@ function wmStopStockMinimum(){
   wmMinimumSession?.subscriptions.forEach(unsubscribe=>unsubscribe());
   wmMinimumSession=null;
   wmMinimumPanel.hidden=true;
-  wmMinimumAlerts.replaceChildren();
+  wmMinimumSearch.value="";
+  wmTxStopScanner();
+  document.getElementById("shipRestockRequests").replaceChildren();
+  window.wmClearRestockDraft?.();
   wmMinimumRequests.replaceChildren();
   wmMinimumItem.replaceChildren();
   wmMinimumValue.value="";
@@ -3224,61 +3277,122 @@ function wmStopStockMinimum(){
 function wmMinimumRef(access,collectionName,itemId){
   return doc(firestore,"departments",access.department,collectionName,encodeURIComponent(itemId));
 }
+function wmRestockTransferCompleted(status){
+  return ["Diterima selesai","Selesai - barang habis dikembalikan"].includes(status);
+}
+function wmMinimumRows(session){
+  return db.items.flatMap(item=>{
+    const minimum=session.limits.get(item.id)?.minimum;
+    const stock=totalStock(item.id);
+    return typeof minimum==="number"&&stock<=minimum
+      ?[{item,minimum,stock,quantity:Math.max(1,Math.ceil(minimum-stock+1))}]:[];
+  });
+}
+function wmMinimumSources(item){
+  const barcode=wmBarcodeKey(item.barcode||item.code);
+  if(!barcode)return [];
+  return (window.wmActiveDepartments||[]).flatMap(department=>{
+    if(department.id===wmMinimumSession?.department)return [];
+    const inventory=window.wmCrossStockCloudData?.[department.id];
+    const match=inventory?.items?.find(other=>wmBarcodeKey(other.barcode||other.code)===barcode);
+    if(!match||String(match.unit||"pcs")!==String(item.unit||"pcs"))return [];
+    const available=inventory.balances.reduce((total,balance)=>total+(balance.itemId===match.id?Number(balance.qty)||0:0),0);
+    return available>0?[{department,available,sourceCode:match.code}]:[];
+  });
+}
 function wmRenderMinimumDetails(session){
   wmMinimumForm.hidden=!session.configure;
-  wmMinimumAlerts.hidden=!session.view;
-  wmMinimumInbox.hidden=!session.manage;
-  const items=new Map(db.items.map(item=>[item.id,item]));
+  wmMinimumInbox.hidden=!session.view;
   if(session.configure){
-    const previousItem=wmMinimumItem.value;
+    const previous=wmMinimumItem.value;
     wmMinimumItem.replaceChildren(new Option("Pilih barang",""),...db.items.map(item=>new Option(item.code+" — "+item.name,item.id)));
-    wmMinimumItem.value=items.has(previousItem)?previousItem:"";
+    wmMinimumItem.value=db.items.some(item=>item.id===previous)?previous:"";
     wmMinimumRemove.disabled=!session.limits.has(wmMinimumItem.value);
   }
   const loading=session.waiting.size>0;
-  wmMinimumStatus.textContent=session.failed?"Data stok minimum gagal dimuat. Buka kembali gudang untuk mencoba lagi.":loading?"Memuat stok minimum…":"";
-  if(loading||session.failed){wmMinimumAlerts.replaceChildren();wmMinimumRequests.replaceChildren();return}
-  const alerts=[...session.limits].flatMap(([id,rule])=>{
-    const item=items.get(id);
-    if(!item)return [];
-    const quantity=totalStock(id);
-    if(quantity>rule.minimum)return [];
-    const pending=session.requests.get(id)?.status==="PENDING";
-    const units=esc(item.unit||"pcs");
-    const locationNames=db.balances.filter(balance=>balance.itemId===id&&balance.qty>0)
-      .map(balance=>db.locations.find(location=>location.id===balance.locationId))
-      .filter(Boolean).map(locLabel).join(", ");
-    const action=pending?'<small>Permintaan menunggu Admin Gudang</small>':session.request?'<button class="button button-primary" type="button" data-minimum-request="'+esc(id)+'">Minta Penambahan Stok</button>':"";
-    return ['<article><div><b>'+esc(item.name)+'</b><small>'+esc(item.code)+' · '+esc(locationNames||"Belum ada stok di rak")+'</small><small>Stok '+quantity+' '+units+' · Minimum '+rule.minimum+' '+units+'</small></div>'+action+'</article>'];
+  wmMinimumStatus.textContent=session.failed?"Batas stok gagal dimuat.":loading?"Memuat stok minimum…":session.routeError?"Status permintaan antar gudang gagal dimuat.":"";
+  const rows=loading||session.failed?[]:wmMinimumRows(session);
+  wmMinimumExcel.disabled=!rows.length;
+  const selections=new Map([...wmMinimumRequests.querySelectorAll("[data-restock-source]")].map(select=>[select.dataset.restockSource,select.value]));
+  wmMinimumRequests.innerHTML=rows.map(({item,minimum,stock,quantity})=>{
+    const unit=esc(item.unit||"pcs");
+    const route=[...session.outgoing.values()].find(request=>request.itemId===item.id&&
+      (request.status==="PENDING" || (request.status==="SHIPPED"&&recvShipments.some(shipment=>shipment.id===request.transferId&&!wmRestockTransferCompleted(shipment.status)))));
+    const sources=session.request&&!route&&!session.routeError?wmMinimumSources(item):[];
+    const options=sources.map(({department,available})=>'<option value="'+esc(department.id)+'">'+esc(department.name)+' · '+available+' '+unit+'</option>').join("");
+    const routeName=(window.wmActiveDepartments||[]).find(department=>department.id===route?.sourceId)?.name;
+    const action=route?'<small>'+esc(routeName||route.sourceId)+' · '+(route.status==="PENDING"?"Menunggu pengiriman":"Dalam proses penerimaan")+'</small>'
+      :options?'<label>Gudang sumber<select data-restock-source="'+esc(item.id)+'"><option value="">Pilih gudang</option>'+options+'</select></label><button type="button" class="button button-primary" data-restock-send="'+esc(item.id)+'">Kirim ke gudang sumber</button>'
+      :session.request?'<small>Gudang sumber belum tersedia.</small>':"";
+    return '<article><div><b>'+esc(item.name)+'</b><small>'+esc(item.code)+' · Stok '+stock+' / minimum '+minimum+' '+unit+'</small><small>Jumlah permintaan '+quantity+' '+unit+'</small></div><button type="button" class="button button-secondary" data-restock-view="'+esc(item.id)+'">View</button>'+action+'</article>';
+  }).join("")||(!loading&&!session.failed?"<p>Tidak ada barang yang mencapai batas minimum.</p>":"");
+  wmMinimumRequests.querySelectorAll("[data-restock-source]").forEach(select=>{
+    const saved=selections.get(select.dataset.restockSource);
+    if([...select.options].some(option=>option.value===saved))select.value=saved;
   });
-  wmMinimumAlerts.innerHTML=alerts.join("")||"<p>Tidak ada barang yang mencapai batas minimum.</p>";
-  const requests=[...session.requests.values()].filter(request=>request.status==="PENDING");
-  wmMinimumRequests.innerHTML=requests.map(request=>'<article><div><b>'+esc(items.get(request.itemId)?.name||request.itemName)+'</b><small>'+esc(items.get(request.itemId)?.code||request.itemCode)+' · Permintaan '+request.quantity+' '+esc(items.get(request.itemId)?.unit||request.unit)+'</small></div><button class="button button-secondary" type="button" data-minimum-done="'+esc(request.itemId)+'">Tandai Selesai</button></article>').join("")||"<p>Belum ada permintaan penambahan stok.</p>";
 }
 window.wmRenderStockMinimum=function(){
   const access=wmMinimumAccess();
-  if(!access){wmStopStockMinimum();return}
-  const key=JSON.stringify(access);
+  const department=window.wmCloudDepartmentId;
+  const canShip=Boolean(department&&auth.currentUser&&window.wmHasPermission("shipping.create")&&window.wmHasPermission("shipping.dispatch"));
+  if(!access&&!canShip){if(wmMinimumSession)wmStopStockMinimum();return}
+  const key=JSON.stringify([auth.currentUser.uid,department,access,canShip]);
   if(key===wmMinimumSession?.key){wmRenderMinimumDetails(wmMinimumSession);return}
   wmStopStockMinimum();
-  const session={...access,key,limits:new Map(),requests:new Map(),subscriptions:[],waiting:new Set(),failed:false};
+  const session={...access,department,key,limits:new Map(),incoming:new Map(),outgoing:new Map(),subscriptions:[],waiting:new Set()};
   wmMinimumSession=session;
-  wmMinimumPanel.hidden=false;
-  const listen=(name,property)=>{
-    session.waiting.add(property);
-    session.subscriptions.push(onSnapshot(collection(firestore,"departments",access.department,name),snapshot=>{
+  wmMinimumPanel.hidden=!access;
+  if(access?.view){
+    session.waiting.add("limits");
+    session.subscriptions.push(onSnapshot(collection(firestore,"departments",department,"stockMinimums"),snapshot=>{
       if(wmMinimumSession!==session)return;
-      session[property]=new Map(snapshot.docs.map(entry=>[entry.data().itemId,entry.data()]));
-      session.waiting.delete(property);
+      session.limits=new Map(snapshot.docs.map(entry=>[entry.data().itemId,entry.data()]));
+      session.waiting.delete("limits");
       wmRenderMinimumDetails(session);
     },()=>{
       if(wmMinimumSession!==session)return;
-      session.failed=true;session.waiting.delete(property);wmRenderMinimumDetails(session);
+      session.failed=true;
+      session.waiting.delete("limits");
+      wmRenderMinimumDetails(session);
     }));
-  };
-  if(access.view)listen("stockMinimums","limits");
-  if(access.request||access.manage)listen("stockRequests","requests");
+  }
+  function listen(field,target){
+    session.subscriptions.push(onSnapshot(query(collection(firestore,"warehouseRestockRequests"),where(field,"==",department)),snapshot=>{
+      if(wmMinimumSession!==session)return;
+      session[target]=new Map(snapshot.docs.map(entry=>[entry.id,entry.data()]));
+      if(target==="incoming")wmRenderRestockShipping();
+      else{session.routeError=false;wmRenderMinimumDetails(session)}
+    },()=>{
+      if(wmMinimumSession!==session)return;
+      if(target==="incoming")document.getElementById("shipRestockRequests").textContent="Permintaan antar gudang gagal dimuat.";
+      else{session.routeError=true;wmRenderMinimumDetails(session)}
+    }));
+  }
+  if(access?.request)listen("destinationId","outgoing");
+  if(canShip)listen("sourceId","incoming");
   wmRenderMinimumDetails(session);
+};
+function wmFindMinimumBarcode(value){
+  const item=findShipItemByCode(value);
+  if(!item){showToast("Barcode tidak ditemukan di gudang ini.");return}
+  wmMinimumSearch.value=item.code;
+  wmMinimumItem.value=item.id;
+  wmMinimumItem.dispatchEvent(new Event("change"));
+}
+document.getElementById("stockMinimumFind").onclick=()=>wmFindMinimumBarcode(wmMinimumSearch.value);
+wmMinimumSearch.addEventListener("keydown",event=>{
+  if(event.key==="Enter"){event.preventDefault();wmFindMinimumBarcode(wmMinimumSearch.value)}
+});
+document.getElementById("stockMinimumScan").onclick=()=>{
+  if(wmMinimumAccess()?.configure)wmTxStartScanner(wmMinimumSearch.closest(".stock-minimum-lookup"),wmFindMinimumBarcode);
+};
+document.getElementById("stockMinimumStop").onclick=wmTxStopScanner;
+wmMinimumExcel.onclick=()=>{
+  const session=wmMinimumSession;
+  if(!session?.view||session.failed||session.waiting.size)return;
+  const rows=wmMinimumRows(session);
+  if(rows.length)wmDownloadWarehouseExcel("PERMINTAAN PENAMBAHAN STOK "+activeWarehouseName(),null,
+    ["Kode Barang","Nama Barang","Jumlah Permintaan"],rows.map(({item,quantity})=>[item.code,item.name,quantity]));
 };
 wmMinimumItem.addEventListener("change",()=>{
   const saved=wmMinimumSession?.limits.get(wmMinimumItem.value);
@@ -3302,35 +3416,74 @@ wmMinimumRemove.addEventListener("click",()=>{
   }).catch(()=>showToast("Batas stok minimum gagal dihapus."));
 });
 wmMinimumPanel.addEventListener("click",async event=>{
-  const button=event.target.closest("[data-minimum-request],[data-minimum-done]");
-  const access=wmMinimumAccess();
-  if(!button||!access||button.disabled)return;
-  const itemId=button.dataset.minimumRequest||button.dataset.minimumDone;
-  const requestRef=wmMinimumRef(access,"stockRequests",itemId);
-  const item=db.items.find(candidate=>candidate.id===itemId);
-  if(button.dataset.minimumRequest&&(!item||!access.request))return;
-  if(button.dataset.minimumDone&&!access.manage)return;
+  const view=event.target.closest("[data-restock-view]");
+  if(view&&wmMinimumAccess()?.view){showQr(view.dataset.restockView,null,"stockMinimum.view");return}
+  const button=event.target.closest("[data-restock-send]");
+  const access=wmMinimumAccess(),session=wmMinimumSession;
+  if(!button||!access?.request||session?.routeError)return;
+  const row=wmMinimumRows(session).find(({item})=>item.id===button.dataset.restockSend);
+  if(!row)return;
+  const sourceId=button.parentElement.querySelector("select").value;
+  const source=wmMinimumSources(row.item).find(entry=>entry.department.id===sourceId);
+  if(!source){
+    showToast("Pilih gudang sumber yang memiliki stok barang.");return;
+  }
   button.disabled=true;
   try{
+    const key=access.department+"!"+encodeURIComponent(row.item.id);
+    const ref=doc(firestore,"warehouseRestockRequests",key);
     await runTransaction(firestore,async transaction=>{
-      const saved=await transaction.get(requestRef);
-      if(button.dataset.minimumDone){
-        if(saved.data()?.status!=="PENDING")throw new Error("Permintaan ini sudah ditangani.");
-        transaction.update(requestRef,{status:"DONE",closedBy:access.uid,closedAt:serverTimestamp()});
-        return;
+      const existing=await transaction.get(ref);
+      const previous=existing.data();
+      if(previous?.status==="PENDING")throw new Error("Barang sudah memiliki permintaan aktif.");
+      if(previous?.status==="SHIPPED"){
+        const transfer=await transaction.get(doc(firestore,"interwarehouseTransfers",previous.transferId));
+        if(!wmRestockTransferCompleted(transfer.data()?.status))throw new Error("Pengiriman sebelumnya masih diproses.");
       }
-      if(saved.data()?.status==="PENDING")throw new Error("Permintaan untuk barang ini sudah menunggu Admin Gudang.");
-      const limit=await transaction.get(wmMinimumRef(access,"stockMinimums",itemId));
-      if(wmMinimumAccess()?.department!==access.department)throw new Error("Gudang aktif berubah. Buka kembali permintaan.");
-      const stock=totalStock(itemId),minimum=limit.data()?.minimum;
-      if(!limit.exists()||stock>minimum)throw new Error("Stok barang sudah di atas batas minimum.");
-      transaction.set(requestRef,{itemId,itemCode:item.code,itemName:item.name,unit:item.unit||"pcs",stock,minimum,
-        quantity:Math.max(1,Math.ceil(minimum-stock+1)),status:"PENDING",requestedBy:access.uid,requestedAt:serverTimestamp()});
+      const rule=await transaction.get(wmMinimumRef(access,"stockMinimums",row.item.id));
+      const state=await transaction.get(doc(firestore,"departments",access.department,"stockView","current"));
+      if(!state.exists())throw new Error("Stok gudang belum tersinkron.");
+      const inventory=window.wmDecodeCloudInventory(state.data().payload);
+      const stock=inventory.balances.reduce((total,balance)=>total+(balance.itemId===row.item.id?Number(balance.qty)||0:0),0);
+      const minimum=rule.data()?.minimum;
+      if(wmMinimumSession!==session||!rule.exists()||stock>minimum)throw new Error("Barang tidak lagi membutuhkan penambahan stok.");
+      transaction.set(ref,{
+        destinationId:access.department,sourceId,itemId:row.item.id,limitKey:encodeURIComponent(row.item.id),
+        code:row.item.code,barcode:wmBarcodeKey(row.item.barcode||row.item.code),sourceCode:source.sourceCode,
+        name:row.item.name,unit:row.item.unit||"pcs",
+        stock,minimum,quantity:Math.max(1,Math.ceil(minimum-stock+1)),
+        status:"PENDING",requestedBy:access.uid,requestedAt:serverTimestamp()
+      });
     });
-    showToast(button.dataset.minimumDone?"Permintaan ditandai selesai.":"Permintaan dikirim ke Admin Gudang ini.");
-  }catch(error){showToast(error.message||"Permintaan gagal disimpan.")}
+    showToast("Permintaan dikirim ke gudang sumber.");
+  }catch(error){showToast(error.code?"Permintaan gagal disimpan.":error.message)}
   finally{button.disabled=false}
 });
+window.addEventListener("wm-cross-stock-cloud-updated",()=>{if(wmMinimumSession)wmRenderMinimumDetails(wmMinimumSession)});
+function wmRenderRestockShipping(){
+  const host=document.getElementById("shipRestockRequests");
+  const incoming=[...(wmMinimumSession?.incoming||[])].filter(([,request])=>request.status==="PENDING");
+  host.innerHTML=incoming.map(([id,request])=>{
+    const name=(window.wmActiveDepartments||[]).find(department=>department.id===request.destinationId)?.name;
+    return '<article class="recv-shipment"><div><b>'+esc(request.code)+' · '+esc(request.name)+'</b><small>'+esc(name||request.destinationId)+' · '+request.quantity+' '+esc(request.unit)+'</small></div><button type="button" class="button button-secondary" data-prepare-restock="'+esc(id)+'">Siapkan pengiriman</button></article>';
+  }).join("")||'<div class="mini-empty">Belum ada permintaan dari gudang lain.</div>';
+}
+document.getElementById("shipRestockRequests").onclick=event=>{
+  const id=event.target.closest("[data-prepare-restock]")?.dataset.prepareRestock;
+  const request=wmMinimumSession?.incoming.get(id);
+  if(!request||request.status!=="PENDING"||!window.wmRequirePermission("shipping.create"))return;
+  const destination=(window.wmActiveDepartments||[]).find(department=>department.id===request.destinationId);
+  const item=db.items.find(candidate=>candidate.code===request.sourceCode&&wmBarcodeKey(candidate.barcode||candidate.code)===request.barcode&&
+    String(candidate.unit||"pcs")===request.unit);
+  const target=window.wmCrossStockCloudData?.[request.destinationId];
+  const targetStock=target?.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
+  if(targetStock>request.minimum){showToast("Stok di gudang tujuan sudah di atas batas minimum.");return}
+  const needed=target?Math.ceil(request.minimum-targetStock+1):request.quantity;
+  const quantity=item?Math.min(Math.floor(totalStock(item.id)),request.quantity,needed):0;
+  if(!destination||quantity<1){showToast("Stok barang atau gudang tujuan tidak tersedia.");return}
+  window.wmSetRestockDraft(id,request,destination.name,item.id,quantity);
+};
+
 
 let wmAdminGroupsCache = [];
 let wmAdminGroupEditingId = null;
@@ -3604,7 +3757,7 @@ function wmStartTransferListener(departmentId){
   attach("toDepartmentId",true);
   attach("fromDepartmentId",false);
 }
-async function wmCreateInterwarehouseTransfer(shipment,outTransactions){
+async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockId){
   if(!window.wmRequirePermission('shipping.dispatch'))throw new Error('Izin pengiriman tidak tersedia.');
   if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error("Cloud gudang asal belum tersambung.");
   if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi stok sebelumnya selesai, lalu coba kirim kembali.");
@@ -3615,12 +3768,27 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions){
   const transferRef=doc(firestore,"interwarehouseTransfers",shipment.id);
   const result=await runTransaction(firestore,async tx=>{
     const [stateSnap,transferSnap]=await Promise.all([tx.get(stateRef),tx.get(transferRef)]);
+    const requestRef=restockId?doc(firestore,"warehouseRestockRequests",restockId):null;
+    if(requestRef){
+      const request=(await tx.get(requestRef)).data();
+      const line=shipment.items[0];
+      if(request?.status!=="PENDING"||request.sourceId!==fromId||request.destinationId!==toId||
+        shipment.items.length!==1||request.sourceCode!==line.code||request.barcode!==line.restockBarcode||
+        request.unit!==line.unit||line.qty>request.quantity)throw new Error("Permintaan sudah berubah atau diproses.");
+      const destination=await tx.get(doc(firestore,"departments",toId,"stockView","current"));
+      if(!destination.exists())throw new Error("Stok gudang tujuan belum tersinkron.");
+      const destinationStock=window.wmDecodeCloudInventory(destination.data().payload);
+      const currentStock=destinationStock.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
+      if(currentStock>request.minimum)throw new Error("Stok di gudang tujuan sudah di atas batas minimum.");
+      if(line.qty>Math.ceil(request.minimum-currentStock+1))throw new Error("Kurangi jumlah kiriman sesuai kebutuhan stok terbaru.");
+    }
     if(!stateSnap.exists())throw new Error("Data cloud gudang asal tidak ditemukan.");
     if(transferSnap.exists())throw new Error("Nomor pengiriman sudah pernah digunakan. Buat ulang pengiriman.");
     const raw=stateSnap.data(),payload=window.wmDecodeCloudInventory(raw.payload);
     for(const line of shipment.items){
       let remaining=Number(line.qty)||0;
       const item=payload.items.find(x=>x.id===line.itemId);
+      if(line.restockBarcode&&wmBarcodeKey(item?.barcode||item?.code)!==line.restockBarcode)throw new Error("Barcode stok gudang asal berubah.");
       if(!item)throw new Error("Barang "+line.name+" tidak ditemukan pada cloud gudang asal.");
       const balances=payload.balances.filter(b=>b.itemId===line.itemId&&Number(b.qty)>0);
       const available=balances.reduce((n,b)=>n+Number(b.qty||0),0);
@@ -3635,6 +3803,7 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions){
     tx.set(stateRef,{version:nextVersion,payload:encoded,writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
     tx.set(doc(firestore,"departments",fromId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
     tx.set(transferRef,{...shipment,fromDepartmentId:fromId,toDepartmentId:toId,status:"Menunggu pengecekan",createdAt:shipment.createdAt||new Date().toISOString(),updatedAt:serverTimestamp()});
+    if(requestRef)tx.update(requestRef,{status:"SHIPPED",transferId:shipment.id,shippedAt:serverTimestamp()});
     return {payload,version:nextVersion};
   });
   wmCloudSyncState.baseVersion=result.version;wmCloudSyncState.pending=false;
@@ -3661,7 +3830,8 @@ async function wmReceiveInterwarehouseTransfer(transferId,receiveItems,receiveNo
       const good=Number(received.good)||0,damaged=Number(received.damaged)||0,short=Number(received.short)||0;
       if(good<0||damaged<0||short<0||good+damaged+short!==Number(line.qty))throw new Error("Jumlah baik, rusak, dan kurang harus sama dengan jumlah dikirim.");
       if(good>0){
-        let item=payload.items.find(x=>x.id===line.itemId)||payload.items.find(x=>String(x.code||"").toUpperCase()===String(line.code||"").toUpperCase());
+        let item=findReceivingItem(line,payload);
+        if(!item&&line.restockBarcode)throw new Error("Barang permintaan tidak ditemukan atau satuannya berubah.");
         if(!item){item={id:line.itemId,code:line.code,name:line.name,unit:line.unit||"pcs",photo:line.photo||""};payload.items.push(item)}
         const racks=(payload.balances||[]).filter(balance=>balance.itemId===item.id&&Number(balance.qty)>0);
         const locationId=racks[0]?.locationId||locationByItem[line.itemId];
@@ -3726,7 +3896,7 @@ async function wmCreateShortageFollowup(originalId,additionalNote=""){
    const available=balances.reduce((n,b)=>n+Number(b.qty||0),0);
    if(available<remain)throw new Error("Stok "+line.name+" tidak cukup. Tersedia "+available+".");
    balances.forEach(b=>{if(remain>0){const take=Math.min(remain,Number(b.qty)||0);b.qty-=take;remain-=take}});
-   followItems.push({itemId:item.id,code:item.code||line.code,name:item.name||line.name,unit:item.unit||line.unit||"pcs",qty:Number(line.short),good:Number(line.short),damaged:0,short:0,photo:item.photo||line.photo||""});
+   followItems.push({itemId:item.id,code:item.code||line.code,name:item.name||line.name,unit:item.unit||line.unit||"pcs",qty:Number(line.short),good:Number(line.short),damaged:0,short:0,photo:item.photo||line.photo||"",...(line.restockBarcode?{restockBarcode:line.restockBarcode}:{})});
    out.push({...wmTransactionActor(),id:uid(),type:"out",itemId:item.id,qty:Number(line.short),stockAfter:payload.balances.filter(b=>b.itemId===item.id).reduce((n,b)=>n+Number(b.qty||0),0),from:"Pengiriman susulan ke "+original.to,to:"",date:new Date().toISOString(),note:"Susulan untuk "+originalId});
   }
   payload.transactions=[...(payload.transactions||[]),...out];
