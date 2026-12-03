@@ -1,0 +1,72 @@
+    function canDispatchRestock(sourceId) {
+      let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return isApprovedEmployee() && profile.departmentId == sourceId
+        && (profile.adminPermissions.hasAny(["shipping"])
+          || profile.adminPermissions.hasAll(["shipping.create", "shipping.dispatch"]));
+    }
+
+    function validWarehouseRestock(key) {
+      let data = request.resource.data;
+      let limit = get(/databases/$(database)/documents/departments/$(data.destinationId)/stockMinimums/$(data.limitKey)).data;
+      return data.keys().hasOnly(["destinationId", "sourceId", "itemId", "limitKey", "code", "barcode", "sourceCode", "name",
+          "unit", "stock", "minimum", "quantity", "status", "requestedBy", "requestedAt"])
+        && data.destinationId is string && data.sourceId is string && data.limitKey is string
+        && key == data.destinationId + "!" + data.limitKey
+        && data.sourceId != data.destinationId
+        && (isSuperAdmin() || canRequestStock(data.destinationId))
+        && selectedDepartmentIsActive(data.destinationId) && selectedDepartmentIsActive(data.sourceId)
+        && data.itemId == limit.itemId && data.minimum == limit.minimum
+        && data.code is string && data.code.size() > 0 && data.code.size() <= 180
+        && data.barcode is string && data.barcode.size() > 0 && data.barcode.size() <= 180
+        && data.sourceCode is string && data.sourceCode.size() > 0 && data.sourceCode.size() <= 180
+        && data.name is string && data.name.size() <= 300
+        && data.unit is string && data.unit.size() <= 40
+        && (data.stock is int || data.stock is float) && data.stock >= 0 && data.stock <= data.minimum
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 1000000001
+        && data.quantity >= data.minimum - data.stock + 1
+        && data.quantity < data.minimum - data.stock + 2
+        && data.status == "PENDING" && data.requestedBy == request.auth.uid && data.requestedAt == request.time;
+    }
+
+    function restockTransferCompleted(data) {
+      let transfer = get(/databases/$(database)/documents/interwarehouseTransfers/$(data.transferId)).data;
+      return transfer.toDepartmentId == data.destinationId
+        && transfer.fromDepartmentId == data.sourceId
+        && transfer.status in ["Diterima selesai", "Selesai - barang habis dikembalikan"];
+    }
+
+    function validRestockDispatch() {
+      let current = resource.data;
+      let updated = request.resource.data;
+      let transfer = getAfter(/databases/$(database)/documents/interwarehouseTransfers/$(updated.transferId)).data;
+      return (isSuperAdmin() || canDispatchRestock(current.sourceId))
+        && current.status == "PENDING" && updated.status == "SHIPPED"
+        && updated.transferId is string && updated.shippedAt == request.time
+        && updated.diff(current).affectedKeys().hasOnly(["status", "transferId", "shippedAt"])
+        && !exists(/databases/$(database)/documents/interwarehouseTransfers/$(updated.transferId))
+        && transfer.fromDepartmentId == current.sourceId
+        && transfer.toDepartmentId == current.destinationId
+        && transfer.status == "Menunggu pengecekan"
+        && transfer.items.size() == 1
+        && transfer.items[0].code == current.sourceCode
+        && transfer.items[0].restockBarcode == current.barcode
+        && transfer.items[0].unit == current.unit
+        && transfer.items[0].qty is int && transfer.items[0].qty > 0
+        && transfer.items[0].qty <= current.quantity;
+    }
+
+    // Insert inside match /databases/{database}/documents, alongside the stock minimum rules.
+    match /warehouseRestockRequests/{key} {
+      allow get: if isSuperAdmin() || (request.auth != null &&
+        ((resource == null && isApprovedEmployee())
+          || canRequestStock(resource.data.destinationId)
+          || canDispatchRestock(resource.data.sourceId)));
+      allow list: if isSuperAdmin() || (request.auth != null &&
+        (canRequestStock(resource.data.destinationId) || canDispatchRestock(resource.data.sourceId)));
+      allow create: if request.auth != null && validWarehouseRestock(key);
+      allow update: if request.auth != null &&
+        ((resource.data.status == "SHIPPED" && resource.data.destinationId == request.resource.data.destinationId
+            && resource.data.itemId == request.resource.data.itemId
+            && restockTransferCompleted(resource.data) && validWarehouseRestock(key))
+          || validRestockDispatch());
+    }
