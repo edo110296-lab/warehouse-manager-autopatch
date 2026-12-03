@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.28",
-  "to_version": "1.4.10.29",
+  "from_version": "1.4.10.29",
+  "to_version": "1.4.10.30",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Tahap hitung awal semua lemari, recheck sebelum adjust, reset detail, dan View Stock Opname.",
+  "patch_scope": "Nomor kiriman awal dan notifikasi untuk pengiriman susulan.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "45552abffad599e179681c6f8c42529bd90208d7889d2d90bd47d5e41f69e08a",
-    "public/sw.js": "977ee6b9e9e1c1ef181cbe30f9c30a3329a6b3aaa13a64ca96c59dcdd9a6efb0"
+    "public/index.html": "6a3a4d1699522523e1444bed32fb14fddf0a7f9ab7d89f277affbb23953d02bf",
+    "public/sw.js": "e31c1c2b59f8109a400a841ca62a058086e352cbcedeb02c2cfac4b20388cef9"
   },
   "release_sha256": {
-    "public/index.html": "45552abffad599e179681c6f8c42529bd90208d7889d2d90bd47d5e41f69e08a",
-    "public/sw.js": "977ee6b9e9e1c1ef181cbe30f9c30a3329a6b3aaa13a64ca96c59dcdd9a6efb0"
+    "public/index.html": "6a3a4d1699522523e1444bed32fb14fddf0a7f9ab7d89f277affbb23953d02bf",
+    "public/sw.js": "e31c1c2b59f8109a400a841ca62a058086e352cbcedeb02c2cfac4b20388cef9"
   },
   "validation_status": {
     "production": "Menunggu deploy."
@@ -36,5 +36,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Izin grup yang sudah tersedia digunakan untuk Stock Opname."
+  "security_note": "Memakai izin pengiriman dan penerimaan yang sudah berlaku."
 }
