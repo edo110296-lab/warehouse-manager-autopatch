@@ -1,16 +1,16 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.23",
-  "to_version": "1.4.10.24",
+  "from_version": "1.4.10.24",
+  "to_version": "1.4.10.25",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Delegasi pengaturan stok minimum per gudang melalui izin grup Admin Gudang.",
+  "patch_scope": "Izin stok minimum mengikuti grup aktif anggota di gudangnya.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
     ".github/workflows/firebase-hosting-production.yml",
-    "patches/partial-updates/1.4.10.24.firestore.rules.fragment"
+    "patches/partial-updates/1.4.10.25.firestore.rules.fragment"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
@@ -21,12 +21,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "5b1ec68c18fcd5eff6f8fabcf8c10d47f0bf7450702d6e94316f0fbb44599bd4",
-    "public/sw.js": "9c47cdc193dde3cc726dc9becc130f581b519861b4cc267a9353b24f99e8f197"
+    "public/index.html": "4c49704f3e7fd1406774b2927cbb136aa7ab7906a2c377d9771d3b627dd59a9d",
+    "public/sw.js": "ee6f061fd2545aca54a80aeb1c69fcc938a211a679521c9014294d36819f983b"
   },
   "release_sha256": {
-    "public/index.html": "5b1ec68c18fcd5eff6f8fabcf8c10d47f0bf7450702d6e94316f0fbb44599bd4",
-    "public/sw.js": "9c47cdc193dde3cc726dc9becc130f581b519861b4cc267a9353b24f99e8f197"
+    "public/index.html": "4c49704f3e7fd1406774b2927cbb136aa7ab7906a2c377d9771d3b627dd59a9d",
+    "public/sw.js": "ee6f061fd2545aca54a80aeb1c69fcc938a211a679521c9014294d36819f983b"
   },
   "validation_status": {
     "production": "Menunggu deployment."
@@ -37,5 +37,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Publikasikan aturan stockMinimums bersama patch ini. Izin konfigurasi harus diberikan secara eksplisit."
+  "security_note": "Anggota hanya dapat membaca definisi grupnya sendiri. Stok minimum wajib mengikuti departemen akun."
 }
