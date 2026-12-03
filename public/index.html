@@ -218,7 +218,7 @@
 .wm-auth-brand .wm-login-apk{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:3px 9px!important;border:1px solid #1769aa!important;border-radius:999px!important;background:#fff!important;color:#1769aa!important;box-shadow:none!important;font:700 10px/1.4 'DM Sans',system-ui,sans-serif!important;cursor:not-allowed!important;opacity:.58}
 .wm-auth-brand .wm-login-apk:disabled{background:#f5f8fb!important;color:#6e8498!important;border-color:#cbd8e3!important;opacity:1}
 </style>
-  <title>Warehouse Manager – Offline Preview</title>
+  <title>Warehouse Manager</title>
 
 <style id="ship-compact-v226">
 /* Compact multi-item shipment rows */
@@ -825,7 +825,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       </section>
 
       <section class="view" id="shipping">
-        <div class="page-heading"><div><div class="eyebrow">PENGIRIMAN ANTAR-GUDANG</div><h1>Pengiriman barang</h1><p>Kirim barang dari gudang aktif ke gudang tujuan berdasarkan stok yang tersedia.</p></div><span class="mode-badge"><i></i> Offline · perangkat ini</span></div>
+        <div class="page-heading"><div><div class="eyebrow">PENGIRIMAN ANTAR-GUDANG</div><h1>Pengiriman barang</h1><p>Kirim barang dari gudang aktif ke gudang tujuan berdasarkan stok yang tersedia.</p></div><span class="mode-badge" data-wm-cloud-mode><i aria-hidden="true"></i> <span>Cloud belum tersambung</span></span></div>
         <section class="surface ship-form">
           <div class="section-heading"><div><h2>Buat pengiriman baru</h2><p>Stok gudang asal langsung dikurangi saat pengiriman dibuat.</p></div></div>
           <div class="form-grid">
@@ -846,7 +846,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       </section>
 
       <section class="view" id="receiving">
-        <div class="page-heading"><div><div class="eyebrow">PENGIRIMAN ANTAR-GUDANG</div><h1>Penerimaan barang</h1><p>Periksa kiriman yang benar-benar ditujukan ke gudang aktif.</p></div><span class="mode-badge"><i></i> Offline · perangkat ini</span></div>
+        <div class="page-heading"><div><div class="eyebrow">PENGIRIMAN ANTAR-GUDANG</div><h1>Penerimaan barang</h1><p>Periksa kiriman yang benar-benar ditujukan ke gudang aktif.</p></div><span class="mode-badge" data-wm-cloud-mode><i aria-hidden="true"></i> <span>Cloud belum tersambung</span></span></div>
         <div class="stats-grid receiving-stats">
           <article class="stat-card"><div class="stat-top"><span>Menunggu pengecekan</span><span class="stat-icon amber">📦</span></div><strong id="recvPending">0</strong><small>Pengiriman perlu diperiksa</small></article>
           <article class="stat-card"><div class="stat-top"><span>Proses tindak lanjut</span><span class="stat-icon blue">↻</span></div><strong id="recvFollowCount">0</strong><small>Ada selisih / kerusakan</small></article>
@@ -3136,7 +3136,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.30";
+const WM_APP_VERSION = "1.4.10.31";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3868,12 +3868,26 @@ document.getElementById("wmAdminCenterBack")?.addEventListener("click",()=>showV
 // Konflik ditolak (bukan ditimpa diam-diam); ukuran dokumen dibatasi agar tidak mendekati limit Firestore.
 let wmCloudSyncState={active:false,departmentId:null,ref:null,baseVersion:0,writerId:crypto.randomUUID?crypto.randomUUID():`client-${Date.now()}-${Math.random()}`,pending:false,conflict:false,timer:null,unsubscribe:null};
 function wmStockViewPayload(payload){return {locations:payload.locations||[],items:payload.items||[],balances:payload.balances||[]};}
-function wmCloudStatus(message,isError=false){const el=document.getElementById("syncState");if(el)el.innerHTML=`<i></i> ${message}`;if(isError)console.warn("Warehouse cloud sync:",message)}
+let wmCloudStatusError=false;
+function wmRenderCloudMode(){
+  const label=!navigator.onLine?"Offline":!wmCloudSyncState.active?"Cloud belum tersambung":wmCloudStatusError?"Koneksi cloud bermasalah":"Online";
+  document.querySelectorAll("[data-wm-cloud-mode] > span").forEach(el=>{el.textContent=label});
+}
+function wmCloudStatus(message,isError=false){
+  const el=document.getElementById("syncState");
+  if(el)el.innerHTML=`<i></i> ${message}`;
+  wmCloudStatusError=isError;
+  wmRenderCloudMode();
+  if(isError)console.warn("Warehouse cloud sync:",message);
+}
+window.addEventListener("online",wmRenderCloudMode);
+window.addEventListener("offline",wmRenderCloudMode);
 async function wmStartCloudSync(departmentId){
   if(!departmentId)throw new Error("ID gudang tidak tersedia untuk sinkronisasi.");
   if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();
   const ref=doc(firestore,"departments",departmentId,"cloudState","current");
   wmCloudSyncState={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false};
+  wmRenderCloudMode();
   const stockViewRef=doc(firestore,"departments",departmentId,"stockView","current");
   const writerId=wmCloudSyncState.writerId;
   const initial=await runTransaction(firestore,async tx=>{
@@ -4272,7 +4286,7 @@ function wmStartCrossStockCloudReaders(departments){
   });
 }
 window.wmStartCrossStockCloudReaders=wmStartCrossStockCloudReaders;
-window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;clearTimeout(wmCloudSyncState.timer)}};
+window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;wmRenderCloudMode();clearTimeout(wmCloudSyncState.timer)}};
 window.wmOpenAdminWarehouse=async function(departmentId,departmentName){
  if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession||!auth.currentUser)throw new Error("Hanya Admin Utama yang dapat membuka gudang.");if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi gudang sebelumnya selesai sebelum berpindah.");
  const fresh=await getDoc(doc(firestore,"departments",departmentId));if(!fresh.exists()||fresh.data().status!=="ACTIVE")throw new Error("Departemen tidak aktif atau sudah dihapus dari Firebase.");const name=String(fresh.data().name||"").trim();if(!name||name!==String(departmentName||"").trim())throw new Error("Nama departemen berubah. Muat ulang daftar gudang.");
