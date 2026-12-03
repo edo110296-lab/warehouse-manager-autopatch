@@ -3057,7 +3057,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.24";
+const WM_APP_VERSION = "1.4.10.25";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3093,7 +3093,7 @@ const WM_PERMISSION_FIELDS = [
 const WM_PERMISSION_MODULES = [
   {id:"dashboard",label:"Ringkasan",view:"dashboard",actions:[["view","Lihat ringkasan",[]],["quick.scan","Akses cepat · Scan inventaris",[]],["quick.item","Akses cepat · Daftarkan barang",WM_PERMISSION_FIELDS],["quick.transaction","Akses cepat · Catat pergerakan",[]],["quick.receive","Akses cepat · Penerimaan barang",[]]]},
   {id:"inventory",label:"Barang & Lokasi · Inventaris",view:"inventory",actions:[["view","Lihat daftar barang",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Edit barang",WM_PERMISSION_FIELDS],["item.delete","Hapus barang",[]],["item.view","Lihat foto, barcode & detail barang",[]],["catalog.select","Pilih dari katalog bersama",[]]]},
-  {id:"stockMinimum",label:"Stok Minimum",view:"dashboard",actions:[["view","Lihat peringatan stok minimum",[]],["request","Ajukan penambahan stok",[]],["manage","Kelola permintaan gudang sendiri (Admin Gudang)",[]],["configure","Atur Batas Minimum (Admin Gudang)",[]]]},
+  {id:"stockMinimum",label:"Stok Minimum",view:"dashboard",actions:[["view","Lihat peringatan stok minimum",[]],["request","Ajukan penambahan stok",[]],["manage","Kelola permintaan gudang sendiri (Admin Gudang)",[]],["configure","Atur Batas Minimum",[]]]},
   {id:"crossStock",label:"Cek stok antar-gudang",view:"crossStock",actions:[["view","Lihat stok gudang lain",[]],["filter","Cari dan filter gudang/barang",[]],["scan","Scan barcode barang",[]],["export","Ekspor stok lintas gudang",[]]]},
   {id:"scan",label:"Scan Inventaris",view:"scan",actions:[["view","Buka pemindai inventaris",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Ubah data barang",WM_PERMISSION_FIELDS],["scan.camera","Aktifkan kamera dan scan kode",[]],["scan.upload","Unggah foto barcode",[]],["item.search","Cari kode / barcode",[]],["item.view","Lihat foto, barcode & detail",[]]]},
   {id:"locations",label:"Lokasi gudang",view:"locations",actions:[["view","Lihat lokasi gudang",[]],["location.create","Tambah gudang / lemari / rak",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.edit","Ubah lokasi",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.delete","Hapus lokasi",[]],["stock.view","Lihat stok per lokasi",[]]]},
@@ -3191,6 +3191,7 @@ function wmWatchAccessContext(uid,departmentId,groupId,departmentName,groupStatu
       current.invalidReason=reason;
       current.verifiedAt=0;
       window.wmAccessContext=current;
+      window.wmRenderStockMinimum?.();
       showToast("Izin operasional berubah atau tidak dapat diverifikasi. Muat ulang sesi sebelum melanjutkan.");
     }
   };
@@ -3204,6 +3205,17 @@ function wmWatchAccessContext(uid,departmentId,groupId,departmentName,groupStatu
       invalidate("account-permission-snapshot-changed");
     }
   },()=>invalidate("account-profile-unavailable")));
+  const updateMinimumGrant=allowed=>{
+    const current=window.wmAccessContext;
+    if(current?.uid!==uid||current.groupId!==groupId||current.invalidReason||current.minimumGroupGrant===allowed)return;
+    current.minimumGroupGrant=allowed;
+    window.wmRenderStockMinimum?.();
+  };
+  wmAccessUnsubscribers.push(onSnapshot(doc(firestore,"adminGroups",groupId),{includeMetadataChanges:true},snap=>{
+    const group=snap.data();
+    updateMinimumGrant(!snap.metadata.fromCache&&group?.status==="ACTIVE"&&
+      Array.isArray(group.permissions)&&group.permissions.includes("stockMinimum.configure"));
+  },()=>updateMinimumGrant(false)));
   wmAccessUnsubscribers.push(onSnapshot(doc(firestore,"departments",departmentId),snap=>{
     if(!snap.exists()||snap.data().status!=="ACTIVE"||(departmentName&&snap.data().name!==departmentName)) invalidate("department-access-changed");
   },()=>invalidate("department-access-unavailable")));
@@ -3255,8 +3267,8 @@ function wmMinimumAccess(){
   const account=window.wmAccessContext;
   const department=window.wmCloudDepartmentId;
   if(!account||!department||!auth.currentUser||!window.wmCanAccessDepartment(department))return null;
-  const configure=account.role==="SUPER_ADMIN" || (account.role==="ADMIN_GUDANG"
-    && account.permissions?.includes("stockMinimum.configure") && window.wmHasPermission("stockMinimum.configure"));
+  const configure=account.role==="SUPER_ADMIN" || (account.minimumGroupGrant===true
+    && account.uid===auth.currentUser.uid && account.verifiedAt && !account.invalidReason && navigator.onLine);
   const viewPermission=window.wmHasPermission("stockMinimum.view");
   const view=configure||viewPermission;
   const request=viewPermission&&window.wmHasPermission("stockMinimum.request");
