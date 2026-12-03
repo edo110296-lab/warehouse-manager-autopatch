@@ -1,0 +1,32 @@
+    function canConfigureStockMinimum(departmentId) {
+      let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let group = get(/databases/$(database)/documents/adminGroups/$(profile.adminGroupId)).data;
+      return isApprovedEmployee() && profile.departmentId == departmentId
+        && group.status == "ACTIVE" && group.permissions is list
+        && group.permissions.hasAny(["stockMinimum.configure"]);
+    }
+
+    function validStockMinimumSetting() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(["itemId", "minimum", "updatedBy", "updatedAt"])
+        && data.itemId is string && data.itemId.size() > 0 && data.itemId.size() <= 512
+        && data.minimum is int && data.minimum >= 0 && data.minimum <= 1000000000
+        && data.updatedBy == request.auth.uid && data.updatedAt == request.time;
+    }
+
+    match /departments/{departmentId}/stockMinimums/{itemKey} {
+      allow read: if isSuperAdmin() || (request.auth != null
+        && (canUseStockMinimum(departmentId, "stockMinimum.view") || canConfigureStockMinimum(departmentId)));
+      allow create: if isSuperAdmin() || (request.auth != null
+        && canConfigureStockMinimum(departmentId) && validStockMinimumSetting());
+      allow update: if isSuperAdmin() || (request.auth != null
+        && canConfigureStockMinimum(departmentId) && validStockMinimumSetting()
+        && request.resource.data.itemId == resource.data.itemId);
+      allow delete: if isSuperAdmin() || (request.auth != null && canConfigureStockMinimum(departmentId));
+    }
+
+    // Members may read the definition of their assigned group only.
+    match /adminGroups/{groupId} {
+      allow get: if isApprovedEmployee()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.adminGroupId == groupId;
+    }
