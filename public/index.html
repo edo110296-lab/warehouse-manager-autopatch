@@ -437,6 +437,35 @@
 #wmApprovalHistoryRows .wm-approval-status{display:inline-flex;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:700}
 #wmApprovalHistoryRows .wm-approval-approved{background:#e5f6ef;color:#16734c}
 #wmApprovalHistoryRows .wm-approval-rejected{background:#fff0ef;color:#a33b32}
+#employeeApprovals .surface{min-width:0}
+#employeeApprovals .section-heading{flex-wrap:wrap;align-items:flex-start}
+#employeeApprovals .section-heading h2{font-size:15px}
+#employeeApprovals .section-heading p{line-height:1.5}
+#employeeApprovals .wm-approval-table-wrap{min-width:0;container-type:inline-size}
+#employeeApprovals .wm-approval-table{width:100%;table-layout:fixed;white-space:normal}
+#employeeApprovals .wm-approval-table th,#employeeApprovals .wm-approval-table td{overflow-wrap:anywhere;vertical-align:top}
+#employeeApprovals .wm-approval-table th{font-size:10px}
+#employeeApprovals .wm-approval-table td{font-size:12px;line-height:1.45}
+#employeeApprovals .wm-approval-pending th:nth-child(3){width:22%}
+#employeeApprovals .wm-approval-pending th:last-child{width:145px}
+#employeeApprovals .wm-approval-actions{min-width:0}
+#employeeApprovals .wm-approval-actions button{min-height:36px;margin:0;white-space:nowrap}
+#employeeApprovals .wm-approval-table td[colspan]{text-align:center;color:#53677b}
+@container (max-width:650px){
+  #employeeApprovals .wm-approval-table,#employeeApprovals .wm-approval-table tbody{display:block}
+  #employeeApprovals .wm-approval-table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+  #employeeApprovals .wm-approval-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:13px;border:1px solid #e2eaf1;border-radius:10px;background:#fafcfe}
+  #employeeApprovals .wm-approval-table tbody tr+tr{margin-top:10px}
+  #employeeApprovals .wm-approval-table tbody td{display:block;min-width:0;padding:0;border:0;font-size:13px}
+  #employeeApprovals .wm-approval-table td[data-label]::before{content:attr(data-label);display:block;margin-bottom:3px;color:#53677b;font-size:11px;font-weight:700}
+  #employeeApprovals .wm-approval-table .wm-approval-name,
+  #employeeApprovals .wm-approval-table td[data-label="Email"],
+  #employeeApprovals .wm-approval-table td[colspan],
+  #employeeApprovals .wm-approval-action-cell{grid-column:1/-1}
+  #employeeApprovals .wm-approval-name{font-size:14px}
+  #employeeApprovals .wm-approval-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:2px}
+  #employeeApprovals .wm-approval-actions button{min-height:44px}
+}
 #wmPendingEmployeeCount{margin-left:6px}
 </style>
 
@@ -948,23 +977,23 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   </div>
   <section class="surface">
     <div class="section-heading">
-      <div><h2>Permintaan menunggu persetujuan</h2><p>Akun berstatus PENDING belum dapat menggunakan ruang kerja.</p></div>
+      <div><h2 id="wmApprovalPendingHeading">Permintaan menunggu persetujuan</h2><p>Akun berstatus PENDING belum dapat menggunakan ruang kerja.</p></div>
       <button class="button button-secondary" id="wmApprovalRefresh" type="button">↻ Muat ulang</button>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Nama karyawan</th><th>NIK</th><th>Email</th><th>Departemen</th><th>Tanggal daftar</th><th>Tindakan</th></tr></thead>
-        <tbody id="wmApprovalRows"><tr><td colspan="6">Memuat permintaan…</td></tr></tbody>
+    <div class="wm-approval-table-wrap">
+      <table class="wm-approval-table wm-approval-pending" role="table" aria-labelledby="wmApprovalPendingHeading">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Nama karyawan</th><th scope="col">NIK</th><th scope="col">Email</th><th scope="col">Departemen</th><th scope="col">Tanggal daftar</th><th scope="col">Tindakan</th></tr></thead>
+        <tbody id="wmApprovalRows" role="rowgroup"><tr><td colspan="6">Memuat permintaan…</td></tr></tbody>
       </table>
     </div>
     <p id="wmApprovalMessage" class="field-hint" style="margin-top:12px" role="status"></p>
   </section>
   <section class="surface" style="margin-top:16px">
-    <div class="section-heading"><div><h2>Riwayat keputusan</h2><p>Pendaftaran yang sudah disetujui atau ditolak.</p></div></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Nama karyawan</th><th>NIK</th><th>Departemen</th><th>Status</th><th>Diputuskan</th></tr></thead>
-        <tbody id="wmApprovalHistoryRows"><tr><td colspan="5">Memuat riwayat…</td></tr></tbody>
+    <div class="section-heading"><div><h2 id="wmApprovalHistoryHeading">Riwayat keputusan</h2><p>Pendaftaran yang sudah disetujui atau ditolak.</p></div></div>
+    <div class="wm-approval-table-wrap">
+      <table class="wm-approval-table" role="table" aria-labelledby="wmApprovalHistoryHeading">
+        <thead role="rowgroup"><tr role="row"><th scope="col">Nama karyawan</th><th scope="col">NIK</th><th scope="col">Departemen</th><th scope="col">Status</th><th scope="col">Diputuskan</th></tr></thead>
+        <tbody id="wmApprovalHistoryRows" role="rowgroup"><tr><td colspan="5">Memuat riwayat…</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -3065,7 +3094,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.26";
+const WM_APP_VERSION = "1.4.10.27";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4617,13 +4646,13 @@ function wmRenderApprovalTables() {
   if (!pending.length) {
     wmApprovalRows.innerHTML='<tr><td colspan="6">Tidak ada pendaftaran yang menunggu persetujuan.</td></tr>';
   } else {
-    wmApprovalRows.innerHTML=pending.map(item=>`<tr>
-      <td><strong>${wmApprovalEscape(item.fullName||"—")}</strong></td>
-      <td>${wmApprovalEscape(item.nik||"—")}</td>
-      <td>${wmApprovalEscape(item.email||"—")}</td>
-      <td>${wmApprovalEscape(item.departmentName||"—")}</td>
-      <td>${wmApprovalDate(item.createdAt)}</td>
-      <td><div class="wm-approval-actions">
+    wmApprovalRows.innerHTML=pending.map(item=>`<tr role="row">
+      <td role="cell" class="wm-approval-name"><strong>${wmApprovalEscape(item.fullName||"—")}</strong></td>
+      <td role="cell" data-label="NIK">${wmApprovalEscape(item.nik||"—")}</td>
+      <td role="cell" data-label="Email">${wmApprovalEscape(item.email||"—")}</td>
+      <td role="cell" data-label="Departemen">${wmApprovalEscape(item.departmentName||"—")}</td>
+      <td role="cell" data-label="Tanggal daftar">${wmApprovalDate(item.createdAt)}</td>
+      <td role="cell" class="wm-approval-action-cell"><div class="wm-approval-actions">
         <button type="button" data-approval-action="approve" data-approval-uid="${wmApprovalEscape(item.id)}">Setujui</button>
         <button type="button" data-approval-action="reject" data-approval-uid="${wmApprovalEscape(item.id)}">Tolak</button>
       </div></td>
@@ -4635,12 +4664,12 @@ function wmRenderApprovalTables() {
     wmApprovalHistoryRows.innerHTML=history.map(item=>{
       const approved=item.status==="APPROVED";
       const decidedAt=approved?item.approvedAt:item.rejectedAt;
-      return `<tr>
-        <td><strong>${wmApprovalEscape(item.fullName||"—")}</strong></td>
-        <td>${wmApprovalEscape(item.nik||"—")}</td>
-        <td>${wmApprovalEscape(item.departmentName||"—")}</td>
-        <td><span class="wm-approval-status ${approved?"wm-approval-approved":"wm-approval-rejected"}">${approved?"Disetujui":"Ditolak"}</span></td>
-        <td>${wmApprovalDate(decidedAt)}</td>
+      return `<tr role="row">
+        <td role="cell" class="wm-approval-name"><strong>${wmApprovalEscape(item.fullName||"—")}</strong></td>
+        <td role="cell" data-label="NIK">${wmApprovalEscape(item.nik||"—")}</td>
+        <td role="cell" data-label="Departemen">${wmApprovalEscape(item.departmentName||"—")}</td>
+        <td role="cell" data-label="Status"><span class="wm-approval-status ${approved?"wm-approval-approved":"wm-approval-rejected"}">${approved?"Disetujui":"Ditolak"}</span></td>
+        <td role="cell" data-label="Diputuskan">${wmApprovalDate(decidedAt)}</td>
       </tr>`;
     }).join("");
   }
@@ -4648,7 +4677,7 @@ function wmRenderApprovalTables() {
 async function wmLoadEmployeeApprovals() {
   if (!wmEmployeeApprovalReady || !(await wmIsAdminUser(auth.currentUser))) {
     wmApprovalRows.innerHTML='<tr><td colspan="6">Akses Admin Utama diperlukan.</td></tr>';
-    wmApprovalHistoryRows.innerHTML='<tr><td colspan="4">Akses Admin Utama diperlukan.</td></tr>';
+    wmApprovalHistoryRows.innerHTML='<tr><td colspan="5">Akses Admin Utama diperlukan.</td></tr>';
     return;
   }
   wmApprovalRows.innerHTML='<tr><td colspan="6">Memuat permintaan…</td></tr>';
