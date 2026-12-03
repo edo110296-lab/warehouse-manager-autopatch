@@ -731,7 +731,8 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <div id="wmMonitorMinimumCamera" hidden><video id="wmMonitorMinimumVideo" playsinline muted style="width:min(100%,360px);display:block"></video><button class="button button-secondary" type="button" id="wmMonitorStopMinimumScan">Tutup kamera</button></div>
   <p id="wmMonitorMinimumStatus" role="status"></p>
   <div id="wmMonitorMinimumPreview" hidden></div>
-  <div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Daftar stok minimum"><table><thead><tr><th>KODE</th><th>BARANG</th><th>STOK</th><th>MINIMUM</th><th>STATUS</th><th>MEDIA</th></tr></thead><tbody id="wmMonitorMinimumRows"></tbody></table></div>
+  <h4>Notifikasi stok minimum</h4>
+  <div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Notifikasi stok minimum"><table><thead><tr><th>KODE</th><th>BARANG</th><th>STOK</th><th>MINIMUM</th><th>STATUS</th><th>MEDIA</th></tr></thead><tbody id="wmMonitorMinimumRows"></tbody></table></div>
 </section>
 <section class="surface" style="margin-top:16px">
   <h3>Jadwal Stock Opname</h3>
@@ -3204,7 +3205,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.37";
+const WM_APP_VERSION = "1.4.10.38";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -5202,12 +5203,12 @@ function wmRenderMonitorExtras(){
  const payload=wmAdminMonitorData.get(selected)?.payload;
  const totals=new Map();
  for(const balance of payload?.balances||[])totals.set(balance.itemId,(totals.get(balance.itemId)||0)+Number(balance.qty||0));
- const items=wmMonitorMinimumItems().map(item=>{const qty=totals.get(item.id)||0,minimum=minimums[item.id];return {item,qty,minimum,status:qty===0?'Stok habis':minimum!=null&&qty<=minimum?'Capai batas minimum':'—'}}).sort((a,b)=>a.qty-b.qty);
+ const items=wmMonitorMinimumItems().map(item=>{const qty=totals.get(item.id)||0,minimum=minimums[item.id];return {item,qty,minimum,status:qty===0?'Stok habis':'Capai batas minimum'}}).filter(({qty,minimum})=>Number.isFinite(minimum)&&qty<=minimum).sort((a,b)=>a.qty-b.qty);
  const warehouse=(window.wmActiveDepartments||[]).find(dep=>dep.id===selected)?.name||'';
  wmMonitorMinimumExport=items.map(({item,qty,minimum,status})=>[warehouse,item.code||item.barcode||'',item.name,wmMonitorItemRacks(payload,item.id).join(' · '),qty,minimum??'',item.unit||'pcs',status]);
  wmMon('wmMonitorMinimumExcel').disabled=!items.length;
  wmMonitorPreviewItem();
- wmMon('wmMonitorMinimumRows').innerHTML=items.map(({item,qty,minimum,status})=>`<tr><td>${e(item.code)}</td><td>${e(item.name)}</td><td>${e(qty)} ${e(item.unit||'pcs')}</td><td>${e(minimum??'—')}</td><td>${e(status)}</td><td><button class="button button-secondary" type="button" data-monitor-item="${e(item.id)}">View</button></td></tr>`).join('')||'<tr><td colspan="6">Belum ada barang yang dapat ditampilkan.</td></tr>';
+ wmMon('wmMonitorMinimumRows').innerHTML=items.map(({item,qty,minimum,status})=>`<tr><td>${e(item.code)}</td><td>${e(item.name)}</td><td>${e(qty)} ${e(item.unit||'pcs')}</td><td>${e(minimum??'—')}</td><td>${e(status)}</td><td><button class="button button-secondary" type="button" data-monitor-item="${e(item.id)}">View</button></td></tr>`).join('')||'<tr><td colspan="6">Tidak ada barang yang mencapai batas minimum.</td></tr>';
  wmMonitorCabinetOptions();
  const depts=window.wmActiveDepartments||[];
  const schedules=depts.flatMap(dep=>(wmAdminMonitorData.get(dep.id)?.payload?.stockOpnames||[]).filter(op=>op.status!=='CLOSED').map(op=>({dep,op})));
