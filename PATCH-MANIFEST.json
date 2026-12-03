@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.27",
-  "to_version": "1.4.10.28",
+  "from_version": "1.4.10.28",
+  "to_version": "1.4.10.29",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Jabatan karyawan dan identitas profil karyawan.",
+  "patch_scope": "Tahap hitung awal semua lemari, recheck sebelum adjust, reset detail, dan View Stock Opname.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "306665667f87636712ddfcc0f781b2e28ff094089c12bf79378806db7e6e510f",
-    "public/sw.js": "e19d80d6b6dd6346b3e1e3c637943df9d525c9b3bb554a00bcadc55653518973"
+    "public/index.html": "45552abffad599e179681c6f8c42529bd90208d7889d2d90bd47d5e41f69e08a",
+    "public/sw.js": "977ee6b9e9e1c1ef181cbe30f9c30a3329a6b3aaa13a64ca96c59dcdd9a6efb0"
   },
   "release_sha256": {
-    "public/index.html": "306665667f87636712ddfcc0f781b2e28ff094089c12bf79378806db7e6e510f",
-    "public/sw.js": "e19d80d6b6dd6346b3e1e3c637943df9d525c9b3bb554a00bcadc55653518973"
+    "public/index.html": "45552abffad599e179681c6f8c42529bd90208d7889d2d90bd47d5e41f69e08a",
+    "public/sw.js": "977ee6b9e9e1c1ef181cbe30f9c30a3329a6b3aaa13a64ca96c59dcdd9a6efb0"
   },
   "validation_status": {
     "production": "Menunggu deploy."
@@ -36,5 +36,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Jabatan adalah metadata profil. Firestore memakai izin pembaruan akun yang sudah ada."
+  "security_note": "Izin grup yang sudah tersedia digunakan untuk Stock Opname."
 }
