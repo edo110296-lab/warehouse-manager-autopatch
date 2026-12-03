@@ -1,42 +1,42 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.21",
-  "to_version": "1.4.10.22",
+  "from_version": "1.4.10.22",
+  "to_version": "1.4.10.23",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Beranda responsif, View barang terbaru, peringatan stok minimum dan permintaan per gudang.",
+  "patch_scope": "Permintaan stok rendah otomatis, scan, Excel, dan mutasi antar gudang.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    "patches/partial-updates/1.4.10.22.json",
-    ".github/workflows/firebase-hosting-production.yml"
+    ".github/workflows/firebase-hosting-production.yml",
+    "patches/partial-updates/1.4.10.23.firestore.rules.fragment"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
     ".firebaserc",
-    "Firestore Rules",
     "existing Firestore data",
     "public/manifest.webmanifest",
     "public/icons"
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "711086f5de45654325b8a6a02e7a091b934d52c1bc88201976bbe0e95e2e6f19",
-    "public/sw.js": "7207d10e5f281b594793a70802fbdc4299be2aa1e1d0e9ab34f015bf72e53583"
+    "public/index.html": "cd7405aa2703fe4488e83268e86329a48b40e74edda9f5f40c34a3bada0c2278",
+    "public/sw.js": "d07e42251f152bf715a2b7aefe339fd0f1ecaf173c9cc5660c1b3133859f71bc"
   },
   "release_sha256": {
-    "public/index.html": "711086f5de45654325b8a6a02e7a091b934d52c1bc88201976bbe0e95e2e6f19",
-    "public/sw.js": "7207d10e5f281b594793a70802fbdc4299be2aa1e1d0e9ab34f015bf72e53583"
+    "public/index.html": "cd7405aa2703fe4488e83268e86329a48b40e74edda9f5f40c34a3bada0c2278",
+    "public/sw.js": "d07e42251f152bf715a2b7aefe339fd0f1ecaf173c9cc5660c1b3133859f71bc"
   },
   "validation_status": {
-    "production": "Pending production workflow dispatch"
+    "local": "JavaScript, Excel, dan Firestore emulator lulus.",
+    "production": "Menunggu deployment."
   },
   "guardrails": {
-    "firestore_rules_changed": false,
+    "firestore_rules_changed": true,
     "firestore_data_accessed": false,
     "git_push": true,
     "production_deployment": false
   },
-  "security_note": "Patch changes client app shell only. Firestore Rules, data, and Firebase project configuration are unchanged."
+  "security_note": "Aturan tambahan hanya mencakup koleksi warehouseRestockRequests."
 }
