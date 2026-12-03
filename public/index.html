@@ -3057,7 +3057,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.23";
+const WM_APP_VERSION = "1.4.10.24";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3093,7 +3093,7 @@ const WM_PERMISSION_FIELDS = [
 const WM_PERMISSION_MODULES = [
   {id:"dashboard",label:"Ringkasan",view:"dashboard",actions:[["view","Lihat ringkasan",[]],["quick.scan","Akses cepat · Scan inventaris",[]],["quick.item","Akses cepat · Daftarkan barang",WM_PERMISSION_FIELDS],["quick.transaction","Akses cepat · Catat pergerakan",[]],["quick.receive","Akses cepat · Penerimaan barang",[]]]},
   {id:"inventory",label:"Barang & Lokasi · Inventaris",view:"inventory",actions:[["view","Lihat daftar barang",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Edit barang",WM_PERMISSION_FIELDS],["item.delete","Hapus barang",[]],["item.view","Lihat foto, barcode & detail barang",[]],["catalog.select","Pilih dari katalog bersama",[]]]},
-  {id:"stockMinimum",label:"Stok Minimum",view:"dashboard",actions:[["view","Lihat peringatan stok minimum",[]],["request","Ajukan penambahan stok",[]],["manage","Kelola permintaan gudang sendiri (Admin Gudang)",[]]]},
+  {id:"stockMinimum",label:"Stok Minimum",view:"dashboard",actions:[["view","Lihat peringatan stok minimum",[]],["request","Ajukan penambahan stok",[]],["manage","Kelola permintaan gudang sendiri (Admin Gudang)",[]],["configure","Atur Batas Minimum (Admin Gudang)",[]]]},
   {id:"crossStock",label:"Cek stok antar-gudang",view:"crossStock",actions:[["view","Lihat stok gudang lain",[]],["filter","Cari dan filter gudang/barang",[]],["scan","Scan barcode barang",[]],["export","Ekspor stok lintas gudang",[]]]},
   {id:"scan",label:"Scan Inventaris",view:"scan",actions:[["view","Buka pemindai inventaris",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Ubah data barang",WM_PERMISSION_FIELDS],["scan.camera","Aktifkan kamera dan scan kode",[]],["scan.upload","Unggah foto barcode",[]],["item.search","Cari kode / barcode",[]],["item.view","Lihat foto, barcode & detail",[]]]},
   {id:"locations",label:"Lokasi gudang",view:"locations",actions:[["view","Lihat lokasi gudang",[]],["location.create","Tambah gudang / lemari / rak",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.edit","Ubah lokasi",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.delete","Hapus lokasi",[]],["stock.view","Lihat stok per lokasi",[]]]},
@@ -3107,7 +3107,7 @@ const WM_PERMISSION_MODULES = [
   {id:"adminCenter",label:"Pusat Kendali Admin Utama",view:"adminCenter",adminOnly:true,actions:[["view","Buka pusat kendali",[]],["groups.manage","Kelola grup izin",[]],["accounts.assign","Atur grup akun",[]],["master.approve","Setujui Master Barang Pusat",[]]]}
 ];
 const WM_ADMIN_PERMISSION_CATALOG = WM_PERMISSION_MODULES.flatMap(module=>[
-  {id:module.id,label:module.label,detail:"Akses penuh ke seluruh bagian modul",module:module.id,kind:"module",view:module.view,adminOnly:module.adminOnly},
+  {id:module.id,label:module.label,detail:module.id==="stockMinimum"?"Pengaturan batas memerlukan izin Atur Batas Minimum":"Akses penuh ke seluruh bagian modul",module:module.id,kind:"module",view:module.view,adminOnly:module.adminOnly},
   ...module.actions.flatMap(([action,label,fields])=>{
     const actionId=module.id+"."+action;
     const parent={id:actionId,label,detail:"Akses aksi ini",module:module.id,kind:"action",view:module.view,adminOnly:module.adminOnly};
@@ -3255,10 +3255,12 @@ function wmMinimumAccess(){
   const account=window.wmAccessContext;
   const department=window.wmCloudDepartmentId;
   if(!account||!department||!auth.currentUser||!window.wmCanAccessDepartment(department))return null;
-  const configure=account.role==="SUPER_ADMIN";
-  const view=window.wmHasPermission("stockMinimum.view");
-  const request=view&&window.wmHasPermission("stockMinimum.request");
-  const manage=configure||(account.role==="ADMIN_GUDANG"&&window.wmHasPermission("stockMinimum.manage"));
+  const configure=account.role==="SUPER_ADMIN" || (account.role==="ADMIN_GUDANG"
+    && account.permissions?.includes("stockMinimum.configure") && window.wmHasPermission("stockMinimum.configure"));
+  const viewPermission=window.wmHasPermission("stockMinimum.view");
+  const view=configure||viewPermission;
+  const request=viewPermission&&window.wmHasPermission("stockMinimum.request");
+  const manage=account.role==="SUPER_ADMIN"||(account.role==="ADMIN_GUDANG"&&window.wmHasPermission("stockMinimum.manage"));
   return view||manage?{uid:account.uid,department,configure,view,request,manage}:null;
 }
 function wmStopStockMinimum(){
