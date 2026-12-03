@@ -698,7 +698,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <div class="wm-offline-back"><button type="button" id="wmBackToLogin">← Kembali ke Login</button></div>
   <div class="wm-offline-inner">
     <div class="wm-offline-title">Pratinjau Offline</div>
-    <p>Gunakan ruang kerja lokal yang tersimpan pada perangkat ini. Pratinjau offline tidak menggunakan akun Firebase.</p>
+    <p>Gunakan ruang kerja lokal yang tersimpan pada perangkat ini. Pratinjau offline dapat digunakan tanpa login.</p>
   </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div><div id="wmGateMessage" class="wm-gate-status" role="status" aria-live="polite"></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div></div>
   <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div style="margin:18px 0 9px;font:800 13px Manrope;color:#1a344c">Aktivitas Transaksi Terbaru</div><div class="wm-admin-monitor-table"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>BARANG</th><th>JUMLAH</th><th>KETERANGAN</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="6" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><div class="wm-admin-monitor-note">Pemantauan ini hanya membaca data cloud. Tidak mengubah stok atau riwayat transaksi. Foto barang yang tersimpan lokal tidak ditampilkan di halaman ini.</div></div>
 </section>
@@ -1051,7 +1051,6 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     <p class="wm-admin-center-message" id="wmAdminAccountsMessage" role="status"></p>
     <div class="wm-account-assignment-note"><b>Catatan izin v1.4.10.0:</b> Grup aktif ditetapkan per akun dan izin operasional diterapkan oleh pemeriksaan di aplikasi. Perubahan penetapan disimpan pada <code>users/{uid}</code>. Preview dan Production memakai proyek Firestore yang sama; perubahan akan langsung tersimpan pada data bersama.</div>
   </section>
-  <div class="wm-admin-note"><b>Batas keamanan:</b> Pemeriksaan izin operasional pada versi ini berjalan di sisi aplikasi. Firestore Rules belum diperbarui untuk menegakkan grup izin di server; migrasi Firestore Rules dan Custom Claims direncanakan terpisah. Jangan menganggap pemeriksaan di aplikasi sebagai pengganti otorisasi backend.</div>
 </section>
 <section class="view" id="reports">
         <div class="page-heading"><div><div class="eyebrow">ANALISIS</div><h1>Laporan stok</h1><p>Ringkasan jumlah barang berdasarkan lokasi penyimpanan.</p></div><button class="button button-primary" id="csvBtn">↓ Unduh CSV</button></div>
@@ -1059,7 +1058,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
         <section class="surface"><div class="section-heading"><div><h2>Rincian stok per lokasi</h2><p>Gunakan laporan ini untuk pemeriksaan inventaris.</p></div></div><div class="filter-row"><label class="search-box"><span>⌕</span><input id="reportSearch" type="search" placeholder="Cari kode atau nama barang..." aria-label="Cari kode atau nama barang"></label></div><div class="table-scroll"><table><thead><tr><th>KODE</th><th>NAMA BARANG</th><th>LOKASI</th><th>JUMLAH</th><th>LIHAT</th></tr></thead><tbody id="reportRows"><tr><td colspan="5" class="empty-cell">Belum ada data stok.</td></tr></tbody></table></div></section>
       </section>
 <section class="view" id="stockOpname">
-  <div class="page-heading"><div><div class="eyebrow">PENGENDALIAN PERSEDIAAN</div><h1>Stock Opname</h1><p>Hitung stok fisik per lemari, periksa selisih, lalu sesuaikan stok setelah semua lemari selesai.</p><small style="color:#7b8d9e">Data tersimpan pada cloud state gudang yang sedang aktif. Firestore Rules tetap tidak berubah.</small></div><button class="button button-primary" id="wmOpnameNewToggle" type="button">＋ Jadwal opname</button></div>
+  <div class="page-heading"><div><div class="eyebrow">PENGENDALIAN PERSEDIAAN</div><h1>Stock Opname</h1><p>Hitung stok fisik per lemari, periksa selisih, lalu sesuaikan stok setelah semua lemari selesai.</p></div><button class="button button-primary" id="wmOpnameNewToggle" type="button">＋ Jadwal opname</button></div>
   <section class="surface wm-opname-create" id="wmOpnameCreatePanel" hidden><div class="section-heading"><div><h2>Jadwal baru</h2><p>Pilih lemari di gudang akun ini. Stok sistem disimpan sebagai snapshot awal.</p></div></div><div class="wm-opname-create-grid"><label>Nama kegiatan<input id="wmOpnameTitle" maxlength="80" placeholder="Contoh: Opname akhir bulan"></label><label>Lemari yang dihitung<select id="wmOpnameCabinets" multiple size="4" aria-label="Pilih satu atau beberapa lemari"></select></label><label>UID petugas (opsional)<input id="wmOpnameAssignees" placeholder="Kosongkan untuk semua petugas berizin"><small>Pisahkan beberapa UID dengan koma. Admin tetap dapat mengakses.</small></label></div><div class="dialog-actions"><button class="button button-secondary" id="wmOpnameCancelCreate" type="button">Batal</button><button class="button button-primary" id="wmOpnameCreate" type="button">Buat jadwal</button></div></section>
   <div class="stats-grid wm-opname-stats" id="wmOpnameStats"></div>
   <div class="wm-opname-layout"><section class="surface"><div class="section-heading"><div><h2>Jadwal lemari</h2><p>Pilih lemari untuk melihat daftar barang dan progres.</p></div></div><div id="wmOpnameCabinetList" class="wm-opname-cabinets"></div></section><section class="surface"><div id="wmOpnameWork"></div></section></div>
@@ -1556,7 +1555,7 @@ window.addEventListener('wm-cross-stock-cloud-updated',()=>{
 });
 window.addEventListener('wm-cross-stock-cloud-error',event=>{
  const detail=event.detail||{};
- showToast(`Gagal membaca stok ${detail.department||'gudang lain'} (${detail.code||'error'}). Periksa Firestore Rules.`);
+ showToast(`Gagal membaca stok ${detail.department||'gudang lain'} (${detail.code||'error'}). Periksa izin akses.`);
 });
 
 const wmCatalogMenuToggle=document.getElementById('wmCatalogMenuToggle');const wmCatalogSubmenu=document.getElementById('wmCatalogSubmenu');function wmSetCatalogMenuExpanded(expanded){if(!wmCatalogMenuToggle||!wmCatalogSubmenu)return;wmCatalogMenuToggle.setAttribute('aria-expanded',String(expanded));wmCatalogSubmenu.hidden=!expanded;}wmCatalogMenuToggle?.addEventListener('click',()=>{const expanded=wmCatalogMenuToggle.getAttribute('aria-expanded')!=='true';wmSetCatalogMenuExpanded(expanded);if(expanded)wmSetTransferMenuExpanded(false)});const wmTransferMenuToggle=document.getElementById('wmTransferMenuToggle');
@@ -2360,7 +2359,7 @@ async function resolveScannedBarcode(rawValue,barcodeImage=''){
    }
   }catch(err){
    console.warn('Master scan lookup failed:',err);
-   renderBarcodeLookupResult({status:'missing',message:'Barcode terbaca, tetapi Master Barang Pusat gagal diakses. Periksa koneksi internet dan Firestore Rules.',rawValue:value,barcodeImage});
+   renderBarcodeLookupResult({status:'missing',message:'Barcode terbaca, tetapi Master Barang Pusat gagal diakses. Periksa koneksi internet lalu coba lagi.',rawValue:value,barcodeImage});
    return false;
   }
   renderBarcodeLookupResult({status:'missing',message:'Barcode terbaca, tetapi kode tersebut belum terdaftar pada Master Barang Pusat maupun inventaris gudang.',rawValue:value,barcodeImage});
@@ -2753,7 +2752,7 @@ async function stockInResolveCurrentCode(){
    showToast('Barang ditemukan di Master Barang Pusat.');
    return;
   }
- }catch(err){console.warn('Master lookup:',err);if(token===stockInMasterLookupToken&&code===wmBarcodeKey(stockInCode.value)){stockInItemState.textContent='Master pusat belum dapat dihubungi. Periksa internet dan login Firebase.';stockInItemState.className='stockin-state new';return}}
+ }catch(err){console.warn('Master lookup:',err);if(token===stockInMasterLookupToken&&code===wmBarcodeKey(stockInCode.value)){stockInItemState.textContent='Master pusat belum dapat dihubungi. Periksa koneksi internet dan sesi login.';stockInItemState.className='stockin-state new';return}}
  if(token!==stockInMasterLookupToken||code!==wmBarcodeKey(stockInCode.value))return;
  // The input handler already reset the form for this code. Keep the draft on a miss.
  stockInCode.value=code;stockInItemState.textContent='Kode belum terdaftar di Master Pusat. Isi nama dan foto untuk mendaftarkan barang baru.';stockInItemState.className='stockin-state new';
@@ -3054,7 +3053,7 @@ function wmRenderWarehouseChoices(departments){
  const entries=isAdmin
   ? (Array.isArray(departments)?departments:(window.wmActiveDepartments||[])).filter(d=>d?.id&&String(d.name||'').trim()).sort((a,b)=>String(a.name).localeCompare(String(b.name),'id')).map(d=>({id:String(d.id),name:String(d.name).trim()}))
   : [...new Set([...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses()])].map(name=>({id:'',name}));
- if(isAdmin&&window.wmAdminGateDepartmentsError===true){box.innerHTML='<div class="wm-gate-empty">Daftar departemen gagal dimuat dari Firebase. Periksa koneksi dan Rules, lalu muat ulang halaman.</div>';return}
+ if(isAdmin&&window.wmAdminGateDepartmentsError===true){box.innerHTML='<div class="wm-gate-empty">Daftar departemen gagal dimuat. Periksa koneksi dan izin akses, lalu muat ulang halaman.</div>';return}
  if(!entries.length){box.innerHTML=`<div class="wm-gate-empty">${isAdmin?'Belum ada departemen gudang aktif. Tambahkan melalui formulir di bawah.':'Belum ada pilihan gudang.'}</div>`;return}
  box.innerHTML=entries.map(d=>`<button type="button" class="wm-gate-option" data-wm-warehouse="${wmGateEscape(d.name)}"${d.id?` data-wm-department-id="${wmGateEscape(d.id)}"`:''}>${wmGateEscape(d.name)}</button>`).join('');
 }
@@ -3063,16 +3062,16 @@ window.wmSetCloudDepartment=function(id){window.wmCloudDepartmentId=id||null;DB_
 window.wmApplyCloudDb = function(next){if(!next||typeof next!=='object')return;db={locations:Array.isArray(next.locations)?next.locations:[],items:Array.isArray(next.items)?next.items:[],balances:Array.isArray(next.balances)?next.balances:[],transactions:Array.isArray(next.transactions)?next.transactions:[],stockOpnames:Array.isArray(next.stockOpnames)?next.stockOpnames:[]};try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}if(typeof render==='function')render();window.wmRenderStockOpname?.();if(typeof initInterwarehouse==='function')initInterwarehouse();};
 window.wmEnterWarehouse = wmEnterWarehouse;
 document.getElementById('wmGateToggle').addEventListener('click',()=>{const box=document.getElementById('wmGateOptions'),open=!box.classList.contains('open');box.classList.toggle('open',open);document.getElementById('wmGateToggle').setAttribute('aria-expanded',String(open));document.getElementById('wmGateToggle').firstChild.textContent=open?'Pilih gudang yang tersedia':'Tekan untuk melihat gudang'});
-document.getElementById('wmGateOptions').addEventListener('click',async e=>{const b=e.target.closest('button[data-wm-warehouse]');if(!b)return;e.preventDefault();const name=b.getAttribute('data-wm-warehouse'),departmentId=b.getAttribute('data-wm-department-id');if(window.wmIsSuperAdmin===true&&!window.wmEmployeeSession){if(!departmentId||typeof window.wmOpenAdminWarehouse!=='function'){document.getElementById('wmGateMessage').textContent='ID departemen Firebase tidak tersedia. Muat ulang daftar gudang.';return}b.disabled=true;try{await window.wmOpenAdminWarehouse(departmentId,name)}catch(error){console.error('Admin warehouse open failed:',error);document.getElementById('wmGateMessage').textContent=error?.message||'Gudang tidak dapat dibuka dari Firebase.'}finally{b.disabled=false}return}wmEnterWarehouse(name)});
+document.getElementById('wmGateOptions').addEventListener('click',async e=>{const b=e.target.closest('button[data-wm-warehouse]');if(!b)return;e.preventDefault();const name=b.getAttribute('data-wm-warehouse'),departmentId=b.getAttribute('data-wm-department-id');if(window.wmIsSuperAdmin===true&&!window.wmEmployeeSession){if(!departmentId||typeof window.wmOpenAdminWarehouse!=='function'){document.getElementById('wmGateMessage').textContent='Data departemen tidak tersedia. Muat ulang daftar gudang.';return}b.disabled=true;try{await window.wmOpenAdminWarehouse(departmentId,name)}catch(error){console.error('Admin warehouse open failed:',error);document.getElementById('wmGateMessage').textContent=error?.message||'Gudang tidak dapat dibuka dari Firebase.'}finally{b.disabled=false}return}wmEnterWarehouse(name)});
 document.getElementById('wmGateAdd').addEventListener('click',async()=>{
  const input=document.getElementById('wmGateNewName'),button=document.getElementById('wmGateAdd'),message=document.getElementById('wmGateMessage'),name=input.value.trim().replace(/\s+/g,' ');
  if(!name){input.focus();return}
  const isAdmin=window.wmIsSuperAdmin===true&&!window.wmEmployeeSession;
  if(isAdmin){
-  if(typeof window.wmCreateDepartmentFromAdminPicker!=='function'){if(message)message.textContent='Layanan Firebase departemen belum siap. Muat ulang halaman.';return}
-  button.disabled=true;if(message){message.textContent='Menyimpan departemen ke Firebase…';message.classList.remove('error')}
+  if(typeof window.wmCreateDepartmentFromAdminPicker!=='function'){if(message)message.textContent='Layanan departemen belum siap. Muat ulang halaman.';return}
+  button.disabled=true;if(message){message.textContent='Menyimpan departemen…';message.classList.remove('error')}
   try{const created=await window.wmCreateDepartmentFromAdminPicker(name);input.value='';wmRenderWarehouseChoices(window.wmActiveDepartments||[]);document.getElementById('wmGateOptions').classList.add('open');if(message)message.textContent=`Departemen “${created.name}” berhasil disimpan dan tersedia di daftar.`}
-  catch(error){console.error('Admin gate department create failed:',error);if(message){message.textContent=error?.message||'Gagal menyimpan ke Firebase. Periksa koneksi dan Firestore Rules.';message.classList.add('error')}}
+  catch(error){console.error('Admin gate department create failed:',error);if(message){message.textContent=error?.message||'Gagal menyimpan data. Periksa koneksi dan izin akses.';message.classList.add('error')}}
   finally{button.disabled=false}return;
  }
  const offlineName=name.toLocaleUpperCase('id-ID');if([...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses()].some(x=>x.toLocaleLowerCase('id-ID')===offlineName.toLocaleLowerCase('id-ID'))){alert('Nama gudang sudah tersedia.');return}
@@ -3136,7 +3135,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.31";
+const WM_APP_VERSION = "1.4.10.32";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3600,7 +3599,7 @@ function wmAdminRenderPermissionCatalog(selected=[]){if(!wmAdminPermissionGrid)r
 function wmAdminSelectedPermissions(){return [...(wmAdminPermissionGrid?.querySelectorAll('input[type="checkbox"]:checked')||[])].map(el=>el.value).filter(id=>WM_ADMIN_PERMISSION_CATALOG.some(item=>item.id===id&&!item.adminOnly))}
 function wmAdminResetGroupForm(){wmAdminGroupEditingId=null;if(wmAdminGroupForm)wmAdminGroupForm.reset();wmAdminRenderPermissionCatalog();const title=document.getElementById("wmAdminGroupFormTitle"),save=document.getElementById("wmAdminGroupSave"),cancel=document.getElementById("wmAdminGroupCancel");if(title)title.textContent="Buat grup baru";if(save)save.textContent="Simpan grup";if(cancel)cancel.hidden=true;wmAdminGroupMessage(wmAdminGroupFormMessage,"")}
 function wmAdminRenderGroups(){if(!wmAdminGroupRows)return;const rows=wmAdminGroupsCache.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));document.getElementById("wmAdminGroupCount").textContent=String(rows.length);wmAdminGroupRows.innerHTML=rows.map(group=>`<tr><td><b>${wmAdminEsc(group.name)}</b><br><small>${wmAdminEsc(group.description||"Tanpa keterangan")}</small></td><td>${(Array.isArray(group.permissions)?group.permissions.length:0)} izin</td><td><span class="wm-admin-status ${group.status==="ACTIVE"?"active":"inactive"}">${group.status==="ACTIVE"?"Aktif":"Nonaktif"}</span></td><td>${wmAdminDate(group.updatedAt||group.createdAt)}</td><td><div class="wm-admin-group-actions"><button class="text-button" type="button" data-admin-group-edit="${group.id}">Edit</button><button class="text-button" type="button" data-admin-group-toggle="${group.id}">${group.status==="ACTIVE"?"Nonaktifkan":"Aktifkan"}</button></div></td></tr>`).join("")||'<tr><td colspan="5" class="empty-cell">Belum ada grup. Buat grup pertama di formulir sebelah.</td></tr>'}
-async function wmLoadAdminGroups(){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){wmAdminGroupMessage(wmAdminGroupsMessage,"Akses ditolak.",true);return}if(wmAdminGroupRows)wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Memuat grup…</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Memuat definisi grup dari Firestore…");try{const snap=await getDocs(wmAdminGroupsCollection);wmAdminGroupsCache=snap.docs.map(item=>({id:item.id,...item.data()}));wmAdminRenderGroups();if(typeof wmRenderAdminAccounts==="function")wmRenderAdminAccounts();wmAdminGroupMessage(wmAdminGroupsMessage,`Berhasil memuat ${wmAdminGroupsCache.length} grup.`)}catch(error){console.error("Load Admin groups failed:",error);wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Grup tidak dapat dimuat.</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Gagal membaca adminGroups. Periksa koneksi dan izin Firestore untuk Admin Utama.",true)}}
+async function wmLoadAdminGroups(){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){wmAdminGroupMessage(wmAdminGroupsMessage,"Akses ditolak.",true);return}if(wmAdminGroupRows)wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Memuat grup…</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Memuat definisi grup dari Firestore…");try{const snap=await getDocs(wmAdminGroupsCollection);wmAdminGroupsCache=snap.docs.map(item=>({id:item.id,...item.data()}));wmAdminRenderGroups();if(typeof wmRenderAdminAccounts==="function")wmRenderAdminAccounts();wmAdminGroupMessage(wmAdminGroupsMessage,`Berhasil memuat ${wmAdminGroupsCache.length} grup.`)}catch(error){console.error("Load Admin groups failed:",error);wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Grup tidak dapat dimuat.</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Gagal membaca adminGroups. Periksa koneksi dan izin akses untuk Admin Utama.",true)}}
 wmAdminRenderPermissionCatalog();
 wmAdminPermissionGrid?.addEventListener("change",event=>{const input=event.target.closest('input[type="checkbox"]');if(input){const label=input.closest(".wm-perm-switch")?.querySelector("span");if(label)label.textContent=input.checked?"ON":"OFF"}});
 const wmPermissionPreviewTargets={
@@ -3725,8 +3724,8 @@ await runTransaction(firestore,async transaction=>{
   const latest=await transaction.get(groupRef);
   if(!latest.exists()||latest.data().updatedAt?.toMillis()!==existing?.updatedAt?.toMillis())throw new Error("Grup telah berubah. Muat ulang sebelum menyimpan.");
   transaction.update(groupRef,payload);
-});}else{const ref=doc(wmAdminGroupsCollection);await setDoc(ref,{...payload,createdAt:now,createdBy:auth.currentUser?.uid||""});}wmAdminResetGroupForm();await wmLoadAdminGroups();wmAdminGroupMessage(wmAdminGroupFormMessage,existing?"Grup diperbarui. Izin baru berlaku saat anggota login kembali.":"Grup berhasil dibuat.")}catch(error){console.error("Save Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupFormMessage,error.message||"Grup gagal disimpan. Periksa koneksi dan izin Firestore.",true)}finally{save.disabled=false}});
-wmAdminGroupRows?.addEventListener("click",async event=>{const edit=event.target.closest("[data-admin-group-edit]"),toggle=event.target.closest("[data-admin-group-toggle]");if(edit){const group=wmAdminGroupsCache.find(item=>item.id===edit.dataset.adminGroupEdit);if(!group)return;wmAdminGroupEditingId=group.id;wmAdminGroupName.value=String(group.name||"");wmAdminGroupDescription.value=String(group.description||"");wmAdminRenderPermissionCatalog(Array.isArray(group.permissions)?group.permissions:[]);document.getElementById("wmAdminGroupFormTitle").textContent="Edit grup";document.getElementById("wmAdminGroupSave").textContent="Simpan perubahan";document.getElementById("wmAdminGroupCancel").hidden=false;wmAdminGroupMessage(wmAdminGroupFormMessage,"Mengedit grup: "+group.name);wmAdminGroupForm.scrollIntoView({behavior:"smooth",block:"start"});return}if(toggle){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession)return;const group=wmAdminGroupsCache.find(item=>item.id===toggle.dataset.adminGroupToggle);if(!group)return;const next=group.status==="ACTIVE"?"INACTIVE":"ACTIVE";if(!confirm(`${next==="ACTIVE"?"Aktifkan":"Nonaktifkan"} grup ${group.name}?`))return;toggle.disabled=true;try{if(next==="INACTIVE"){const assigned=await getDocs(query(collection(firestore,"users"),where("adminGroupId","==",group.id)));if(!assigned.empty)throw new Error("Grup masih digunakan "+assigned.size+" akun. Pindahkan seluruh akun ke grup lain sebelum menonaktifkan grup ini.")}await setDoc(doc(firestore,"adminGroups",group.id),{status:next,updatedAt:serverTimestamp(),updatedBy:auth.currentUser?.uid||""},{merge:true});await wmLoadAdminGroups()}catch(error){console.error("Toggle Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupsMessage,error.message||"Status grup gagal diperbarui. Periksa izin Firestore.",true)}finally{toggle.disabled=false}}});
+});}else{const ref=doc(wmAdminGroupsCollection);await setDoc(ref,{...payload,createdAt:now,createdBy:auth.currentUser?.uid||""});}wmAdminResetGroupForm();await wmLoadAdminGroups();wmAdminGroupMessage(wmAdminGroupFormMessage,existing?"Grup diperbarui. Izin baru berlaku saat anggota login kembali.":"Grup berhasil dibuat.")}catch(error){console.error("Save Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupFormMessage,error.message||"Grup gagal disimpan. Periksa koneksi dan izin akses.",true)}finally{save.disabled=false}});
+wmAdminGroupRows?.addEventListener("click",async event=>{const edit=event.target.closest("[data-admin-group-edit]"),toggle=event.target.closest("[data-admin-group-toggle]");if(edit){const group=wmAdminGroupsCache.find(item=>item.id===edit.dataset.adminGroupEdit);if(!group)return;wmAdminGroupEditingId=group.id;wmAdminGroupName.value=String(group.name||"");wmAdminGroupDescription.value=String(group.description||"");wmAdminRenderPermissionCatalog(Array.isArray(group.permissions)?group.permissions:[]);document.getElementById("wmAdminGroupFormTitle").textContent="Edit grup";document.getElementById("wmAdminGroupSave").textContent="Simpan perubahan";document.getElementById("wmAdminGroupCancel").hidden=false;wmAdminGroupMessage(wmAdminGroupFormMessage,"Mengedit grup: "+group.name);wmAdminGroupForm.scrollIntoView({behavior:"smooth",block:"start"});return}if(toggle){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession)return;const group=wmAdminGroupsCache.find(item=>item.id===toggle.dataset.adminGroupToggle);if(!group)return;const next=group.status==="ACTIVE"?"INACTIVE":"ACTIVE";if(!confirm(`${next==="ACTIVE"?"Aktifkan":"Nonaktifkan"} grup ${group.name}?`))return;toggle.disabled=true;try{if(next==="INACTIVE"){const assigned=await getDocs(query(collection(firestore,"users"),where("adminGroupId","==",group.id)));if(!assigned.empty)throw new Error("Grup masih digunakan "+assigned.size+" akun. Pindahkan seluruh akun ke grup lain sebelum menonaktifkan grup ini.")}await setDoc(doc(firestore,"adminGroups",group.id),{status:next,updatedAt:serverTimestamp(),updatedBy:auth.currentUser?.uid||""},{merge:true});await wmLoadAdminGroups()}catch(error){console.error("Toggle Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupsMessage,error.message||"Status grup gagal diperbarui. Periksa izin akses.",true)}finally{toggle.disabled=false}}});
 // Account Group Assignment v1.4.9.0 — metadata-only; Rules and operational enforcement remain unchanged.
 let wmAdminAccountsCache=[];
 const wmAdminAccountRows=document.getElementById("wmAdminAccountRows");
@@ -3766,7 +3765,7 @@ async function wmLoadAdminAccounts(){
   }catch(error){
     console.error("Load Admin account assignments failed:",error);
     if(wmAdminAccountRows)wmAdminAccountRows.innerHTML='<tr><td colspan="7" class="empty-cell">Daftar akun tidak dapat dimuat.</td></tr>';
-    wmAdminAccountMsg(`Gagal membaca akun (${error?.code||"error"}). Periksa izin baca koleksi users.`,true);
+    wmAdminAccountMsg(`Gagal membaca akun (${error?.code||"error"}). Periksa izin baca data akun.`,true);
   }
 }
 document.getElementById("wmAdminAccountsRefresh")?.addEventListener("click",wmLoadAdminAccounts);
@@ -3811,7 +3810,7 @@ async function wmSaveAdminJobTitle(button) {
     wmAdminAccountMsg("Jabatan berhasil disimpan.");
   } catch (error) {
     console.error("Save employee job title failed:", error);
-    wmAdminAccountMsg(error.code ? "Jabatan gagal disimpan. Periksa koneksi dan izin Firestore." : error.message, true);
+    wmAdminAccountMsg(error.code ? "Jabatan gagal disimpan. Periksa koneksi dan izin akses." : error.message, true);
   } finally {
     wmAdminJobSaves.delete(uid);
     button.disabled = input.disabled = false;
@@ -3970,7 +3969,7 @@ async function wmSaveCloudInventory(snapshot,state){
 function wmRequireStockConnection(){
   const state=wmCloudSyncState;
   if(!auth.currentUser||!state.active||state.conflict||!navigator.onLine){
-    throw new Error("Stok belum tersambung ke Firebase. Sambungkan kembali sebelum menyimpan transaksi.");
+    throw new Error("Layanan stok belum tersambung. Sambungkan kembali sebelum menyimpan transaksi.");
   }
   if(state.pending)throw new Error("Tunggu sinkronisasi sebelumnya selesai, lalu simpan lagi.");
 }
@@ -4032,7 +4031,7 @@ function wmStartTransferListener(departmentId){
       }
     },err=>{
       console.error("Listener pengiriman "+field+" gagal:",err);
-      showToast("Notifikasi pengiriman gagal dimuat: "+(err?.code||err?.message||"izin Firestore"));
+      showToast("Notifikasi pengiriman gagal dimuat: "+(err?.code||err?.message||"izin akses"));
       wmCloudStatus("Gagal membaca pengiriman cloud",true);
     });
     wmTransferUnsubs.push(unsub);
@@ -4047,7 +4046,7 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockId
   if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error("Cloud gudang asal belum tersambung.");
   if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi stok sebelumnya selesai, lalu coba kirim kembali.");
   const fromId=wmCloudSyncState.departmentId,toId=wmDeptIdByName(shipment.to);
-  if(!toId)throw new Error("Gudang tujuan belum terdaftar sebagai departemen aktif di Firebase.");
+  if(!toId)throw new Error("Gudang tujuan belum terdaftar sebagai departemen aktif.");
   if(fromId===toId)throw new Error("Gudang asal dan tujuan tidak boleh sama.");
   const stateRef=doc(firestore,"departments",fromId,"cloudState","current");
   const transferRef=doc(firestore,"interwarehouseTransfers",shipment.id);
@@ -4289,10 +4288,10 @@ window.wmStartCrossStockCloudReaders=wmStartCrossStockCloudReaders;
 window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;wmRenderCloudMode();clearTimeout(wmCloudSyncState.timer)}};
 window.wmOpenAdminWarehouse=async function(departmentId,departmentName){
  if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession||!auth.currentUser)throw new Error("Hanya Admin Utama yang dapat membuka gudang.");if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi gudang sebelumnya selesai sebelum berpindah.");
- const fresh=await getDoc(doc(firestore,"departments",departmentId));if(!fresh.exists()||fresh.data().status!=="ACTIVE")throw new Error("Departemen tidak aktif atau sudah dihapus dari Firebase.");const name=String(fresh.data().name||"").trim();if(!name||name!==String(departmentName||"").trim())throw new Error("Nama departemen berubah. Muat ulang daftar gudang.");
- const gate=document.getElementById("wmOfflinePreviewGate"),app=document.getElementById("wmAppShell"),message=document.getElementById("wmGateMessage");if(message)message.textContent="Menghubungkan ruang kerja ke Firebase…";window.wmCloudSync.stop();window.wmSetCloudDepartment(departmentId);
+ const fresh=await getDoc(doc(firestore,"departments",departmentId));if(!fresh.exists()||fresh.data().status!=="ACTIVE")throw new Error("Departemen tidak aktif atau sudah dihapus.");const name=String(fresh.data().name||"").trim();if(!name||name!==String(departmentName||"").trim())throw new Error("Nama departemen berubah. Muat ulang daftar gudang.");
+ const gate=document.getElementById("wmOfflinePreviewGate"),app=document.getElementById("wmAppShell"),message=document.getElementById("wmGateMessage");if(message)message.textContent="Menghubungkan ruang kerja…";window.wmCloudSync.stop();window.wmSetCloudDepartment(departmentId);
  try{await wmStartCloudSync(departmentId);window.wmCloudDepartmentId=departmentId;window.wmStartCrossStockCloudReaders?.(window.wmActiveDepartments||[]);wmEnterWarehouse(name);if(message)message.textContent=""}
- catch(error){window.wmCloudSync.stop();window.wmSetCloudDepartment(null);if(gate){gate.style.removeProperty("display");gate.classList.add("active")}if(app){app.style.setProperty("display","none","important");app.style.visibility="hidden"}throw new Error("Gudang Firebase gagal dibuka: "+(error?.message||"koneksi tidak tersedia"));}
+ catch(error){window.wmCloudSync.stop();window.wmSetCloudDepartment(null);if(gate){gate.style.removeProperty("display");gate.classList.add("active")}if(app){app.style.setProperty("display","none","important");app.style.visibility="hidden"}throw new Error("Gudang gagal dibuka: "+(error?.message||"koneksi tidak tersedia"));}
 };
 
 
@@ -4534,7 +4533,7 @@ function friendlyLoginError(error) {
     "auth/network-request-failed": "Koneksi internet bermasalah. Periksa jaringan lalu coba kembali.",
     "auth/user-disabled": "Akun ini dinonaktifkan."
   };
-  return errors[error?.code] || "Login belum berhasil. Periksa koneksi dan konfigurasi Firebase.";
+  return errors[error?.code] || "Login belum berhasil. Periksa koneksi lalu coba lagi.";
 }
 
 
@@ -4611,7 +4610,7 @@ async function loadRegistrationDepartments() {
   } catch (error) {
     console.error("Load registration departments error:",error);
     registerDepartment.innerHTML = '<option value="">Daftar departemen gagal dimuat</option>';
-    if (registerEmptyNote) registerEmptyNote.textContent = "Tidak dapat mengambil departemen. Periksa koneksi dan Firestore Rules.";
+    if (registerEmptyNote) registerEmptyNote.textContent = "Tidak dapat mengambil departemen. Periksa koneksi dan izin akses.";
     setRegisterMessage("Daftar departemen gagal dimuat. Coba buka kembali halaman pendaftaran.",true);
   }
 }
@@ -4645,7 +4644,7 @@ registerForm.addEventListener("submit", async event => {
 
   registerSubmit.disabled=true;
   registerSubmit.textContent="MEMPROSES PENDAFTARAN…";
-  setRegisterMessage("Tahap 1/3: membuat akun Firebase Authentication…",false);
+  setRegisterMessage("Tahap 1/3: membuat akun…",false);
   let createdUser=null;
   let stage="AUTH_CREATE";
   try {
@@ -4690,14 +4689,14 @@ registerForm.addEventListener("submit", async event => {
     if (!createdUser) {
       message=code==="auth/email-already-in-use"?"Email tersebut sudah terdaftar.":
         code==="auth/invalid-email"?"Format email tidak valid.":
-        code==="auth/weak-password"||code==="auth/password-does-not-meet-requirements"?"Password ditolak Firebase. Pastikan semua persyaratan password terpenuhi.":
-        code==="auth/operation-not-allowed"?"Pendaftaran Email/Password belum diaktifkan pada Firebase Authentication.":
+        code==="auth/weak-password"||code==="auth/password-does-not-meet-requirements"?"Kata sandi ditolak. Pastikan semua persyaratan password terpenuhi.":
+        code==="auth/operation-not-allowed"?"Pendaftaran dengan email dan kata sandi belum tersedia.":
         code==="auth/network-request-failed"?"Koneksi internet bermasalah saat membuat akun.":
-        `Gagal membuat akun di Firebase Authentication${code?` (${code})`:""}. ${detail}`;
+        `Gagal membuat akun${code?` (${code})`:""}. ${detail}`;
     } else if (stage==="PROFILE_WRITE") {
       // Jangan menghapus akun Auth secara otomatis: simpan UID dan error tahap
       // agar akun tidak hilang diam-diam dan dapat diperbaiki secara terarah.
-      message=`Akun Firebase Authentication berhasil dibuat, tetapi profil Firestore belum berhasil disimpan. UID: ${createdUser.uid}. Error: ${code||error?.name||"tidak tersedia"}. ${detail} Jangan daftar ulang dengan email ini.`;
+      message=`Akun berhasil dibuat. Profil belum berhasil disimpan. UID: ${createdUser.uid}. Error: ${code||error?.name||"tidak tersedia"}. ${detail} Jangan daftar ulang dengan email ini.`;
     } else {
       // Profil sudah tersimpan sebelum tahap sign-out. Jangan menyatakan pendaftaran gagal.
       try {
@@ -4803,7 +4802,7 @@ async function wmLoadEmployeeApprovals() {
     wmApprovalMsg("Data pendaftaran berhasil dimuat.");
   } catch(error) {
     console.error("Load employee approvals error:",error);
-    wmApprovalRows.innerHTML='<tr><td colspan="6">Gagal memuat permintaan. Periksa koneksi dan Firestore Rules.</td></tr>';
+    wmApprovalRows.innerHTML='<tr><td colspan="6">Gagal memuat permintaan. Periksa koneksi dan izin akses.</td></tr>';
     wmApprovalHistoryRows.innerHTML='<tr><td colspan="5">Riwayat tidak dapat dimuat.</td></tr>';
     wmApprovalMsg("Gagal memuat data persetujuan.",true);
   }
@@ -4835,7 +4834,7 @@ wmApprovalRows.addEventListener("click",async event=>{
     wmApprovalMsg(`Pendaftaran ${item.fullName||item.email} berhasil ${approve?"disetujui":"ditolak"}.`);
   } catch(error) {
     console.error("Employee approval action error:",error);
-    wmApprovalMsg(`Keputusan gagal disimpan (${error?.code||"error"}). Periksa Firestore Rules.`,true);
+    wmApprovalMsg(`Keputusan gagal disimpan (${error?.code||"error"}). Periksa izin akses.`,true);
   } finally {
     button.disabled=false;
   }
@@ -4915,7 +4914,7 @@ async function wmLoadDepartments() {
     console.error("Load departments error:", error);
     wmDepartmentDataReady = false;
     wmDepartmentsCache = [];
-    wmDepartmentRows.innerHTML = '<tr><td colspan="4">Gagal memuat departemen. Periksa koneksi dan Firestore Rules.</td></tr>';
+    wmDepartmentRows.innerHTML = '<tr><td colspan="4">Gagal memuat departemen. Periksa koneksi dan izin akses.</td></tr>';
     return false;
   }
 }
@@ -4925,7 +4924,7 @@ window.wmCreateDepartmentFromAdminPicker = async function(name) {
   }
   const clean = String(name || "").trim().replace(/\s+/g," ");
   if (!clean) throw new Error("Nama departemen wajib diisi.");
-  if (!await wmLoadDepartments()) throw new Error("Daftar departemen belum berhasil dibaca dari Firebase. Tidak ada data yang dibuat.");
+  if (!await wmLoadDepartments()) throw new Error("Daftar departemen belum berhasil dimuat. Tidak ada data yang dibuat.");
   const existing = wmDepartmentsCache.find(item => String(item.name||"").trim().toLocaleLowerCase("id-ID") === clean.toLocaleLowerCase("id-ID"));
   if (existing) {
     if (existing.status === "INACTIVE") throw new Error("Nama departemen sudah tercatat tetapi nonaktif. Aktifkan kembali melalui menu Kelola Departemen.");
@@ -4956,7 +4955,7 @@ wmDepartmentForm.addEventListener("submit", async event => {
   }
   const wasEditing = Boolean(wmDepartmentEditingId);
   wmDepartmentSave.disabled = true;
-  wmDepartmentMsg("Menyimpan ke Firebase…");
+  wmDepartmentMsg("Menyimpan data…");
   try {
     if (wmDepartmentEditingId) {
       await updateDoc(doc(firestore,"departments",wmDepartmentEditingId), {
@@ -4979,7 +4978,7 @@ wmDepartmentForm.addEventListener("submit", async event => {
     wmDepartmentMsg(wasEditing ? "Departemen berhasil diperbarui." : "Data departemen berhasil disimpan.");
   } catch (error) {
     console.error("Save department error:",error);
-    wmDepartmentMsg("Gagal menyimpan departemen. Periksa koneksi dan Firestore Rules.",true);
+    wmDepartmentMsg("Gagal menyimpan departemen. Periksa koneksi dan izin akses.",true);
   } finally {
     wmDepartmentSave.disabled = false;
   }
@@ -5018,7 +5017,7 @@ wmDepartmentRows.addEventListener("click",async event=>{
     wmDepartmentMsg(`Departemen "${item.name}" sekarang ${nextStatus==="ACTIVE"?"aktif":"nonaktif"}.`);
   }catch(error){
     console.error("Department status update error:",error);
-    wmDepartmentMsg("Status departemen gagal diperbarui. Periksa koneksi dan Firestore Rules.",true);
+    wmDepartmentMsg("Status departemen gagal diperbarui. Periksa koneksi dan izin akses.",true);
   }finally{button.disabled=false;}
 });
 
@@ -5060,7 +5059,7 @@ loginForm.addEventListener("submit", async (event) => {
   const button = loginForm.querySelector('button[type="submit"]');
   button.disabled = true;
   button.textContent = "MEMERIKSA...";
-  setMessage(loginMessage, "Menghubungkan ke Firebase...", false);
+  setMessage(loginMessage, "Menghubungkan akun…", false);
   try {
     const result = await signInWithEmailAndPassword(auth, email, password);
     const snap = await getDoc(doc(firestore, "users", result.user.uid));
@@ -5144,7 +5143,7 @@ loginForm.addEventListener("submit", async (event) => {
     } catch (departmentLookupError) {
       console.error("Daftar gudang tujuan tidak dapat dimuat:", departmentLookupError);
       window.wmActiveDepartments = [{id:profile.departmentId,name:profile.departmentName}];
-      showToast("Daftar gudang tujuan gagal dimuat. Periksa akses departemen Firebase.");
+      showToast("Daftar gudang tujuan gagal dimuat. Periksa izin akses departemen.");
     }
     window.wmCloudDepartmentId = profile.departmentId;
     window.wmActiveDepartmentNames = (window.wmActiveDepartments||[]).map(item=>item.name);
@@ -5177,7 +5176,7 @@ loginForm.addEventListener("submit", async (event) => {
     }
     window.wmEnterWarehouse(profile.departmentName);
     applyEmployeeProfile(profile, result.user);
-    try{await window.wmCloudSync.start(profile.departmentId)}catch(syncError){console.error("Cloud sync init:",syncError);wmCloudStatus("Cloud belum tersambung: "+(syncError.message||"periksa Firestore Rules"),true);showToast("Cloud belum aktif. Data belum disinkronkan.")}
+    try{await window.wmCloudSync.start(profile.departmentId)}catch(syncError){console.error("Cloud sync init:",syncError);wmCloudStatus("Cloud belum tersambung: "+(syncError.message||"periksa izin akses"),true);showToast("Cloud belum aktif. Data belum disinkronkan.")}
   } catch (error) {
     console.error("Firebase login error:", error);
     setMessage(loginMessage, friendlyLoginError(error));
@@ -5236,12 +5235,12 @@ forgotForm.addEventListener("submit", async (event) => {
   button.textContent = "MENGIRIM...";
   try {
     await sendPasswordResetEmail(auth, email);
-    setMessage(forgotMessage, "Jika email terdaftar, Firebase akan mengirim tautan reset password. Periksa kotak masuk dan folder spam.", false);
+    setMessage(forgotMessage, "Jika email terdaftar, tautan reset kata sandi akan dikirim. Periksa kotak masuk dan folder spam.", false);
   } catch (error) {
     console.error("Firebase password reset error:", error);
     setMessage(forgotMessage, error?.code === "auth/network-request-failed"
       ? "Koneksi internet bermasalah. Coba kembali setelah jaringan stabil."
-      : "Permintaan reset belum berhasil. Periksa alamat email dan pengaturan Authentication Firebase.");
+      : "Permintaan reset belum berhasil. Periksa alamat email dan pengaturan akun.");
   } finally {
     button.disabled = false;
     button.textContent = "KIRIM LINK RESET";
