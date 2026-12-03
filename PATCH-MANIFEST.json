@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.26",
-  "to_version": "1.4.10.27",
+  "from_version": "1.4.10.27",
+  "to_version": "1.4.10.28",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Tampilan responsif untuk permintaan dan riwayat Persetujuan Karyawan.",
+  "patch_scope": "Jabatan karyawan dan identitas profil karyawan.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "2405eecc569828aec98b98a1ba86a2fba25191e44c7cd269acacce025b93c616",
-    "public/sw.js": "1f0d90946a0898e202c746ce98881ca5f7b2c1175c19681d24c84416244da771"
+    "public/index.html": "306665667f87636712ddfcc0f781b2e28ff094089c12bf79378806db7e6e510f",
+    "public/sw.js": "e19d80d6b6dd6346b3e1e3c637943df9d525c9b3bb554a00bcadc55653518973"
   },
   "release_sha256": {
-    "public/index.html": "2405eecc569828aec98b98a1ba86a2fba25191e44c7cd269acacce025b93c616",
-    "public/sw.js": "1f0d90946a0898e202c746ce98881ca5f7b2c1175c19681d24c84416244da771"
+    "public/index.html": "306665667f87636712ddfcc0f781b2e28ff094089c12bf79378806db7e6e510f",
+    "public/sw.js": "e19d80d6b6dd6346b3e1e3c637943df9d525c9b3bb554a00bcadc55653518973"
   },
   "validation_status": {
     "production": "Menunggu deploy."
@@ -36,5 +36,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Pembaruan tampilan Persetujuan Karyawan."
+  "security_note": "Jabatan adalah metadata profil. Firestore memakai izin pembaruan akun yang sudah ada."
 }
