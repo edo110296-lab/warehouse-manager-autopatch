@@ -700,7 +700,31 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     <div class="wm-offline-title">Pratinjau Offline</div>
     <p>Gunakan ruang kerja lokal yang tersimpan pada perangkat ini. Pratinjau offline dapat digunakan tanpa login.</p>
   </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div><div id="wmGateMessage" class="wm-gate-status" role="status" aria-live="polite"></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div></div>
-  <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div style="margin:18px 0 9px;font:800 13px Manrope;color:#1a344c">Aktivitas Transaksi Terbaru</div><div class="wm-admin-monitor-table"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>BARANG</th><th>JUMLAH</th><th>KETERANGAN</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="6" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><div class="wm-admin-monitor-note">Pemantauan ini hanya membaca data cloud. Tidak mengubah stok atau riwayat transaksi. Foto barang yang tersimpan lokal tidak ditampilkan di halaman ini.</div></div>
+  <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div style="margin:18px 0 9px;font:800 13px Manrope;color:#1a344c">Aktivitas Transaksi Terbaru</div><div class="wm-account-toolbar"><label>Gudang <select id="wmMonitorActivityWarehouse"></select></label><label>Tanggal (WIB) <input id="wmMonitorActivityDate" type="date"></label><label>Jenis <select id="wmMonitorActivityType"><option value="">Semua jenis</option><option value="in">Barang masuk</option><option value="out">Barang keluar</option><option value="move">Pindah stok</option><option value="adjust">Penyesuaian</option></select></label></div><div class="wm-admin-monitor-table"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>BARANG</th><th>JUMLAH</th><th>STOK SEBELUM</th><th>STOK SESUDAH</th><th>PETUGAS</th><th>KETERANGAN</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="6" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><section class="surface" style="margin-top:16px">
+  <h3>Stok Minimum Admin Utama</h3>
+  <form id="wmMonitorMinimumForm" class="wm-account-toolbar">
+    <label>Gudang <select id="wmMonitorMinimumWarehouse" required></select></label>
+    <label>Batas untuk semua barang <input id="wmMonitorMinimumValue" type="number" min="0" step="any" placeholder="Belum diatur"></label>
+    <button class="button button-primary" type="submit">Simpan batas admin</button>
+  </form>
+  <p id="wmMonitorMinimumStatus" role="status"></p>
+  <div class="wm-admin-monitor-table"><table><thead><tr><th>KODE</th><th>BARANG</th><th>STOK</th><th>MINIMUM</th><th>STATUS</th><th>MEDIA</th></tr></thead><tbody id="wmMonitorMinimumRows"></tbody></table></div>
+</section>
+<section class="surface" style="margin-top:16px">
+  <h3>Jadwal Stock Opname</h3>
+  <form id="wmMonitorScheduleForm" class="wm-account-toolbar">
+    <label>Gudang <select id="wmMonitorScheduleWarehouse" required></select></label>
+    <label>Tanggal (WIB) <input id="wmMonitorScheduleDate" type="date" required></label>
+    <label>Lemari <select id="wmMonitorScheduleCabinets" multiple size="4" required></select></label>
+    <button class="button button-primary" type="submit">Simpan jadwal opname</button>
+  </form>
+  <p id="wmMonitorScheduleStatus" role="status"></p>
+  <div class="wm-admin-monitor-table"><table><thead><tr><th>GUDANG</th><th>TANGGAL</th><th>LEMARI</th><th>PROGRES</th><th>STATUS</th></tr></thead><tbody id="wmMonitorScheduleRows"></tbody></table></div>
+</section>
+<section class="surface" style="margin-top:16px">
+  <h3>Pengiriman Perlu Tindakan</h3>
+  <div class="wm-admin-monitor-table"><table><thead><tr><th>NOMOR</th><th>ASAL</th><th>TUJUAN</th><th>STATUS</th><th>DIKIRIM</th></tr></thead><tbody id="wmMonitorTransferRows"></tbody></table></div>
+</section></div>
 </section>
 <div id="wmAppShell" style="display:block">
 
@@ -1458,6 +1482,26 @@ wmCrossEditForm.addEventListener('submit',async event=>{
 });
 
 let activeCrossStockDetail=null;
+function wmWarehouseDay(value=new Date()){
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+}
+function wmBuildOpnameCabinets(payload,keys){
+ const items=new Map((payload.items||[]).map(item=>[item.id,item]));
+ return keys.map(key=>{
+  const locations=(payload.locations||[]).filter(loc=>wmOpnameCabinetKey(loc)===key);
+  const locationIds=new Set(locations.map(loc=>loc.id));
+  const lines=(payload.balances||[]).filter(balance=>locationIds.has(balance.locationId)&&Number(balance.qty)>0&&items.has(balance.itemId)).map(balance=>{
+   const item=items.get(balance.itemId);
+   return {id:uid(),itemId:item.id,locationId:balance.locationId,code:item.code||'',name:item.name||'',unit:item.unit||'pcs',systemQty:Number(balance.qty),countedQty:null,recheckQty:null,status:'PENDING'};
+  });
+  const first=locations[0];
+  if(!first)throw new Error('Salah satu lemari tidak lagi tersedia.');
+  return {key,warehouse:first.warehouse,cabinet:first.cabinet,label:wmOpnameCabinetLabel(first),lines};
+ });
+}
+const wmOpnameCabinetKey=loc=>`${loc.warehouse||''}::${loc.cabinet||''}`;
+const wmOpnameCabinetLabel=loc=>`${loc.warehouse||'Gudang'} / ${loc.cabinet||'Lemari'}`;
 document.getElementById('crossStockRows')?.addEventListener('click',async e=>{
  const adminButton=e.target.closest('[data-cross-admin-action]');
  if(adminButton){
@@ -1513,6 +1557,9 @@ document.getElementById('crossStockRows')?.addEventListener('click',async e=>{
  const department=(window.wmActiveDepartments||[]).find(d=>d.name===warehouse);
  const other=department?window.wmCrossStockCloudData?.[department.id]:null;
  const item=other?.items?.find(x=>String(x.id)===String(itemId));if(!item){showToast('Data barang cloud tidak ditemukan atau belum selesai dimuat.');return}
+ await wmShowWarehouseItem(item,warehouse,other);
+});
+async function wmShowWarehouseItem(item,warehouse,other){
  activeCrossStockDetail={item,warehouse,other};
  const balances=(other.balances||[]).filter(b=>String(b.itemId)===String(item.id)&&Number(b.qty)>0);
  qrItemName.textContent=item.name||'Barang';
@@ -1535,7 +1582,7 @@ document.getElementById('crossStockRows')?.addEventListener('click',async e=>{
  activeQrItemId=item.id;
  createQr(qrLarge,item.code||item.id);
  qrDialog.showModal();
-});
+}
 document.getElementById('crossStockSearch')?.addEventListener('input',wmRenderCrossStock);
 document.getElementById('crossStockWarehouse')?.addEventListener('change',wmRenderCrossStock);
 let wmCrossStockStream=null,wmCrossStockFrame=0,wmCrossStockScanToken=0;
@@ -3134,7 +3181,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.33";
+const WM_APP_VERSION = "1.4.10.34";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -5023,25 +5070,190 @@ wmDepartmentRows.addEventListener("click",async event=>{
 // Admin monitoring: read-only listeners for each active department cloud snapshot.
 let wmAdminMonitorUnsubs=[];
 let wmAdminMonitorData=new Map();
-function wmStopAdminMonitor(){wmAdminMonitorUnsubs.forEach(fn=>{try{fn()}catch(e){}});wmAdminMonitorUnsubs=[];wmAdminMonitorData.clear()}
+function wmStopAdminMonitor(){wmAdminMonitorUnsubs.forEach(fn=>{try{fn()}catch(e){}});wmAdminMonitorUnsubs=[];wmAdminMonitorData.clear();wmMonitorLimits.clear();wmMonitorTransfers=[]}
 function wmMonitorEsc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function wmMonitorDate(value){const d=value?new Date(value):null;return d&&!Number.isNaN(d.getTime())?d.toLocaleString("id-ID",{dateStyle:"short",timeStyle:"short"}):"—"}
 function wmMonitorType(type){return ({in:"Barang masuk",out:"Barang keluar",move:"Pindah stok",adjust:"Penyesuaian",ship:"Pengiriman",receive:"Penerimaan"})[String(type||"").toLowerCase()]||String(type||"Transaksi")}
+
+const wmMon=id=>document.getElementById(id);
+const wmMonitorLimits=new Map();
+let wmMonitorTransfers=[];
+function wmMonitorSelect(select,options){
+ const previous=select.value;
+ select.replaceChildren(...options.map(({value,label})=>new Option(label,value)));
+ if(options.some(option=>option.value===previous))select.value=previous;
+}
+function wmMonitorMinimumInput(){
+ const id=wmMon('wmMonitorMinimumWarehouse').value;
+ const input=wmMon('wmMonitorMinimumValue');
+ input.value=wmMonitorLimits.get(id)??'';
+ input.disabled=!wmMonitorLimits.has(id);
+ wmMon('wmMonitorMinimumForm').querySelector('button').disabled=input.disabled;
+}
+function wmMonitorCabinetOptions(){
+ const select=wmMon('wmMonitorScheduleCabinets');
+ const selected=new Set([...select.selectedOptions].map(option=>option.value));
+ const id=wmMon('wmMonitorScheduleWarehouse').value;
+ const locations=wmAdminMonitorData.get(id)?.payload?.locations||[];
+ const available=new Map(locations.map(loc=>[wmOpnameCabinetKey(loc),wmOpnameCabinetLabel(loc)]));
+ const options=[...available].sort((a,b)=>a[1].localeCompare(b[1],'id',{numeric:true}));
+ if(JSON.stringify(options.map(([key,label])=>[key,label]))!==JSON.stringify([...select.options].map(option=>[option.value,option.text]))){
+  select.replaceChildren(...options.map(([key,label])=>{const option=new Option(label,key);option.selected=selected.has(key);return option}));
+ }
+}
+function wmRenderMonitorExtras(){
+ const e=wmMonitorEsc;
+ const selected=wmMon('wmMonitorMinimumWarehouse').value;
+ const minimum=wmMonitorLimits.get(selected);
+ const payload=wmAdminMonitorData.get(selected)?.payload;
+ const totals=new Map();
+ for(const balance of payload?.balances||[])totals.set(balance.itemId,(totals.get(balance.itemId)||0)+Number(balance.qty||0));
+ const items=(payload?.items||[]).map(item=>({item,qty:totals.get(item.id)||0})).sort((a,b)=>a.qty-b.qty);
+ wmMon('wmMonitorMinimumRows').innerHTML=items.map(({item,qty})=>`<tr><td>${e(item.code)}</td><td>${e(item.name)}</td><td>${e(qty)} ${e(item.unit||'pcs')}</td><td>${e(minimum??'—')}</td><td>${qty===0?'Stok habis':minimum!=null&&qty<=minimum?'Capai batas minimum':'—'}</td><td><button class="button button-secondary" type="button" data-monitor-item="${e(item.id)}">View</button></td></tr>`).join('')||'<tr><td colspan="6">Belum ada barang yang dapat ditampilkan.</td></tr>';
+ wmMonitorCabinetOptions();
+ const depts=window.wmActiveDepartments||[];
+ const schedules=depts.flatMap(dep=>(wmAdminMonitorData.get(dep.id)?.payload?.stockOpnames||[]).filter(op=>op.status!=='CLOSED').map(op=>({dep,op})));
+ schedules.sort((a,b)=>(a.op.scheduledDate||'').localeCompare(b.op.scheduledDate||''));
+ wmMon('wmMonitorScheduleRows').innerHTML=schedules.map(({dep,op})=>{
+  const lines=op.cabinets.flatMap(c=>c.lines||[]);
+  const count=lines.filter(line=>line.countedQty!=null||line.recheckQty!=null).length;
+  const recheck=lines.filter(line=>line.status==='RECHECK_REQUIRED').length;
+  const status=op.scheduledDate>wmWarehouseDay()?'Terjadwal':op.status==='READY_ADJUST'?'Siap Adjust':recheck?'Menunggu Recheck':count?'Berlangsung':'Belum dikerjakan';
+  return `<tr><td>${e(dep.name)}</td><td>${e(op.scheduledDate||'—')}</td><td>${e(op.cabinets.map(c=>c.label).join(', '))}</td><td>${count}/${lines.length} barang${recheck?' · '+recheck+' recheck':''}</td><td>${status}</td></tr>`;
+ }).join('')||'<tr><td colspan="5">Tidak ada jadwal aktif.</td></tr>';
+ wmMon('wmMonitorTransferRows').innerHTML=wmMonitorTransfers.map(x=>`<tr><td>${e(wmShipmentNumber(x))}${x.parentTransferId?' · Susulan':''}</td><td>${e(x.from)}</td><td>${e(x.to)}</td><td>${e(x.status)}</td><td>${e(wmMonitorDate(x.createdAt))}</td></tr>`).join('')||'<tr><td colspan="5">Tidak ada pengiriman yang perlu tindakan.</td></tr>';
+}
+wmMon('wmMonitorMinimumWarehouse').addEventListener('change',()=>{wmMonitorMinimumInput();wmRenderMonitorExtras()});
+wmMon('wmMonitorScheduleWarehouse').addEventListener('change',wmMonitorCabinetOptions);
+for(const id of ['wmMonitorActivityWarehouse','wmMonitorActivityDate','wmMonitorActivityType'])wmMon(id).addEventListener('change',wmRenderAdminMonitor);
+wmMon('wmMonitorMinimumRows').addEventListener('click',event=>{
+ const button=event.target.closest('[data-monitor-item]');
+ if(!button||!window.wmIsSuperAdmin||window.wmEmployeeSession)return;
+ const id=wmMon('wmMonitorMinimumWarehouse').value;
+ const payload=wmAdminMonitorData.get(id)?.payload;
+ const item=payload?.items?.find(row=>String(row.id)===button.dataset.monitorItem);
+ const department=(window.wmActiveDepartments||[]).find(dep=>dep.id===id);
+ if(item&&department)wmShowWarehouseItem(item,department.name,payload);
+});
+wmMon('wmMonitorMinimumForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!window.wmIsSuperAdmin||window.wmEmployeeSession)return;
+ const button=event.submitter;
+ const status=wmMon('wmMonitorMinimumStatus');
+ const id=wmMon('wmMonitorMinimumWarehouse').value;
+ const input=wmMon('wmMonitorMinimumValue').value;
+ const value=input===''?null:Number(input);
+ if(!wmMonitorLimits.has(id)||value!==null&&(!Number.isFinite(value)||value<0))return;
+ button.disabled=true;
+ try{
+  await updateDoc(doc(firestore,'departments',id),{adminMonitorMinimum:value});
+  wmMonitorLimits.set(id,value);
+  status.textContent=value===null?'Batas stok admin dikosongkan.':'Batas stok admin tersimpan.';
+  wmRenderMonitorExtras();
+ }catch(error){status.textContent='Batas gagal disimpan. Periksa koneksi dan akses.';}
+ finally{button.disabled=false}
+});
+async function wmUpdateWarehouseSchedule(departmentId,change){
+ const ref=doc(firestore,'departments',departmentId,'cloudState','current');
+ return runTransaction(firestore,async tx=>{
+  const snapshot=await tx.get(ref);
+  if(!snapshot.exists())throw new Error('Data stok gudang belum tersedia.');
+  const raw=snapshot.data();
+  const inventory=window.wmDecodeCloudInventory(raw.payload);
+  const result=change(inventory);
+  const payload=window.wmEncodeCloudInventory(inventory);
+  if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error('Data gudang melewati batas penyimpanan aman.');
+  tx.update(ref,{version:Number(raw.version||0)+1,payload,writerId:crypto.randomUUID(),updatedAt:serverTimestamp()});
+  return result;
+ });
+}
+wmMon('wmMonitorScheduleForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(!window.wmIsSuperAdmin||window.wmEmployeeSession)return;
+ const status=wmMon('wmMonitorScheduleStatus'),button=event.submitter;
+ const departmentId=wmMon('wmMonitorScheduleWarehouse').value;
+ const scheduledDate=wmMon('wmMonitorScheduleDate').value;
+ const keys=[...wmMon('wmMonitorScheduleCabinets').selectedOptions].map(option=>option.value);
+ if(!departmentId||!scheduledDate||scheduledDate<wmWarehouseDay()||!keys.length){status.textContent='Pilih gudang, tanggal mulai hari ini, dan minimal satu lemari.';return}
+ button.disabled=true;
+ const id=crypto.randomUUID();
+ try{
+  const number=await wmUpdateWarehouseSchedule(departmentId,inventory=>{
+   const existing=inventory.stockOpnames||(inventory.stockOpnames=[]);
+   if(existing.some(op=>op.status!=='CLOSED'&&op.scheduledDate===scheduledDate&&op.cabinets.some(c=>keys.includes(c.key))))throw new Error('Lemari sudah memiliki jadwal pada tanggal tersebut.');
+   const cabinets=wmBuildOpnameCabinets(inventory,keys).map(c=>({...c,lines:[]}));
+   const transactionActor=wmTransactionActor();
+   const actor={userId:transactionActor.actorUid||auth.currentUser?.uid||"",userName:transactionActor.actorName||"Admin Utama"};
+   const createdAt=new Date().toISOString();
+   const number='SO-'+scheduledDate.replaceAll('-','')+'-'+id.slice(0,8).toUpperCase();
+   existing.push({id,number,title:'Stock Opname '+scheduledDate,scheduledDate,departmentId,status:'SCHEDULED',createdAt,createdBy:actor,assigneeUids:[],cabinets,events:[{type:'CREATE',detail:'Jadwal dibuat untuk '+cabinets.length+' lemari.',at:createdAt,...actor}]});
+   return number;
+  });
+  status.textContent='Jadwal '+number+' tersimpan.';
+ }catch(error){status.textContent=error.message||'Jadwal gagal disimpan.'}
+ finally{button.disabled=false}
+});
+window.wmStartScheduledOpname=async id=>{
+ const access=window.wmAccessContext||{};
+ if(!window.wmRequirePermission('stockOpname.count')||!access.departmentId||!wmCloudSyncState.active||wmCloudSyncState.pending||wmCloudSyncState.savingStock)throw new Error('Pastikan izin dan sinkronisasi stok aktif sebelum memulai.');
+ return wmUpdateWarehouseSchedule(access.departmentId,inventory=>{
+  const op=(inventory.stockOpnames||[]).find(row=>row.id===id);
+  if(!op||op.departmentId!==access.departmentId||op.scheduledDate>wmWarehouseDay())throw new Error('Jadwal belum tersedia.');
+  if(op.status!=='SCHEDULED')return;
+  const keys=op.cabinets.map(c=>c.key);
+  if(inventory.stockOpnames.some(row=>row.id!==id&&row.status!=='SCHEDULED'&&row.status!=='CLOSED'&&row.cabinets.some(c=>keys.includes(c.key))))throw new Error('Selesaikan opname aktif pada lemari yang sama terlebih dahulu.');
+  const cabinets=wmBuildOpnameCabinets(inventory,keys);
+  op.cabinets=cabinets;
+  const transactionActor=wmTransactionActor(), at=new Date().toISOString();
+  const actor={userId:access.uid||"",userName:transactionActor.actorName||"Petugas"};
+  if(cabinets.every(c=>!c.lines.length)){
+   op.status='CLOSED';op.closedAt=at;op.closedBy=actor;
+   op.events.push({type:'CLOSE_EMPTY',detail:'Jadwal ditutup karena semua lemari kosong.',at,...actor});
+  }else{
+   op.status='IN_PROGRESS';
+   op.events.push({type:'START',detail:'Data barang dan stok diambil saat hitung dimulai.',at,...actor});
+  }
+ });
+};
+
 function wmRenderAdminMonitor(){
  const depts=window.wmActiveDepartments||[];const rows=document.getElementById("wmAdminMonitorWarehouseRows"),activity=document.getElementById("wmAdminMonitorActivityRows");if(!rows||!activity)return;
  let itemCount=0,stockCount=0,transactionCount=0,allActivity=[];
- const warehouseRows=depts.map(dep=>{const data=wmAdminMonitorData.get(dep.id);if(!data||data.error)return `<tr><td><b>${wmMonitorEsc(dep.name)}</b></td><td>—</td><td>—</td><td>—</td><td><span style="color:#c1842d">${data?.error?"Gagal membaca cloud":"Belum ada snapshot"}</span></td></tr>`;const payload=data.payload||{};const items=Array.isArray(payload.items)?payload.items:[],balances=Array.isArray(payload.balances)?payload.balances:[],transactions=Array.isArray(payload.transactions)?payload.transactions:[];const qty=balances.reduce((sum,b)=>sum+Math.max(0,Number(b.qty)||0),0);itemCount+=items.length;stockCount+=qty;transactionCount+=transactions.length;transactions.forEach(t=>allActivity.push({...t,_warehouse:dep.name,_item:items.find(i=>i.id===t.itemId)?.name||t.itemName||t.itemCode||t.itemId||"—"}));return `<tr><td><b>${wmMonitorEsc(dep.name)}</b></td><td>${items.length.toLocaleString("id-ID")}</td><td><b>${qty.toLocaleString("id-ID")}</b></td><td>${transactions.length.toLocaleString("id-ID")}</td><td><span style="color:#16805e">Tersambung · v${Number(data.version||0)}</span></td></tr>`}).join("");
+ const warehouseRows=depts.map(dep=>{const data=wmAdminMonitorData.get(dep.id);if(!data||data.error)return `<tr><td><b>${wmMonitorEsc(dep.name)}</b></td><td>—</td><td>—</td><td>—</td><td><span style="color:#c1842d">${data?.error?"Gagal membaca cloud":"Belum ada snapshot"}</span></td></tr>`;const payload=data.payload||{};const items=Array.isArray(payload.items)?payload.items:[],balances=Array.isArray(payload.balances)?payload.balances:[],transactions=Array.isArray(payload.transactions)?payload.transactions:[];const qty=balances.reduce((sum,b)=>sum+Math.max(0,Number(b.qty)||0),0);itemCount+=items.length;stockCount+=qty;transactionCount+=transactions.length;const history=transactionStockHistory(transactions);transactions.forEach(t=>allActivity.push({...t,_before:history.get(t)?.before,_after:history.get(t)?.after,_warehouse:dep.name,_item:items.find(i=>i.id===t.itemId)?.name||t.itemName||t.itemCode||t.itemId||"—"}));return `<tr><td><b>${wmMonitorEsc(dep.name)}</b></td><td>${items.length.toLocaleString("id-ID")}</td><td><b>${qty.toLocaleString("id-ID")}</b></td><td>${transactions.length.toLocaleString("id-ID")}</td><td><span style="color:#16805e">${data.cached?"Data cache":"Tersambung"} · ${wmMonitorEsc(wmMonitorDate(data.updatedAt))}</span></td></tr>`}).join("");
  document.getElementById("wmMonitorWarehouseCount").textContent=depts.length.toLocaleString("id-ID");document.getElementById("wmMonitorItemCount").textContent=itemCount.toLocaleString("id-ID");document.getElementById("wmMonitorStockCount").textContent=stockCount.toLocaleString("id-ID");
  rows.innerHTML=warehouseRows||'<tr><td colspan="5" class="wm-admin-monitor-empty">Belum ada departemen aktif.</td></tr>';
  allActivity.sort((a,b)=>new Date(b.date||b.createdAt||0)-new Date(a.date||a.createdAt||0));
- activity.innerHTML=allActivity.slice(0,30).map(t=>`<tr><td>${wmMonitorEsc(wmMonitorDate(t.date||t.createdAt))}</td><td>${wmMonitorEsc(t._warehouse)}</td><td>${wmMonitorEsc(wmMonitorType(t.type))}</td><td>${wmMonitorEsc(t._item)}</td><td>${wmMonitorEsc((t.qty??0)+' '+(t.unit||''))}</td><td>${wmMonitorEsc(t.note||t.department||'—')}</td></tr>`).join("")||'<tr><td colspan="6" class="wm-admin-monitor-empty">Belum ada transaksi pada gudang aktif.</td></tr>';
+ const warehouse=wmMon("wmMonitorActivityWarehouse").value,date=wmMon("wmMonitorActivityDate").value,type=wmMon("wmMonitorActivityType").value;
+ activity.innerHTML=allActivity.filter(t=>(!warehouse||t._warehouse===warehouse)&&(!date||wmWarehouseDay(t.date||t.createdAt)===date)&&(!type||t.type===type)).slice(0,30).map(t=>`<tr><td>${wmMonitorEsc(wmMonitorDate(t.date||t.createdAt))}</td><td>${wmMonitorEsc(t._warehouse)}</td><td>${wmMonitorEsc(wmMonitorType(t.type))}</td><td>${wmMonitorEsc(t._item)}</td><td>${wmMonitorEsc((t.qty??0)+' '+(t.unit||''))}</td><td>${wmMonitorEsc(t._before??'—')}</td><td>${wmMonitorEsc(t._after??'—')}</td><td>${wmMonitorEsc(t.actorName||t.createdBy||'—')}</td><td>${wmMonitorEsc(t.note||t.department||'—')}</td></tr>`).join("")||'<tr><td colspan="9" class="wm-admin-monitor-empty">Tidak ada transaksi yang cocok.</td></tr>';
+ wmRenderMonitorExtras();
 }
 function wmStartAdminMonitor(){
  if(!window.wmIsSuperAdmin){showToast("Pemantauan hanya tersedia untuk Admin Utama.");return}
  wmStopAdminMonitor();const panel=document.getElementById("wmAdminMonitor"),card=document.querySelector("#wmOfflinePreviewGate .wm-gate-card");panel?.classList.add("active");if(card)card.style.display="none";
- const depts=window.wmActiveDepartments||[];const rows=document.getElementById("wmAdminMonitorWarehouseRows");if(!depts.length){rows.innerHTML='<tr><td colspan="5" class="wm-admin-monitor-empty">Tidak ada gudang aktif yang dapat dipantau.</td></tr>';wmRenderAdminMonitor();return}
+ const depts=window.wmActiveDepartments||[];
+ const options=depts.map(dep=>({value:dep.id,label:dep.name}));
+ for(const id of ['wmMonitorMinimumWarehouse','wmMonitorScheduleWarehouse'])wmMonitorSelect(wmMon(id),options);
+ wmMonitorSelect(wmMon('wmMonitorActivityWarehouse'),[{value:'',label:'Semua gudang'},...depts.map(dep=>({value:dep.name,label:dep.name}))]);
+ wmMon('wmMonitorScheduleDate').min=wmWarehouseDay();
+ if(!wmMon('wmMonitorScheduleDate').value)wmMon('wmMonitorScheduleDate').value=wmWarehouseDay();
+ wmMonitorMinimumInput();
+ const pending=['Menunggu pengecekan','Proses tindak lanjut','Menunggu penerimaan susulan','Menunggu persetujuan penerima'];
+ wmAdminMonitorUnsubs.push(onSnapshot(query(collection(firestore,'interwarehouseTransfers'),where('status','in',pending)),snap=>{
+  wmMonitorTransfers=snap.docs.map(row=>({id:row.id,...row.data()})).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  wmRenderMonitorExtras();
+ },()=>{wmMon('wmMonitorTransferRows').innerHTML='<tr><td colspan="5">Daftar pengiriman gagal dimuat.</td></tr>';}));
+ depts.forEach(dep=>{
+  wmAdminMonitorUnsubs.push(onSnapshot(doc(firestore,'departments',dep.id),snap=>{
+   if(!snap.exists())return;
+   const value=snap.data().adminMonitorMinimum;
+   wmMonitorLimits.set(dep.id,typeof value==='number'?value:null);
+   if(wmMon('wmMonitorMinimumWarehouse').value===dep.id&&document.activeElement!==wmMon('wmMonitorMinimumValue'))wmMonitorMinimumInput();
+   wmRenderMonitorExtras();
+  }));
+ });
+ const rows=document.getElementById("wmAdminMonitorWarehouseRows");if(!depts.length){rows.innerHTML='<tr><td colspan="5" class="wm-admin-monitor-empty">Tidak ada gudang aktif yang dapat dipantau.</td></tr>';wmRenderAdminMonitor();return}
  rows.innerHTML=depts.map(d=>`<tr><td><b>${wmMonitorEsc(d.name)}</b></td><td colspan="4">Menghubungkan ke cloud…</td></tr>`).join("");
- depts.forEach(dep=>{const ref=doc(firestore,"departments",dep.id,"cloudState","current");const unsub=onSnapshot(ref,snap=>{if(!snap.exists()){wmAdminMonitorData.set(dep.id,null);wmRenderAdminMonitor();return}const raw=snap.data();let payload={};try{payload=window.wmDecodeCloudInventory(raw.payload)}catch(e){console.warn("Snapshot cloud tidak dapat dibaca untuk",dep.name,e)}wmAdminMonitorData.set(dep.id,{version:Number(raw.version||0),payload});wmRenderAdminMonitor()},error=>{console.error("Admin monitor listener error",dep.name,error);wmAdminMonitorData.set(dep.id,{error:true});wmRenderAdminMonitor()});wmAdminMonitorUnsubs.push(unsub)});
+ depts.forEach(dep=>{const ref=doc(firestore,"departments",dep.id,"cloudState","current");const unsub=onSnapshot(ref,snap=>{if(!snap.exists()){wmAdminMonitorData.set(dep.id,null);wmRenderAdminMonitor();return}const raw=snap.data();let payload={};try{payload=window.wmDecodeCloudInventory(raw.payload)}catch(e){console.warn("Snapshot cloud tidak dapat dibaca untuk",dep.name,e)}wmAdminMonitorData.set(dep.id,{payload,updatedAt:raw.updatedAt?.toDate?.(),cached:snap.metadata.fromCache});wmRenderAdminMonitor()},error=>{console.error("Admin monitor listener error",dep.name,error);wmAdminMonitorData.set(dep.id,{error:true});wmRenderAdminMonitor()});wmAdminMonitorUnsubs.push(unsub)});
 }
 document.getElementById("wmOpenAdminMonitor")?.addEventListener("click",wmStartAdminMonitor);
 document.getElementById("wmAdminMonitorRefresh")?.addEventListener("click",wmStartAdminMonitor);
@@ -5264,33 +5476,34 @@ forgotForm.addEventListener("submit", async (event) => {
  function lineFinal(line){return line.recheckQty!==null&&line.recheckQty!==undefined?Number(line.recheckQty):line.countedQty===null||line.countedQty===undefined?null:Number(line.countedQty)}
  function lineDelta(line){const q=lineFinal(line);if(q===null)return null;const base=line.recheckQty!==null&&line.recheckQty!==undefined?Number(line.systemQtyAtRecheck??line.systemQty):Number(line.systemQtyAtCount??line.systemQty);return q-base}
  function initialCountDone(line){return line.countedQty!=null||line.recheckQty!=null}
- function allInitialCountsDone(op){return !!op.cabinets.length&&op.cabinets.every(c=>c.lines?.length&&c.lines.every(initialCountDone))}
+ function allInitialCountsDone(op){return linesFor(op).length>0&&op.cabinets.every(c=>(c.lines||[]).every(initialCountDone))}
  function stockChanged(line){return Number(locationStock(line.itemId,line.locationId))!==Number(line.systemQtyAtRecheck??line.systemQtyAtCount??line.systemQty)}
  function needsRecheck(line){return initialCountDone(line)&&(line.status==='RECHECK_REQUIRED'||stockChanged(line))}
  function readyToAdjust(op){return allInitialCountsDone(op)&&!linesFor(op).some(needsRecheck)}
  function cabinetProgress(c){let done=(c.lines||[]).filter(initialCountDone).length;return {done,total:(c.lines||[]).length,pct:c.lines?.length?Math.round(done/c.lines.length*100):0}}
  function opStatus(op){
   if(op.status==='CLOSED')return 'Selesai (Ditutup)';
+  if(op.status==='SCHEDULED')return op.scheduledDate>wmWarehouseDay()?'Terjadwal':'Siap dimulai';
   if(allInitialCountsDone(op))return readyToAdjust(op)?'Siap Adjust':'Menunggu Recheck';
   return linesFor(op).some(initialCountDone)?'Berlangsung':'Belum Dikerjakan';
  }
  function employeeAllowed(op){if(isManager())return true;const assigned=Array.isArray(op.assigneeUids)?op.assigneeUids:[];return !assigned.length||assigned.includes(ctx().uid)}
  function canOp(action='view'){return window.wmRequirePermission?window.wmRequirePermission('stockOpname.'+action):true}
  function notify(message){window.showToast?.(message);if(!window.showToast)alert(message)}
- function selectedOp(){return findOp(selectedOpId)||allOps().find(o=>o.status!=='CLOSED')||allOps()[0]}
+ function selectedOp(){return findOp(selectedOpId)||allOps().find(o=>o.status!=='CLOSED'&&(!o.scheduledDate||o.scheduledDate<=wmWarehouseDay()))||allOps()[0]}
  function selectedCabinet(op){return op?.cabinets?.find(c=>c.key===selectedCabinetKey)||op?.cabinets?.[0]}
  function render(){const stats=$('wmOpnameStats'),cabList=$('wmOpnameCabinetList'),work=$('wmOpnameWork'),history=$('wmOpnameHistory');if(!stats||!cabList||!work||!history)return;const ops=allOps().slice().sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))),active=ops.filter(o=>o.status!=='CLOSED'),allCab=active.flatMap(o=>o.cabinets||[]),counts=allCab.map(cabinetProgress),totalLines=allCab.reduce((n,c)=>n+(c.lines?.length||0),0),doneLines=allCab.reduce((n,c)=>n+(c.lines||[]).filter(initialCountDone).length,0),minus=active.reduce((n,o)=>n+linesFor(o).filter(l=>lineDelta(l)<0).length,0);
  stats.innerHTML=[['Jadwal aktif',active.length,'▣'],['Lemari',allCab.length,'▤'],['Barang dihitung',`${doneLines}/${totalLines}`,'✓'],['Selisih minus',minus,'!']].map(x=>`<article class="stat-card"><div class="stat-top"><span>${x[0]}</span><span class="stat-icon blue">${x[2]}</span></div><strong>${x[1]}</strong><small>Lingkup gudang akun ini</small></article>`).join('');
  const op=selectedOp();if(op){selectedOpId=op.id;if(!selectedCabinetKey||!op.cabinets.some(c=>c.key===selectedCabinetKey))selectedCabinetKey=op.cabinets[0]?.key||''}
- cabList.innerHTML=active.length?active.flatMap(o=>(o.cabinets||[]).map(c=>{const p=cabinetProgress(c),sel=o.id===selectedOpId&&c.key===selectedCabinetKey;return `<button type="button" class="wm-opname-cabinet ${sel?'active':''}" data-op-cabinet="${esc(o.id)}|${esc(c.key)}"><b>${esc(c.label)}</b><small>${esc(o.number)} · ${opStatus(o)} · ${p.done}/${p.total} barang</small><div class="wm-opname-progress"><i style="width:${p.pct}%"></i></div></button>`})).join(''):'<div class="empty-state"><b>Belum ada jadwal opname</b><p>Buat jadwal untuk mulai hitung stok per lemari.</p></div>';
+ cabList.innerHTML=active.length?active.flatMap(o=>(o.cabinets||[]).map(c=>{const p=cabinetProgress(c),sel=o.id===selectedOpId&&c.key===selectedCabinetKey;return `<button type="button" class="wm-opname-cabinet ${sel?'active':''}" data-op-cabinet="${esc(o.id)}|${esc(c.key)}"><b>${esc(c.label)}</b><small>${esc(o.number)}${o.scheduledDate?' · '+esc(o.scheduledDate):''} · ${opStatus(o)}${o.status==='SCHEDULED'?'':' · '+p.done+'/'+p.total+' barang'}</small><div class="wm-opname-progress"><i style="width:${p.pct}%"></i></div></button>`})).join(''):'<div class="empty-state"><b>Belum ada jadwal opname</b><p>Buat jadwal untuk mulai hitung stok per lemari.</p></div>';
  work.innerHTML=op?renderWork(op,selectedCabinet(op)):'<div class="empty-state"><div class="empty-illustration">▣</div><b>Pilih atau buat jadwal stock opname</b><p>Jumlah sistem akan dibandingkan dengan jumlah fisik hasil hitung.</p></div>';
  history.innerHTML=ops.length?ops.map(o=>`<tr><td>${esc(o.number)}</td><td>${esc(o.title||'Stock Opname')}</td><td><span class="wm-opname-history-status">${esc(opStatus(o))}</span></td><td>${(o.cabinets||[]).length}</td><td>${linesFor(o).reduce((n,l)=>n+(lineDelta(l)||0),0)}</td><td>${new Date(o.createdAt).toLocaleString('id-ID')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty-cell">Belum ada riwayat.</td></tr>';
  bind();
  }
- function renderWork(op,c){if(!c)return '<p>Pilih lemari.</p>';const allowed=employeeAllowed(op),lines=c.lines||[],activeLine=lines.find(l=>l.id===selectedLineId);const recheckOpen=allInitialCountsDone(op);const canEdit=allowed&&op.status!=='CLOSED';const labels=lines.map(l=>{const d=lineDelta(l),status=needsRecheck(l)?(recheckOpen?'Recheck wajib':'Menunggu tahap recheck'):l.status==='RECHECKED'?'Sudah recheck':initialCountDone(l)?'Dihitung':'Belum';return `<button type="button" class="wm-opname-line ${l.id===selectedLineId?'active':''}" data-op-line="${esc(l.id)}"><span><b>${esc(l.code)} · ${esc(l.name)}</b><small>${esc(locLabel(db.locations.find(x=>x.id===l.locationId)))} · Sistem ${l.systemQty} ${esc(l.unit)}</small></span><strong>${l.countedQty===null?'—':`${lineFinal(l)} · ${d>0?'+':''}${d}`}<br>${status}</strong></button>`}).join('');let isStale=activeLine&&initialCountDone(activeLine)&&stockChanged(activeLine);const delta=activeLine?lineDelta(activeLine):null;const finalQty=activeLine?lineFinal(activeLine):null;
+ function renderWork(op,c){if(!c)return '<p>Pilih lemari.</p>';if(op.status==='SCHEDULED'){const due=op.scheduledDate<=wmWarehouseDay();return `<h2>${esc(op.title)}</h2><p>${esc(op.number)} · ${esc(c.label)} · ${esc(op.scheduledDate)} WIB</p>${due&&employeeAllowed(op)?'<button type="button" class="button button-primary" data-op-start>Mulai hitung</button>':'<p>Hitungan tersedia pada tanggal jadwal untuk petugas berizin.</p>'}`}const allowed=employeeAllowed(op),lines=c.lines||[],activeLine=lines.find(l=>l.id===selectedLineId);const recheckOpen=allInitialCountsDone(op);const canEdit=allowed&&op.status!=='CLOSED';const labels=lines.map(l=>{const d=lineDelta(l),status=needsRecheck(l)?(recheckOpen?'Recheck wajib':'Menunggu tahap recheck'):l.status==='RECHECKED'?'Sudah recheck':initialCountDone(l)?'Dihitung':'Belum';return `<button type="button" class="wm-opname-line ${l.id===selectedLineId?'active':''}" data-op-line="${esc(l.id)}"><span><b>${esc(l.code)} · ${esc(l.name)}</b><small>${esc(locLabel(db.locations.find(x=>x.id===l.locationId)))} · Sistem ${l.systemQty} ${esc(l.unit)}</small></span><strong>${l.countedQty===null?'—':`${lineFinal(l)} · ${d>0?'+':''}${d}`}<br>${status}</strong></button>`}).join('');let isStale=activeLine&&initialCountDone(activeLine)&&stockChanged(activeLine);const delta=activeLine?lineDelta(activeLine):null;const finalQty=activeLine?lineFinal(activeLine):null;
  return `<div class="section-heading"><div><h2>${esc(op.title||'Stock Opname')}</h2><p>${esc(op.number)} · ${esc(c.label)}</p></div><span class="wm-opname-badge ${op.status==='CLOSED'?'good':op.status==='READY_ADJUST'?'warn':''}">${esc(opStatus(op))}</span></div><div class="wm-opname-badges"><span class="wm-opname-badge">${cabinetProgress(c).done}/${cabinetProgress(c).total} barang</span><span class="wm-opname-badge">Total sistem ${lines.reduce((n,l)=>n+Number(l.systemQty||0),0)}</span><span class="wm-opname-badge">Selisih ${lines.reduce((n,l)=>n+(lineDelta(l)||0),0)}</span></div>${!allowed?'<div class="wm-opname-alert">Anda tidak ditugaskan pada jadwal ini.</div>':''}<div class="wm-opname-work-grid"><div><label class="search-box" style="display:flex;margin-bottom:8px"><span>⌕</span><input id="wmOpnameSearch" type="search" placeholder="Cari kode / nama barang / QR..."></label><div class="wm-opname-scanner"><button type="button" class="button button-secondary" data-op-camera>${scanStream?'Matikan kamera':'▦ Scan QR'}</button><video id="wmOpnameVideo" playsinline muted ${scanStream?'':'hidden'}></video></div><div class="wm-opname-item-list">${labels||'<div class="empty-state"><b>Tidak ada item di lemari ini</b><p>Pastikan saldo item tersimpan di lokasi lemari ini.</p></div>'}</div></div>${activeLine?`<div class="wm-opname-form"><div><b>${esc(activeLine.name)}</b><button type="button" class="button button-secondary" data-op-view>View</button><small style="display:block;color:#8493a1;margin-top:4px">${esc(activeLine.code)} · ${esc(activeLine.unit)} · ${esc(locLabel(db.locations.find(x=>x.id===activeLine.locationId)))}</small></div><div class="wm-opname-count-summary"><div><small>Stok sistem</small><b>${Number(activeLine.systemQtyAtRecheck??activeLine.systemQtyAtCount??activeLine.systemQty)} ${esc(activeLine.unit)}</b></div><div><small>Jumlah fisik</small><b>${finalQty===null?'Belum dihitung':`${finalQty} ${esc(activeLine.unit)}`}</b></div><div><small>Selisih</small><b>${delta===null?'—':`${delta>0?'+':''}${delta} ${esc(activeLine.unit)}`}</b></div></div>${isStale?'<div class="wm-opname-alert">Stok berubah setelah jumlah acuan dicatat. Lakukan hitung ulang agar penyesuaian tidak menimpa transaksi baru.</div>':''}${needsRecheck(activeLine)?'<div class="wm-opname-alert">'+(recheckOpen?'Simpan hasil recheck sebelum penyesuaian stok.':'Selesaikan hitungan awal semua lemari untuk membuka recheck.')+'</div>':''}<label>Jumlah fisik<input id="wmOpnameQty" inputmode="decimal" type="number" min="0" step="any" placeholder="Masukkan hasil hitung" value="${recheckMode?'':(finalQty??'')}" ${!canEdit||initialCountDone(activeLine)&&!recheckMode?'disabled':''}></label><label>Catatan opsional<textarea id="wmOpnameNote" maxlength="300" placeholder="Kondisi barang, kemasan, atau catatan pemeriksaan" ${!canEdit?'disabled':''}></textarea></label>${canEdit?`${!initialCountDone(activeLine)||recheckMode?`<button type="button" class="button button-primary" data-op-save>${recheckMode?'Simpan hasil recheck':'Simpan jumlah fisik'}</button>`:''}${recheckOpen&&needsRecheck(activeLine)?`<button type="button" class="button button-secondary" data-op-recheck>${recheckMode?'Batal recheck':(isStale?'Hitung ulang karena perubahan stok':'Recheck barang minus')}</button>`:''}`:''}</div>`:'<div class="wm-opname-form">Cari atau pilih barang untuk membuka detail dan memasukkan hasil hitung.</div>'}</div><div class="wm-opname-footer"><p>Petugas: ${esc(op.assigneeUids?.length?op.assigneeUids.join(', '):'Semua petugas berizin')} · Selisih = fisik − stok sistem.</p>${isManager()&&op.status!=='CLOSED'?`<button type="button" class="button button-primary" data-op-adjust ${readyToAdjust(op)?'':'disabled'}>✓ Adjust Stok & Tutup Opname</button>`:''}</div><details style="margin-top:12px"><summary style="font-size:9px;color:#718497;cursor:pointer">Log aktivitas audit (${op.events?.length||0})</summary><ol class="wm-opname-audit">${(op.events||[]).slice().reverse().map(e=>`<li>${new Date(e.at).toLocaleString('id-ID')} · ${esc(e.userName)} · ${esc(e.detail)}</li>`).join('')}</ol></details>`}
- function bind(){ $('wmOpnameCabinetList')?.querySelectorAll('[data-op-cabinet]').forEach(b=>b.onclick=()=>{const [opid,key]=b.dataset.opCabinet.split('|');selectedOpId=opid;selectedCabinetKey=key;selectedLineId='';recheckMode=false;render()});$('wmOpnameWork')?.querySelectorAll('[data-op-line]').forEach(b=>b.onclick=()=>{selectedLineId=b.dataset.opLine;recheckMode=false;render()});const search=$('wmOpnameSearch');search?.addEventListener('input',()=>{const q=search.value.toLowerCase();$('wmOpnameWork').querySelectorAll('[data-op-line]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))});$('wmOpnameWork')?.querySelector('[data-op-save]')?.addEventListener('click',saveCount);$('wmOpnameWork')?.querySelector('[data-op-recheck]')?.addEventListener('click',()=>{if(!recheckMode&&!canOp('recheck'))return;recheckMode=!recheckMode;render()});$('wmOpnameWork')?.querySelector('[data-op-adjust]')?.addEventListener('click',adjustAndClose);$('wmOpnameWork')?.querySelector('[data-op-view]')?.addEventListener('click',()=>{const line=selectedCabinet(selectedOp())?.lines.find(l=>l.id===selectedLineId);if(line)showQr(line.itemId,null,'stockOpname.view')});$('wmOpnameWork')?.querySelector('[data-op-camera]')?.addEventListener('click',()=>scanStream?stopCamera():startCamera()) }
- function saveCount(){if(!canOp(recheckMode?'recheck':'count'))return;if(!window.wmCanUsePermissionField('stockOpname.count','qty'))return notify('Izin field jumlah fisik belum aktif.');const op=selectedOp(),line=selectedCabinet(op)?.lines.find(l=>l.id===selectedLineId);if(!op||op.status==='CLOSED'||!line||!employeeAllowed(op))return notify('Anda tidak memiliki akses ke jadwal ini.');if(recheckMode&&(!allInitialCountsDone(op)||!needsRecheck(line)))return notify('Recheck tersedia setelah hitungan awal semua lemari selesai.');if(!recheckMode&&initialCountDone(line))return;const raw=$('wmOpnameQty')?.value;if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0)return notify('Masukkan jumlah fisik yang valid (nol atau lebih).');const qty=Number(raw),note=$('wmOpnameNote')?.value.trim()||'',base=Number(locationStock(line.itemId,line.locationId));if(recheckMode){line.recheckQty=qty;line.systemQtyAtRecheck=base;line.recheckedAt=now();line.recheckNote=note;line.status='RECHECKED';opEvent(op,'RECHECK',`${line.code}: fisik ${qty}, sistem ${base}${note?' · '+note:''}`);recheckMode=false}else{line.countedQty=qty;line.systemQtyAtCount=base;line.countedAt=now();line.note=note;line.status=qty-base<0?'RECHECK_REQUIRED':'COUNTED';opEvent(op,'COUNT',`${line.code}: fisik ${qty}, sistem ${base}, selisih ${qty-base}${note?' · '+note:''}`)}op.status=readyToAdjust(op)?'READY_ADJUST':'IN_PROGRESS';selectedLineId='';persist();render();$('wmOpnameSearch')?.focus()}
+ function bind(){ $('wmOpnameWork')?.querySelector('[data-op-start]')?.addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;try{await window.wmStartScheduledOpname(selectedOpId)}catch(error){notify(error.message);button.disabled=false}});$('wmOpnameCabinetList')?.querySelectorAll('[data-op-cabinet]').forEach(b=>b.onclick=()=>{const [opid,key]=b.dataset.opCabinet.split('|');selectedOpId=opid;selectedCabinetKey=key;selectedLineId='';recheckMode=false;render()});$('wmOpnameWork')?.querySelectorAll('[data-op-line]').forEach(b=>b.onclick=()=>{selectedLineId=b.dataset.opLine;recheckMode=false;render()});const search=$('wmOpnameSearch');search?.addEventListener('input',()=>{const q=search.value.toLowerCase();$('wmOpnameWork').querySelectorAll('[data-op-line]').forEach(b=>b.hidden=!b.textContent.toLowerCase().includes(q))});$('wmOpnameWork')?.querySelector('[data-op-save]')?.addEventListener('click',saveCount);$('wmOpnameWork')?.querySelector('[data-op-recheck]')?.addEventListener('click',()=>{if(!recheckMode&&!canOp('recheck'))return;recheckMode=!recheckMode;render()});$('wmOpnameWork')?.querySelector('[data-op-adjust]')?.addEventListener('click',adjustAndClose);$('wmOpnameWork')?.querySelector('[data-op-view]')?.addEventListener('click',()=>{const line=selectedCabinet(selectedOp())?.lines.find(l=>l.id===selectedLineId);if(line)showQr(line.itemId,null,'stockOpname.view')});$('wmOpnameWork')?.querySelector('[data-op-camera]')?.addEventListener('click',()=>scanStream?stopCamera():startCamera()) }
+ function saveCount(){if(!canOp(recheckMode?'recheck':'count'))return;if(!window.wmCanUsePermissionField('stockOpname.count','qty'))return notify('Izin field jumlah fisik belum aktif.');const op=selectedOp(),line=selectedCabinet(op)?.lines.find(l=>l.id===selectedLineId);if(!op||op.status==='CLOSED'||op.status==='SCHEDULED'||!line||!employeeAllowed(op))return notify('Anda tidak memiliki akses ke jadwal ini.');if(recheckMode&&(!allInitialCountsDone(op)||!needsRecheck(line)))return notify('Recheck tersedia setelah hitungan awal semua lemari selesai.');if(!recheckMode&&initialCountDone(line))return;const raw=$('wmOpnameQty')?.value;if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0)return notify('Masukkan jumlah fisik yang valid (nol atau lebih).');const qty=Number(raw),note=$('wmOpnameNote')?.value.trim()||'',base=Number(locationStock(line.itemId,line.locationId));if(recheckMode){line.recheckQty=qty;line.systemQtyAtRecheck=base;line.recheckedAt=now();line.recheckNote=note;line.status='RECHECKED';opEvent(op,'RECHECK',`${line.code}: fisik ${qty}, sistem ${base}${note?' · '+note:''}`);recheckMode=false}else{line.countedQty=qty;line.systemQtyAtCount=base;line.countedAt=now();line.note=note;line.status=qty-base<0?'RECHECK_REQUIRED':'COUNTED';opEvent(op,'COUNT',`${line.code}: fisik ${qty}, sistem ${base}, selisih ${qty-base}${note?' · '+note:''}`)}op.status=readyToAdjust(op)?'READY_ADJUST':'IN_PROGRESS';selectedLineId='';persist();render();$('wmOpnameSearch')?.focus()}
  function adjustAndClose(){if(!canOp('adjust')||!isManager())return notify('Hanya Admin Gudang/Admin Utama yang dapat melakukan penyesuaian.');const op=selectedOp();if(!op||op.status==='CLOSED')return;const all=linesFor(op);if(!allInitialCountsDone(op))return notify('Selesaikan hitung semua barang pada semua lemari terlebih dahulu.');if(!readyToAdjust(op)){render();return notify('Selesaikan semua recheck sebelum penyesuaian stok.')}if(!confirm(`Sesuaikan stok ${all.length} item ke jumlah fisik dan tutup ${op.number}? Tindakan ini membuat transaksi koreksi dan catatan audit.`))return;const at=now();for(const line of all){const qty=lineFinal(line),delta=Number(qty)-Number(locationStock(line.itemId,line.locationId));let balance=db.balances.find(b=>b.itemId===line.itemId&&b.locationId===line.locationId);if(!balance){balance={itemId:line.itemId,locationId:line.locationId,qty:0};db.balances.push(balance)}balance.qty=Number(qty);if(delta!==0)db.transactions.push({...wmTransactionActor(),id:uid(),type:'adjust',itemId:line.itemId,locationId:line.locationId,qty:delta,stockAfter:Number(qty),note:`Stock Opname ${op.number}`,createdAt:at,createdBy:actor().userName});line.adjustedQty=Number(qty);line.adjustedAt=at}op.status='CLOSED';op.closedAt=at;op.closedBy=actor();opEvent(op,'ADJUST_CLOSE',`Menyesuaikan ${all.length} item dan menutup opname.`);persist();recheckMode=false;notify('Penyesuaian stok dan penutupan Stock Opname berhasil disimpan.')}
  function openCreate(){if(!isManager())return notify('Hanya Admin Gudang/Admin Utama yang dapat membuat jadwal.');if(!canOp('schedule.create'))return;const sel=$('wmOpnameCabinets'),activeKeys=new Set(allOps().filter(o=>o.status!=='CLOSED').flatMap(o=>(o.cabinets||[]).map(c=>c.key))),groups=[...new Map(db.locations.map(l=>[cabKey(l),{key:cabKey(l),warehouse:l.warehouse,cabinet:l.cabinet,label:cabLabel(l.warehouse,l.cabinet)}])).values()].filter(x=>!activeKeys.has(x.key));sel.innerHTML=groups.map(g=>`<option value="${esc(g.key)}">${esc(g.label)}</option>`).join('');if(!groups.length){notify('Tidak ada lemari tersedia. Semua lemari mungkin sudah memiliki jadwal aktif.');return} $('wmOpnameCreatePanel').hidden=false;$('wmOpnameTitle').focus()}
  function createSchedule(){if(!isManager()||!canOp('schedule.create'))return;const selected=[...$('wmOpnameCabinets').selectedOptions].map(o=>o.value),title=$('wmOpnameTitle').value.trim()||'Stock Opname';if(!selected.length)return notify('Pilih minimal satu lemari.');const cabinets=[];for(const key of selected){const locs=db.locations.filter(l=>cabKey(l)===key),locIds=new Set(locs.map(l=>l.id)),lines=[];for(const b of db.balances.filter(x=>locIds.has(x.locationId))){const item=itemById(b.itemId),loc=locs.find(x=>x.id===b.locationId);if(!item||!loc)continue;lines.push({id:uid(),itemId:item.id,locationId:loc.id,code:item.code||'',name:item.name||'',unit:item.unit||'pcs',systemQty:Number(b.qty)||0,countedQty:null,recheckQty:null,status:'PENDING'})}if(!lines.length)return notify('Salah satu lemari terpilih belum memiliki stok barang untuk dihitung.');const l=locs[0];cabinets.push({key,warehouse:l.warehouse,cabinet:l.cabinet,label:cabLabel(l.warehouse,l.cabinet),lines})}const seq=String(allOps().length+1).padStart(3,'0'),stamp=new Date().toISOString().slice(0,10).replaceAll('-','');const op={id:uid(),number:`SO-${stamp}-${seq}`,title,status:'IN_PROGRESS',createdAt:now(),createdBy:actor(),departmentId:ctx().departmentId||null,assigneeUids:$('wmOpnameAssignees').value.split(',').map(x=>x.trim()).filter(Boolean),cabinets,events:[]};opEvent(op,'CREATE',`Membuat jadwal untuk ${cabinets.length} lemari.`);allOps().push(op);selectedOpId=op.id;selectedCabinetKey=cabinets[0].key;selectedLineId='';$('wmOpnameCreatePanel').hidden=true;$('wmOpnameTitle').value='';$('wmOpnameAssignees').value='';persist();render()}
@@ -5298,6 +5511,10 @@ forgotForm.addEventListener("submit", async (event) => {
  function stopCamera(){if(scanFrame)cancelAnimationFrame(scanFrame);scanStream?.getTracks().forEach(t=>t.stop());scanStream=null;const video=$('wmOpnameVideo');if(video){video.srcObject=null;video.hidden=true}render()}
  function exportCsv(){const rows=[['No SO','Kegiatan','Status','Gudang','Lemari','Kode','Barang','Lokasi','Sistem Awal','Fisik Hitung','Fisik Recheck','Selisih Final','Status Item','Catatan','Dibuat','Ditutup','Log Audit']];allOps().forEach(o=>(o.cabinets||[]).forEach(c=>(c.lines||[]).forEach(l=>rows.push([o.number,o.title,opStatus(o),c.warehouse,c.cabinet,l.code,l.name,locLabel(db.locations.find(x=>x.id===l.locationId)),l.systemQty,l.countedQty??'',l.recheckQty??'',lineDelta(l)??'',l.status,l.recheckNote||l.note||'',o.createdAt,o.closedAt||'',(o.events||[]).map(e=>`${e.at} ${e.userName} ${e.type}: ${e.detail}`).join(' | ')]))));const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n');download('stock-opname-audit.csv',csv,'text/csv;charset=utf-8')}
  $('wmOpnameNewToggle')?.addEventListener('click',openCreate);$('wmOpnameCancelCreate')?.addEventListener('click',()=>$('wmOpnameCreatePanel').hidden=true);$('wmOpnameCreate')?.addEventListener('click',createSchedule);$('wmOpnameExport')?.addEventListener('click',()=>{if(canOp())exportCsv()});window.wmStopStockOpnameCamera=()=>{if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;if(scanFrame)cancelAnimationFrame(scanFrame)}};window.wmRenderStockOpname=render;render();
+ let visibleDay=wmWarehouseDay();
+ const refreshScheduledDay=()=>{const today=wmWarehouseDay();if(today!==visibleDay){visibleDay=today;if($("stockOpname")?.classList.contains("active"))render()}};
+ document.addEventListener("visibilitychange",refreshScheduledDay);
+ setInterval(refreshScheduledDay,60000);
 })();
 </script>
 <style id="wm-android-layout-fix-v14105">@media(max-width:960px){html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}.app-shell,.main-content{min-width:0;max-width:100%}.mobile-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;left:0;right:0;width:auto;max-width:100%;overflow:visible;justify-content:initial;align-items:end;z-index:60}.mobile-nav>button,.mobile-nav-group{width:100%;min-width:0;max-width:100%;flex:none;justify-self:stretch}.mobile-nav>button,.mobile-nav-group>button{padding-left:0;padding-right:0;white-space:normal;overflow-wrap:anywhere;line-height:1.15;font-size:clamp(6px,1.6vw,8px)}.mobile-nav-group{position:static;display:block}.mobile-nav-group>button{width:100%;min-width:0;flex:none}.mobile-nav button span{font-size:clamp(14px,4vw,17px)}.mobile-nav button .scan-nav-icon{transform:translateY(-7px)}.mobile-nav .mobile-nav-menu{position:fixed;left:50%;right:auto;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(240px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:min(40vh,220px);overflow-y:auto;z-index:61}.mobile-nav .mobile-nav-menu[hidden]{display:none!important}.main-content{padding-bottom:calc(118px + env(safe-area-inset-bottom))}}</style><style id="wm-admin-picker-sidebar-fix-v14106">
