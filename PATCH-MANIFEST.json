@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.29",
-  "to_version": "1.4.10.30",
+  "from_version": "1.4.10.30",
+  "to_version": "1.4.10.31",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Nomor kiriman awal dan notifikasi untuk pengiriman susulan.",
+  "patch_scope": "Judul Warehouse Manager dan indikator koneksi aktif pada Pengiriman serta Penerimaan Barang.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "6a3a4d1699522523e1444bed32fb14fddf0a7f9ab7d89f277affbb23953d02bf",
-    "public/sw.js": "e31c1c2b59f8109a400a841ca62a058086e352cbcedeb02c2cfac4b20388cef9"
+    "public/index.html": "06b734e46407f629b14afdf8787c265d7850aa0c956c605245cb2d9880bc52ad",
+    "public/sw.js": "1f3a9ff8473ba57d180d366b6bd17e77496763ab176dbb7e8fdba8c38c2f5eec"
   },
   "release_sha256": {
-    "public/index.html": "6a3a4d1699522523e1444bed32fb14fddf0a7f9ab7d89f277affbb23953d02bf",
-    "public/sw.js": "e31c1c2b59f8109a400a841ca62a058086e352cbcedeb02c2cfac4b20388cef9"
+    "public/index.html": "06b734e46407f629b14afdf8787c265d7850aa0c956c605245cb2d9880bc52ad",
+    "public/sw.js": "1f3a9ff8473ba57d180d366b6bd17e77496763ab176dbb7e8fdba8c38c2f5eec"
   },
   "validation_status": {
     "production": "Menunggu deploy."
@@ -36,5 +36,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Memakai izin pengiriman dan penerimaan yang sudah berlaku."
+  "security_note": "Perubahan judul dan tampilan status koneksi."
 }
