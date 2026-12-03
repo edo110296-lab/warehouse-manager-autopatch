@@ -514,6 +514,14 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
  .recent-panel td[data-label]::before{content:attr(data-label);display:block;color:#52677b;font-size:.75rem}
 }
 </style>
+<style>
+.wm-perm-summary-state::before{content:"Buka rincian"}
+.wm-perm-module[open] .wm-perm-summary-state::before{content:"Tutup rincian"}
+.wm-permission-spotlight{outline:3px solid #1769aa!important;outline-offset:3px;scroll-margin:95px}
+.wm-permission-preview{position:fixed;z-index:65;right:12px;top:80px;max-width:min(360px,calc(100vw - 24px));display:grid;gap:7px;background:white;border:1px solid #1769aa;border-radius:9px;padding:10px;box-shadow:0 4px 18px #102a4326;font-size:12px}
+.wm-permission-preview span{font-weight:700}
+@media(max-width:960px){.wm-permission-preview{top:65px}}
+</style>
 </head>
 <body><style>
 #wmAppShell{display:none!important}
@@ -1539,7 +1547,7 @@ for (const toggle of wmMobileMenuToggles) {
   });
 }
 
-function showView(view){
+function showView(view){window.wmClearPermissionPreview?.();
  if(view!=='stockOpname')window.wmStopStockOpnameCamera?.();
  const employee=window.wmEmployeeSession;
  if(wmMobileAdminNav){wmMobileAdminNav.hidden=!(window.wmIsSuperAdmin===true&&!employee);const mobileNav=wmMobileAdminNav.closest(".mobile-nav");if(mobileNav)mobileNav.style.gridTemplateColumns=wmMobileAdminNav.hidden?"repeat(7,minmax(0,1fr))":"repeat(8,minmax(0,1fr))"}
@@ -3057,7 +3065,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.25";
+const WM_APP_VERSION = "1.4.10.26";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3176,7 +3184,22 @@ async function wmResolveAccessContext(user, suppliedProfile){
   const department=deptSnap.data();
   if(department.status!=="ACTIVE") throw new Error("Departemen akun tidak aktif.");
   if(profile.departmentName && department.name!==profile.departmentName) throw new Error("Nama departemen akun berubah. Hubungi Admin Utama.");
-  const context=wmBuildAccessContext({...profile,uid:user.uid},department);
+  const token=await getIdTokenResult(user);
+  const authTime=token.claims.auth_time;
+  if(!Number.isSafeInteger(authTime))throw new Error("Waktu login tidak dapat diverifikasi.");
+  if(!profile.adminGroupId||profile.adminGroupStatus!=="ACTIVE")throw new Error("Akun belum memiliki grup izin aktif.");
+  const permissionRef=doc(firestore,"users",user.uid,"permissionSessions",String(authTime));
+  const permissions=await runTransaction(firestore,async transaction=>{
+    const session=await transaction.get(permissionRef);
+    if(session.exists())return session.data().permissions;
+    const group=await transaction.get(doc(firestore,"adminGroups",profile.adminGroupId));
+    const data=group.data();
+    if(data?.status!=="ACTIVE"||!Array.isArray(data.permissions))throw new Error("Grup izin tidak aktif.");
+    transaction.set(permissionRef,{groupId:profile.adminGroupId,permissions:data.permissions});
+    return data.permissions;
+  });
+  const context=wmBuildAccessContext({...profile,uid:user.uid,adminPermissions:permissions},department);
+  context.minimumGroupGrant=context.permissions.includes("stockMinimum.configure");
   window.wmAccessContext=context;
   wmWatchAccessContext(user.uid,profile.departmentId,profile.adminGroupId,profile.departmentName,profile.adminGroupStatus,profile.adminPermissions);
   return context;
@@ -3205,17 +3228,6 @@ function wmWatchAccessContext(uid,departmentId,groupId,departmentName,groupStatu
       invalidate("account-permission-snapshot-changed");
     }
   },()=>invalidate("account-profile-unavailable")));
-  const updateMinimumGrant=allowed=>{
-    const current=window.wmAccessContext;
-    if(current?.uid!==uid||current.groupId!==groupId||current.invalidReason||current.minimumGroupGrant===allowed)return;
-    current.minimumGroupGrant=allowed;
-    window.wmRenderStockMinimum?.();
-  };
-  wmAccessUnsubscribers.push(onSnapshot(doc(firestore,"adminGroups",groupId),{includeMetadataChanges:true},snap=>{
-    const group=snap.data();
-    updateMinimumGrant(!snap.metadata.fromCache&&group?.status==="ACTIVE"&&
-      Array.isArray(group.permissions)&&group.permissions.includes("stockMinimum.configure"));
-  },()=>updateMinimumGrant(false)));
   wmAccessUnsubscribers.push(onSnapshot(doc(firestore,"departments",departmentId),snap=>{
     if(!snap.exists()||snap.data().status!=="ACTIVE"||(departmentName&&snap.data().name!==departmentName)) invalidate("department-access-changed");
   },()=>invalidate("department-access-unavailable")));
@@ -3512,18 +3524,137 @@ const wmAdminPermissionGrid = document.getElementById("wmAdminPermissionGrid");
 function wmAdminEsc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function wmAdminDate(value){const d=value?.toDate?value.toDate():(value?new Date(value):null);return d&&!Number.isNaN(d.getTime())?d.toLocaleDateString("id-ID"):"—"}
 function wmAdminGroupMessage(el,message,isError=false){if(!el)return;el.textContent=message;el.style.color=isError?"#a33b32":"#24735d"}
-function wmAdminPermissionRow(item,chosen,depth=0){const disabled=item.adminOnly===true;return `<div class="wm-perm-row" style="padding-left:${depth*12}px"><span class="wm-perm-label">${wmAdminEsc(item.label)}<small>${wmAdminEsc(item.detail)}</small></span><button class="wm-perm-view" type="button" data-perm-view="${wmAdminEsc(item.view||item.module||"")}">View</button><label class="wm-perm-switch"><input type="checkbox" value="${wmAdminEsc(item.id)}" ${chosen.has(item.id)?"checked":""} ${disabled?"disabled":""}><span>${chosen.has(item.id)?"ON":"OFF"}</span></label></div>`}
-function wmAdminRenderPermissionCatalog(selected=[]){if(!wmAdminPermissionGrid)return;const chosen=new Set(selected);const modules=WM_PERMISSION_MODULES.map(module=>{const parts=WM_ADMIN_PERMISSION_CATALOG.filter(item=>item.module===module.id&&item.kind!=="module"&&item.kind!=="legacy");const moduleItem=WM_ADMIN_PERMISSION_CATALOG.find(item=>item.id===module.id);const open=chosen.has(module.id)||parts.some(item=>chosen.has(item.id));const actions=module.actions.map(([action])=>{const actionId=module.id+"."+action,actionItem=WM_ADMIN_PERMISSION_CATALOG.find(item=>item.id===actionId);const fields=parts.filter(item=>item.kind==="field"&&item.id.startsWith(actionId+".field."));return wmAdminPermissionRow(actionItem,chosen,1)+fields.map(item=>wmAdminPermissionRow(item,chosen,2)).join("")}).join("");return `<details class="wm-perm-module" ${open?"open":""}><summary><span class="wm-perm-module-title">${wmAdminEsc(module.label)}</span><small style="font-size:8px;color:#8092a2">${open?"Bagian izin terbuka":"Buka rincian"}</small></summary>${wmAdminPermissionRow(moduleItem,chosen,0)}${actions}</details>`}).join("");const legacy=WM_ADMIN_PERMISSION_CATALOG.filter(item=>item.kind==="legacy");wmAdminPermissionGrid.innerHTML=modules+`<details class="wm-perm-module"><summary><span class="wm-perm-module-title">Kompatibilitas grup lama</span></summary>${legacy.map(item=>wmAdminPermissionRow(item,chosen,1)).join("")}</details>`}
+function wmAdminPermissionRow(item,chosen,depth=0){const disabled=item.adminOnly===true;return `<div class="wm-perm-row" style="padding-left:${depth*12}px"><span class="wm-perm-label">${wmAdminEsc(item.label)}<small>${wmAdminEsc(item.detail)}</small></span><button class="wm-perm-view" type="button" data-perm-view="${wmAdminEsc(item.id)}">View</button><label class="wm-perm-switch"><input type="checkbox" value="${wmAdminEsc(item.id)}" ${chosen.has(item.id)?"checked":""} ${disabled?"disabled":""}><span>${chosen.has(item.id)?"ON":"OFF"}</span></label></div>`}
+function wmAdminRenderPermissionCatalog(selected=[]){if(!wmAdminPermissionGrid)return;const chosen=new Set(selected);let opened=false;const modules=WM_PERMISSION_MODULES.map(module=>{const parts=WM_ADMIN_PERMISSION_CATALOG.filter(item=>item.module===module.id&&item.kind!=="module"&&item.kind!=="legacy");const moduleItem=WM_ADMIN_PERMISSION_CATALOG.find(item=>item.id===module.id);const open=!opened&&(chosen.has(module.id)||parts.some(item=>chosen.has(item.id)));if(open)opened=true;const actions=module.actions.map(([action])=>{const actionId=module.id+"."+action,actionItem=WM_ADMIN_PERMISSION_CATALOG.find(item=>item.id===actionId);const fields=parts.filter(item=>item.kind==="field"&&item.id.startsWith(actionId+".field."));return wmAdminPermissionRow(actionItem,chosen,1)+fields.map(item=>wmAdminPermissionRow(item,chosen,2)).join("")}).join("");return `<details name="wm-admin-permission-modules" class="wm-perm-module" ${open?"open":""}><summary><span class="wm-perm-module-title">${wmAdminEsc(module.label)}</span><small class="wm-perm-summary-state" aria-hidden="true"></small></summary>${wmAdminPermissionRow(moduleItem,chosen,0)}${actions}</details>`}).join("");const legacy=WM_ADMIN_PERMISSION_CATALOG.filter(item=>item.kind==="legacy");wmAdminPermissionGrid.innerHTML=modules+`<details name="wm-admin-permission-modules" class="wm-perm-module"><summary><span class="wm-perm-module-title">Kompatibilitas grup lama</span></summary>${legacy.map(item=>wmAdminPermissionRow(item,chosen,1)).join("")}</details>`}
 function wmAdminSelectedPermissions(){return [...(wmAdminPermissionGrid?.querySelectorAll('input[type="checkbox"]:checked')||[])].map(el=>el.value).filter(id=>WM_ADMIN_PERMISSION_CATALOG.some(item=>item.id===id&&!item.adminOnly))}
 function wmAdminResetGroupForm(){wmAdminGroupEditingId=null;if(wmAdminGroupForm)wmAdminGroupForm.reset();wmAdminRenderPermissionCatalog();const title=document.getElementById("wmAdminGroupFormTitle"),save=document.getElementById("wmAdminGroupSave"),cancel=document.getElementById("wmAdminGroupCancel");if(title)title.textContent="Buat grup baru";if(save)save.textContent="Simpan grup";if(cancel)cancel.hidden=true;wmAdminGroupMessage(wmAdminGroupFormMessage,"")}
 function wmAdminRenderGroups(){if(!wmAdminGroupRows)return;const rows=wmAdminGroupsCache.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"id"));document.getElementById("wmAdminGroupCount").textContent=String(rows.length);wmAdminGroupRows.innerHTML=rows.map(group=>`<tr><td><b>${wmAdminEsc(group.name)}</b><br><small>${wmAdminEsc(group.description||"Tanpa keterangan")}</small></td><td>${(Array.isArray(group.permissions)?group.permissions.length:0)} izin</td><td><span class="wm-admin-status ${group.status==="ACTIVE"?"active":"inactive"}">${group.status==="ACTIVE"?"Aktif":"Nonaktif"}</span></td><td>${wmAdminDate(group.updatedAt||group.createdAt)}</td><td><div class="wm-admin-group-actions"><button class="text-button" type="button" data-admin-group-edit="${group.id}">Edit</button><button class="text-button" type="button" data-admin-group-toggle="${group.id}">${group.status==="ACTIVE"?"Nonaktifkan":"Aktifkan"}</button></div></td></tr>`).join("")||'<tr><td colspan="5" class="empty-cell">Belum ada grup. Buat grup pertama di formulir sebelah.</td></tr>'}
 async function wmLoadAdminGroups(){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){wmAdminGroupMessage(wmAdminGroupsMessage,"Akses ditolak.",true);return}if(wmAdminGroupRows)wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Memuat grup…</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Memuat definisi grup dari Firestore…");try{const snap=await getDocs(wmAdminGroupsCollection);wmAdminGroupsCache=snap.docs.map(item=>({id:item.id,...item.data()}));wmAdminRenderGroups();if(typeof wmRenderAdminAccounts==="function")wmRenderAdminAccounts();wmAdminGroupMessage(wmAdminGroupsMessage,`Berhasil memuat ${wmAdminGroupsCache.length} grup.`)}catch(error){console.error("Load Admin groups failed:",error);wmAdminGroupRows.innerHTML='<tr><td colspan="5" class="empty-cell">Grup tidak dapat dimuat.</td></tr>';wmAdminGroupMessage(wmAdminGroupsMessage,"Gagal membaca adminGroups. Periksa koneksi dan izin Firestore untuk Admin Utama.",true)}}
 wmAdminRenderPermissionCatalog();
 wmAdminPermissionGrid?.addEventListener("change",event=>{const input=event.target.closest('input[type="checkbox"]');if(input){const label=input.closest(".wm-perm-switch")?.querySelector("span");if(label)label.textContent=input.checked?"ON":"OFF"}});
-wmAdminPermissionGrid?.addEventListener("click",event=>{const view=event.target.closest("[data-perm-view]");if(!view)return;event.preventDefault();event.stopPropagation();const target=view.dataset.permView;if(target)showView(target)});
+const wmPermissionPreviewTargets={
+  "dashboard.quick.scan":".quick-action[data-goto=scan]",
+  "dashboard.quick.item":".quick-action[data-open=item]",
+  "dashboard.quick.transaction":".quick-action[data-goto=transactions]",
+  "dashboard.quick.receive":".quick-action[data-goto=receiving]",
+  "inventory.item.create":"#inventory [data-open=item]", "inventory.item.edit":"#inventoryGrid [data-edititem]",
+  "inventory.item.delete":"#inventoryGrid [data-deleteitem]", "inventory.delete":"#inventoryGrid [data-deleteitem]",
+  "inventory.item.view":"#inventoryGrid [data-showqr]", "inventory.catalog.select":"#sharedCatalogPick",
+  "stockMinimum":"#stockMinimumPanel", "stockMinimum.view":"#stockMinimumPanel",
+  "stockMinimum.configure":"#stockMinimumForm", "stockMinimum.request":"[data-restock-source]",
+  "stockMinimum.manage":"#stockMinimumInbox",
+  "crossStock.filter":"#crossStockSearch", "crossStock.scan":"#crossStockScanButton",
+  "scan.scan.camera":"#cameraBtn", "scan.scan.upload":"#barcodeImageInput",
+  "scan.item.search":"#barcodeEntryBtn", "scan.item.create":"#scan [data-open=item]",
+  "scan.item.view":"#barcodeLookupResult",
+  "locations.location.create":"#locations [data-open=location]",
+  "locations.location.edit":"#toggleLocationEditMenu",
+  "locations.location.delete":"#locationGrid [data-delete-rack-location]",
+  "locations.delete":"#locationGrid [data-delete-rack-location]", "locations.stock.view":"#locationGrid",
+  "transactions.in.create":"#stockInForm", "transactions.out.create":"#stockOutForm",
+  "transactions.move.create":"#transactionForm",
+  "transactions.item.search":".tx-item-search-input", "transactions.item.scan":".tx-item-scan",
+  "transactions.item.view":".tx-item-view, #transactionRows [data-transaction-view]",
+  "transactions.export":"#exportTransactionExcel",
+  "shipping.create":"#shipCreate", "shipping.dispatch":"#shipCreate",
+  "shipping.shortage":"[data-shortage-send]", "shipping.resolve":"[data-shortage-close]",
+  "receiving.inspect":"#recvItems", "receiving.accept":"#recvConfirm",
+  "receiving.reject":"#recvFollowup", "receiving.followup":"[data-recv-tab=follow]",
+  "reports.filter":"#reportSearch", "reports.export":"#csvBtn",
+  "reports.transactions.export":"#exportTransactionExcel", "reports.backup.export":"#backupBtn",
+  "backup.export":"#backupBtn",
+  "stockOpname.view":"#wmOpnameHistory", "stockOpname.schedule.create":"#wmOpnameNewToggle",
+  "stockOpname.count":"[data-op-save]", "stockOpname.recheck":"[data-op-recheck]",
+  "stockOpname.adjust":"[data-op-adjust]", "stockOpname.audit.view":"#wmOpnameWork details > summary",
+  "departments.create":"#wmDepartmentForm", "departments.edit":"[data-dept-action=edit]",
+  "departments.deactivate":"[data-dept-action=toggle]",
+  "employeeApprovals.view":"#wmApprovalRows", "employeeApprovals.approve":"[data-approval-action=approve]",
+  "employeeApprovals.reject":"[data-approval-action=reject]", "employeeApprovals.assign":"#wmAdminAccountRows",
+  "adminCenter.groups.manage":"#wmAdminPermissionGrid", "adminCenter.accounts.assign":"#wmAdminAccountRows",
+  "adminCenter.master.approve":"#wmMasterPendingRows"
+};
+const wmPermissionPreviewFields={
+  "transactions.in.create":{code:"#stockInCode",name:"#stockInName",location:"#stockInLocation",stockQty:"#stockInQty",photo:"#stockInPhotoPreview",barcode:"#stockInQrPreview"},
+  "transactions.out.create":{sharedCatalog:"#stockOutItem",location:"#stockOutLocation",stockQty:"#stockOutQty"},
+  "transactions.move.create":{sharedCatalog:"#txItem",location:"#txFrom",moveQty:"#txQty"},
+  "shipping.create":{destination:"#shipTo",items:"#shipItems",qty:".ship-item-qty",photo:".ship-item-view"},
+  "receiving.inspect":{items:"#recvItems",good:"[data-good]",damaged:"[data-damaged]",short:"[data-short]",location:"#recvAutoLocationPanel",note:"#recvNotes"},
+  "stockOpname.schedule.create":{cabinets:"#wmOpnameCabinets",assignees:"#wmOpnameAssignees"},
+  "stockOpname.count":{search:"#wmOpnameSearch",qty:"#wmOpnameQty",note:"#wmOpnameNote"},
+  "departments.create":{name:"#wmDepartmentName"},
+  "locations.location.create":{warehouse:"#warehouseName",cabinet:"#cabinetCode",rack:"#rackCode"},
+  "locations.location.edit":{warehouse:"#editWarehouseName",cabinet:"#editCabinetName",rack:"#editRackName"}
+};
+const wmPreviewItemFields={sharedCatalog:"#sharedCatalogPick",code:"#itemCode",name:"#itemName",
+  category:"#itemCategory",unit:"#itemUnit",location:"#itemLocation",stockQty:"#itemQty",photo:"#itemPhoto",barcode:"#qrPreview"};
+let wmPermissionPreview=null;
+window.wmClearPermissionPreview=()=>{
+  if(!wmPermissionPreview)return;
+  wmPermissionPreview.observer.disconnect();
+  wmPermissionPreview.target?.classList.remove("wm-permission-spotlight");
+  wmPermissionPreview.bar.remove();
+  wmPermissionPreview=null;
+};
+function wmShowPermissionPreview(item,source){
+  const [action,field]=item.id.split(".field.");
+  const isItemForm=["dashboard.quick.item","inventory.item.create","inventory.item.edit","scan.item.create","scan.item.edit"].includes(action);
+  const mode=/^transactions\.(in|out|move)\.create$/.exec(action)?.[1];
+  const view=item.id==="reports.transactions.export"?"transactions":item.id==="employeeApprovals.assign"?"adminCenter":item.view;
+  showView(view);
+  if(mode&&txType.value!==mode){
+    txType.value=mode;
+    txType.dispatchEvent(new Event("change",{bubbles:true}));
+  }
+  const scope=document.getElementById(view);
+  const selector=field?(isItemForm?wmPreviewItemFields[field]:wmPermissionPreviewFields[action]?.[field]):
+    (wmPermissionPreviewTargets[item.id]||(item.kind==="module"||item.id.endsWith(".view")?".page-heading,.welcome-row":null));
+  const bar=document.createElement("aside");
+  bar.className="wm-permission-preview";
+  const label=document.createElement("span"),hint=document.createElement("small"),back=document.createElement("button");
+  hint.setAttribute("role","status");
+  label.textContent=item.label+" · "+(source.closest(".wm-perm-row").querySelector("input").checked?"ON":"OFF");
+  back.type="button";back.className="button button-secondary";back.textContent="Kembali ke hak akses";
+  back.onclick=()=>{showView("adminCenter");source.focus({preventScroll:true});source.scrollIntoView({block:"center"});};
+  bar.append(label,hint,back);
+  document.body.append(bar);
+  const update=()=>{
+    const current=wmPermissionPreview;
+    if(!current||current.bar!==bar)return;
+    const visible=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=="hidden";
+    const search=selector?[...(field||selector==="#backupBtn"?document:scope).querySelectorAll(selector)]:[];
+    const control=search.find(visible);
+    if(current.target!==control){
+      current.target?.classList.remove("wm-permission-spotlight");
+      current.target=control;
+      control?.classList.add("wm-permission-spotlight");
+      control?.scrollIntoView({block:"center",behavior:"instant"});
+    }
+    const message=control?"Bingkai menunjukkan kontrol untuk izin ini.":!selector?"Kontrol khusus untuk izin ini belum tersedia di layar.":
+      isItemForm||action.startsWith("locations.location.")?"Buka formulir tambah atau edit yang sesuai untuk melihat bagian ini.":
+      item.module==="stockOpname"?"Pilih jadwal, lemari, atau barang agar kontrol terkait muncul.":
+      item.module==="receiving"?"Pilih kiriman terlebih dahulu.":"Kontrol muncul jika barang, lokasi, atau data yang sesuai tersedia.";
+    if(hint.textContent!==message)hint.textContent=message;
+  };
+  const observer=new MutationObserver(update);
+  wmPermissionPreview={bar,observer,target:null};
+  observer.observe(document.getElementById("wmAppShell"),{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","open"]});
+  requestAnimationFrame(()=>requestAnimationFrame(update));
+}
+wmAdminPermissionGrid?.addEventListener("click",event=>{
+  const button=event.target.closest("[data-perm-view]");
+  const item=button&&WM_ADMIN_PERMISSION_CATALOG.find(entry=>entry.id===button.dataset.permView);
+  if(!item)return;
+  event.preventDefault();
+  wmShowPermissionPreview(item,button);
+});
 document.getElementById("wmAdminGroupsRefresh")?.addEventListener("click",wmLoadAdminGroups);
 document.getElementById("wmAdminGroupCancel")?.addEventListener("click",wmAdminResetGroupForm);
-wmAdminGroupForm?.addEventListener("submit",async event=>{event.preventDefault();if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){wmAdminGroupMessage(wmAdminGroupFormMessage,"Akses ditolak.",true);return}const name=wmAdminGroupName.value.trim(),description=wmAdminGroupDescription.value.trim(),permissions=wmAdminSelectedPermissions();if(name.length<2){wmAdminGroupMessage(wmAdminGroupFormMessage,"Nama grup minimal 2 karakter.",true);return}if(!permissions.length){wmAdminGroupMessage(wmAdminGroupFormMessage,"Pilih minimal satu izin modul.",true);return}if(wmAdminGroupsCache.some(item=>item.id!==wmAdminGroupEditingId&&String(item.name||"").trim().toLocaleLowerCase("id-ID")===name.toLocaleLowerCase("id-ID"))){wmAdminGroupMessage(wmAdminGroupFormMessage,"Nama grup sudah digunakan.",true);return}const save=document.getElementById("wmAdminGroupSave");save.disabled=true;try{const now=serverTimestamp();const existing=wmAdminGroupsCache.find(item=>item.id===wmAdminGroupEditingId);const payload={name,description,permissions,permissionSchema:2,status:existing?.status||"ACTIVE",updatedAt:now,updatedBy:auth.currentUser?.uid||""};if(wmAdminGroupEditingId){const assigned=await getDocs(query(collection(firestore,"users"),where("adminGroupId","==",wmAdminGroupEditingId)));if(!assigned.empty)throw new Error("Grup masih digunakan "+assigned.size+" akun. Buat grup baru, pindahkan seluruh akun, lalu edit/nonaktifkan grup lama.");await setDoc(doc(firestore,"adminGroups",wmAdminGroupEditingId),payload,{merge:true});wmAdminGroupMessage(wmAdminGroupFormMessage,"Grup berhasil diperbarui.")}else{const ref=doc(wmAdminGroupsCollection);await setDoc(ref,{...payload,createdAt:now,createdBy:auth.currentUser?.uid||""});wmAdminGroupMessage(wmAdminGroupFormMessage,"Grup berhasil dibuat.")}wmAdminResetGroupForm();await wmLoadAdminGroups()}catch(error){console.error("Save Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupFormMessage,error.message||"Grup gagal disimpan. Periksa koneksi dan izin Firestore.",true)}finally{save.disabled=false}});
+wmAdminGroupForm?.addEventListener("submit",async event=>{event.preventDefault();if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){wmAdminGroupMessage(wmAdminGroupFormMessage,"Akses ditolak.",true);return}const name=wmAdminGroupName.value.trim(),description=wmAdminGroupDescription.value.trim(),permissions=wmAdminSelectedPermissions();if(name.length<2){wmAdminGroupMessage(wmAdminGroupFormMessage,"Nama grup minimal 2 karakter.",true);return}if(!permissions.length){wmAdminGroupMessage(wmAdminGroupFormMessage,"Pilih minimal satu izin modul.",true);return}if(wmAdminGroupsCache.some(item=>item.id!==wmAdminGroupEditingId&&String(item.name||"").trim().toLocaleLowerCase("id-ID")===name.toLocaleLowerCase("id-ID"))){wmAdminGroupMessage(wmAdminGroupFormMessage,"Nama grup sudah digunakan.",true);return}const save=document.getElementById("wmAdminGroupSave");save.disabled=true;try{const now=serverTimestamp();const existing=wmAdminGroupsCache.find(item=>item.id===wmAdminGroupEditingId);const payload={name,description,permissions,permissionSchema:2,status:existing?.status||"ACTIVE",updatedAt:now,updatedBy:auth.currentUser?.uid||""};if(wmAdminGroupEditingId){const groupRef=doc(firestore,"adminGroups",wmAdminGroupEditingId);
+await runTransaction(firestore,async transaction=>{
+  const latest=await transaction.get(groupRef);
+  if(!latest.exists()||latest.data().updatedAt?.toMillis()!==existing?.updatedAt?.toMillis())throw new Error("Grup telah berubah. Muat ulang sebelum menyimpan.");
+  transaction.update(groupRef,payload);
+});}else{const ref=doc(wmAdminGroupsCollection);await setDoc(ref,{...payload,createdAt:now,createdBy:auth.currentUser?.uid||""});}wmAdminResetGroupForm();await wmLoadAdminGroups();wmAdminGroupMessage(wmAdminGroupFormMessage,existing?"Grup diperbarui. Izin baru berlaku saat anggota login kembali.":"Grup berhasil dibuat.")}catch(error){console.error("Save Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupFormMessage,error.message||"Grup gagal disimpan. Periksa koneksi dan izin Firestore.",true)}finally{save.disabled=false}});
 wmAdminGroupRows?.addEventListener("click",async event=>{const edit=event.target.closest("[data-admin-group-edit]"),toggle=event.target.closest("[data-admin-group-toggle]");if(edit){const group=wmAdminGroupsCache.find(item=>item.id===edit.dataset.adminGroupEdit);if(!group)return;wmAdminGroupEditingId=group.id;wmAdminGroupName.value=String(group.name||"");wmAdminGroupDescription.value=String(group.description||"");wmAdminRenderPermissionCatalog(Array.isArray(group.permissions)?group.permissions:[]);document.getElementById("wmAdminGroupFormTitle").textContent="Edit grup";document.getElementById("wmAdminGroupSave").textContent="Simpan perubahan";document.getElementById("wmAdminGroupCancel").hidden=false;wmAdminGroupMessage(wmAdminGroupFormMessage,"Mengedit grup: "+group.name);wmAdminGroupForm.scrollIntoView({behavior:"smooth",block:"start"});return}if(toggle){if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession)return;const group=wmAdminGroupsCache.find(item=>item.id===toggle.dataset.adminGroupToggle);if(!group)return;const next=group.status==="ACTIVE"?"INACTIVE":"ACTIVE";if(!confirm(`${next==="ACTIVE"?"Aktifkan":"Nonaktifkan"} grup ${group.name}?`))return;toggle.disabled=true;try{if(next==="INACTIVE"){const assigned=await getDocs(query(collection(firestore,"users"),where("adminGroupId","==",group.id)));if(!assigned.empty)throw new Error("Grup masih digunakan "+assigned.size+" akun. Pindahkan seluruh akun ke grup lain sebelum menonaktifkan grup ini.")}await setDoc(doc(firestore,"adminGroups",group.id),{status:next,updatedAt:serverTimestamp(),updatedBy:auth.currentUser?.uid||""},{merge:true});await wmLoadAdminGroups()}catch(error){console.error("Toggle Admin group failed:",error);wmAdminGroupMessage(wmAdminGroupsMessage,error.message||"Status grup gagal diperbarui. Periksa izin Firestore.",true)}finally{toggle.disabled=false}}});
 // Account Group Assignment v1.4.9.0 — metadata-only; Rules and operational enforcement remain unchanged.
 let wmAdminAccountsCache=[];
