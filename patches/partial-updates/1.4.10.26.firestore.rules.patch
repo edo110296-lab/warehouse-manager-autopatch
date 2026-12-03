@@ -1,0 +1,61 @@
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -2,9 +2,39 @@
+ service cloud.firestore {
+   match /databases/{database}/documents {
++    function permissionSessionPath(uid, key) {
++      return /databases/$(database)/documents/users/$(uid)/permissionSessions/$(key);
++    }
++
++    function isCurrentPermissionSession(uid, key) {
++      return request.auth != null && request.auth.uid == uid
++        && request.auth.token.auth_time is int && key == string(request.auth.token.auth_time)
++        && isApprovedEmployee();
++    }
++
++    function validPermissionSession(uid) {
++      let profile = get(/databases/$(database)/documents/users/$(uid)).data;
++      let group = get(/databases/$(database)/documents/adminGroups/$(profile.adminGroupId)).data;
++      let session = request.resource.data;
++      return group.status == "ACTIVE" && group.permissions is list
++        && session.keys().hasOnly(["groupId", "permissions"])
++        && session.groupId == profile.adminGroupId && session.permissions == group.permissions;
++    }
++
++    function sessionPermissions(profile) {
++      let path = permissionSessionPath(request.auth.uid, string(request.auth.token.auth_time));
++      return exists(path) && get(path).data.groupId == profile.adminGroupId
++        ? get(path).data.permissions : [];
++    }
++
++    match /users/{uid}/permissionSessions/{key} {
++      allow get: if isCurrentPermissionSession(uid, key);
++      allow create: if isCurrentPermissionSession(uid, key) && validPermissionSession(uid);
++    }
++
+     function canDispatchRestock(sourceId) {
+       let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+       return isApprovedEmployee() && profile.departmentId == sourceId
+-        && (profile.adminPermissions.hasAny(["shipping"])
+-          || profile.adminPermissions.hasAll(["shipping.create", "shipping.dispatch"]));
++        && (sessionPermissions(profile).hasAny(["shipping"])
++          || sessionPermissions(profile).hasAll(["shipping.create", "shipping.dispatch"]));
+     }
+ 
+@@ -80,5 +110,5 @@
+         && profile.status == "APPROVED" && profile.departmentId == departmentId
+         && profile.adminGroupStatus == "ACTIVE"
+-        && profile.adminPermissions.hasAny(["stockMinimum", permission])
++        && sessionPermissions(profile).hasAny(["stockMinimum", permission])
+         && selectedDepartmentIsActive(departmentId);
+     }
+@@ -114,8 +144,6 @@
+     function canConfigureStockMinimum(departmentId) {
+       let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+-      let group = get(/databases/$(database)/documents/adminGroups/$(profile.adminGroupId)).data;
+       return isApprovedEmployee() && profile.departmentId == departmentId
+-        && group.status == "ACTIVE" && group.permissions is list
+-        && group.permissions.hasAny(["stockMinimum.configure"]);
++        && sessionPermissions(profile).hasAny(["stockMinimum.configure"]);
+     }
+ 
