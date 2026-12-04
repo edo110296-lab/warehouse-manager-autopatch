@@ -1,15 +1,16 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.45",
-  "to_version": "1.4.10.46",
+  "from_version": "1.4.10.46",
+  "to_version": "1.4.10.47",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Pertahankan dan tampilkan rak barang bersaldo nol. Pulihkan lokasi lama dari riwayat yang cocok.",
+  "patch_scope": "Dokumen TRF pada riwayat stok dan satu pengiriman untuk satu permintaan berisi beberapa barang.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    ".github/workflows/firebase-hosting-production.yml"
+    ".github/workflows/firebase-hosting-production.yml",
+    "patches/partial-updates/1.4.10.47.firestore.rules.patch"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
@@ -20,18 +21,18 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "8d8e7a48d3561fbe450c2e3e773ffce8b686b9188a94c1d1957289be2b70a52a",
-    "public/sw.js": "798ee03e97a1efbe1cef86c9cc895cab9329ee2f4494a75571b9c56a0adc86d0"
+    "public/index.html": "1840e77a7d5211a30940abec716522cb4573f5b344eb9f40c82397d5f5f09c28",
+    "public/sw.js": "bf383f50eec3c225d3fb4706e231fb1b16c71f329e82a323fb07abd0e0b041b2"
   },
   "release_sha256": {
-    "public/index.html": "8d8e7a48d3561fbe450c2e3e773ffce8b686b9188a94c1d1957289be2b70a52a",
-    "public/sw.js": "798ee03e97a1efbe1cef86c9cc895cab9329ee2f4494a75571b9c56a0adc86d0"
+    "public/index.html": "1840e77a7d5211a30940abec716522cb4573f5b344eb9f40c82397d5f5f09c28",
+    "public/sw.js": "bf383f50eec3c225d3fb4706e231fb1b16c71f329e82a323fb07abd0e0b041b2"
   },
   "validation_status": {
     "production": "Menunggu deploy."
   },
   "guardrails": {
-    "firestore_rules_changed": false,
+    "firestore_rules_changed": true,
     "firestore_data_accessed": false,
     "git_push": false,
     "production_deployment": false
