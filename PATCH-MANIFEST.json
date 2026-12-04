@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.37",
-  "to_version": "1.4.10.38",
+  "from_version": "1.4.10.38",
+  "to_version": "1.4.10.39",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Daftar dan ekspor hanya menampilkan notifikasi batas minimum.",
+  "patch_scope": "Nomor dokumen opsional pada transaksi masuk dan keluar, serta pencarian Riwayat Transaksi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "4acc53fe79601f8e3188372fe2d7b7d1cf011bec27b7ca276cb7d57410efbe99",
-    "public/sw.js": "9cb87760205b599386045791d8ea22780c381ed6447a5b68ba9be55f7b52ea00"
+    "public/index.html": "885949975d564e6075a028981be42204d024c39adf57ae3ecc2a6b575c712d34",
+    "public/sw.js": "f9fc615006a15881cc06323630818fffb6ff24c4fbffcffe7ca9631e695d1970"
   },
   "release_sha256": {
-    "public/index.html": "4acc53fe79601f8e3188372fe2d7b7d1cf011bec27b7ca276cb7d57410efbe99",
-    "public/sw.js": "9cb87760205b599386045791d8ea22780c381ed6447a5b68ba9be55f7b52ea00"
+    "public/index.html": "885949975d564e6075a028981be42204d024c39adf57ae3ecc2a6b575c712d34",
+    "public/sw.js": "f9fc615006a15881cc06323630818fffb6ff24c4fbffcffe7ca9631e695d1970"
   },
   "validation_status": {
     "production": "Menunggu deploy."
