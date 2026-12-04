@@ -1,0 +1,75 @@
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -71,34 +71,38 @@
+-    function validRestockDispatch() {
+-      let current = resource.data;
+-      let updated = request.resource.data;
+-      let transfer = getAfter(/databases/$(database)/documents/interwarehouseTransfers/$(updated.transferId)).data;
+-      return (isSuperAdmin() || canDispatchRestock(current.sourceId))
+-        && current.status == "PENDING" && updated.status == "SHIPPED"
+-        && updated.transferId is string && updated.shippedAt == request.time
+-        && updated.diff(current).affectedKeys().hasOnly(["status", "transferId", "shippedAt"])
+-        && !exists(/databases/$(database)/documents/interwarehouseTransfers/$(updated.transferId))
+-        && transfer.fromDepartmentId == current.sourceId
+-        && transfer.toDepartmentId == current.destinationId
+-        && transfer.status == "Menunggu pengecekan"
+-        && transfer.items.size() == 1
+-        && transfer.items[0].code == current.sourceCode
+-        && transfer.items[0].restockBarcode == current.barcode
+-        && transfer.items[0].unit == current.unit
+-        && transfer.items[0].qty is int && transfer.items[0].qty > 0
+-        && transfer.items[0].qty <= current.quantity;
+-    }
+-
+-    // Insert inside match /databases/{database}/documents, alongside the stock minimum rules.
+-    match /warehouseRestockRequests/{key} {
+-      allow get: if isSuperAdmin() || (request.auth != null &&
+-        ((resource == null && isApprovedEmployee())
+-          || canRequestStock(resource.data.destinationId)
+-          || canDispatchRestock(resource.data.sourceId)));
+-      allow list: if isSuperAdmin() || (request.auth != null &&
+-        (canRequestStock(resource.data.destinationId) || canDispatchRestock(resource.data.sourceId)));
+-      allow create: if request.auth != null && validWarehouseRestock(key);
+-      allow update: if request.auth != null &&
+-        ((resource.data.status == "SHIPPED" && resource.data.destinationId == request.resource.data.destinationId
+-            && resource.data.itemId == request.resource.data.itemId
+-            && restockTransferCompleted(resource.data) && validWarehouseRestock(key))
+-          || validRestockDispatch());
++    function validRestockDispatch(key) {
++      let current = resource.data;
++      let updated = request.resource.data;
++      let index = updated.get("shipmentIndex", 0);
++      let transfer = getAfter(/databases/$(database)/documents/interwarehouseTransfers/$(updated.transferId)).data;
++      return (isSuperAdmin() || canDispatchRestock(current.sourceId))
++        && current.status == "PENDING" && updated.status == "SHIPPED"
++        && updated.transferId is string && updated.shippedAt == request.time
++        && updated.diff(current).affectedKeys().hasOnly(["status", "transferId", "shippedAt", "shipmentIndex"])
++        && !exists(/databases/$(database)/documents/interwarehouseTransfers/$(updated.transferId))
++        && transfer.fromDepartmentId == current.sourceId
++        && transfer.toDepartmentId == current.destinationId
++        && transfer.status == "Menunggu pengecekan"
++        && transfer.items is list && transfer.items.size() <= 10
++        && index is int && index >= 0 && index < transfer.items.size()
++        && (updated.keys().hasAny(["shipmentIndex"])
++          ? transfer.items[index].restockRequestId == key : transfer.items.size() == 1)
++        && transfer.items[index].code == current.sourceCode
++        && transfer.items[index].restockBarcode == current.barcode
++        && transfer.items[index].unit == current.unit
++        && transfer.items[index].qty is int && transfer.items[index].qty > 0
++        && transfer.items[index].qty <= current.quantity;
++    }
++
++    // Insert inside match /databases/{database}/documents, alongside the stock minimum rules.
++    match /warehouseRestockRequests/{key} {
++      allow get: if isSuperAdmin() || (request.auth != null &&
++        ((resource == null && isApprovedEmployee())
++          || canRequestStock(resource.data.destinationId)
++          || canDispatchRestock(resource.data.sourceId)));
++      allow list: if isSuperAdmin() || (request.auth != null &&
++        (canRequestStock(resource.data.destinationId) || canDispatchRestock(resource.data.sourceId)));
++      allow create: if request.auth != null && validWarehouseRestock(key);
++      allow update: if request.auth != null &&
++        ((resource.data.status == "SHIPPED" && resource.data.destinationId == request.resource.data.destinationId
++            && resource.data.itemId == request.resource.data.itemId
++            && restockTransferCompleted(resource.data) && validWarehouseRestock(key))
++          || validRestockDispatch(key));
