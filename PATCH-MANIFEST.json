@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.42",
-  "to_version": "1.4.10.43",
+  "from_version": "1.4.10.43",
+  "to_version": "1.4.10.44",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Gulir Barang Terbaru, filter inventaris berjenjang, daftar lemari dan rak responsif, dan penutupan submenu katalog dan mutasi.",
+  "patch_scope": "Judul kolom Inventaris Barang tetap di tepi atas ketika daftar Semua lokasi digulir.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "b2761d05c985a0abe759caa09869624abbb433825bd4a78ae0d2773ddae1ddaf",
-    "public/sw.js": "ea1205752f8f707ad4c5101c9d6c1bb49afcca655a4d66d7d154fb303650c45e"
+    "public/index.html": "fef4eeef6ef43dd4b4183e475da04e37b93879354a0e8be0e2a1bdb74b3bdf06",
+    "public/sw.js": "0d33474224266a30f638c0b0855c649aed7bfb70b8f4a00f3bf1bafadcb0ba57"
   },
   "release_sha256": {
-    "public/index.html": "b2761d05c985a0abe759caa09869624abbb433825bd4a78ae0d2773ddae1ddaf",
-    "public/sw.js": "ea1205752f8f707ad4c5101c9d6c1bb49afcca655a4d66d7d154fb303650c45e"
+    "public/index.html": "fef4eeef6ef43dd4b4183e475da04e37b93879354a0e8be0e2a1bdb74b3bdf06",
+    "public/sw.js": "0d33474224266a30f638c0b0855c649aed7bfb70b8f4a00f3bf1bafadcb0ba57"
   },
   "validation_status": {
     "production": "Menunggu deploy."
