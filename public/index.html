@@ -589,6 +589,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 .recent-panel .wm-catalog-scroll td:nth-child(3){min-width:135px}
 .wm-stock-rack-filters{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
 .wm-stock-rack-filters select{min-width:0;width:100%}
+#stockMinimumRouting[hidden]{display:none}
 .transfer-list-scroll{max-height:min(44vh,420px);max-height:min(44dvh,420px);overflow-y:auto;overscroll-behavior-y:contain}
 .transfer-list-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .wm-inventory-list table{min-width:640px}
@@ -855,7 +856,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <button type="button" class="button button-secondary" id="stockMinimumRemove">Hapus batas</button>
  </form>
  <p id="stockMinimumStatus" role="status"></p>
- <div id="stockMinimumInbox" hidden><div class="section-heading"><h3>Permintaan Penambahan Stok Gudang Ini</h3><button type="button" class="button button-secondary" id="stockMinimumExcel">Unduh Excel</button></div><div class="stock-minimum-list" id="stockMinimumRequests"></div></div>
+ <div id="stockMinimumInbox" hidden><div class="section-heading"><h3>Permintaan Penambahan Stok Gudang Ini</h3><button type="button" class="button button-secondary" id="stockMinimumExcel">Unduh Excel</button></div><div id="stockMinimumRouting" class="filter-row" hidden><label>Gudang sumber<select id="stockMinimumSource"><option value="">Pilih gudang</option></select></label><button type="button" class="button button-primary" id="stockMinimumSend">Kirim permintaan</button><span id="stockMinimumSelection" role="status"></span></div><div class="stock-minimum-list" id="stockMinimumRequests"></div></div>
 </section>
 <section class="surface getting-started"><div class="getting-icon">✦</div><div><b>Mulai dari struktur gudang Anda</b><p>Tambahkan gudang, lemari, dan rak terlebih dahulu. Setelah itu, pilih rak dan mulai scan barang satu per satu.</p></div><button class="button button-secondary" data-goto="locations">Atur lokasi</button></section>
       </section>
@@ -1998,18 +1999,21 @@ window.wmClearRestockDraft=()=>{
  }
 };
 document.getElementById('shipRestockCancel').onclick=window.wmClearRestockDraft;
-window.wmSetRestockDraft=(id,request,to,itemId,quantity)=>{
+window.wmSetRestockDraft=(to,lines)=>{
  document.querySelectorAll('.ship-item-row').forEach(stopShipCamera);
- document.getElementById('shipItems').replaceChildren();
  fillShippingForm();
  document.getElementById('shipTo').value=to;
- const row=document.querySelector('.ship-item-row');
- row.querySelector('.ship-item-select').value=itemId;
- row.querySelector('.ship-item-qty').value=quantity;
- updateShipRow(row);
- wmRestockDraft={id,request,to,itemId};
+ for(const [index,line] of lines.entries()){
+  if(index)addShipItemRow();
+  const row=document.querySelectorAll('.ship-item-row')[index];
+  row.querySelector('.ship-item-select').value=line.itemId;
+  row.querySelector('.ship-item-qty').value=line.quantity;
+  updateShipRow(row);
+ }
+ updateShipAvailable();
+ wmRestockDraft={to,lines};
  const label=document.getElementById('shipRestockDraft');
- label.textContent='Permintaan '+request.code+' dari '+to;
+ label.textContent='Permintaan '+lines.length+' jenis barang dari '+to;
  label.hidden=false;
  document.getElementById('shipRestockCancel').hidden=false;
  label.scrollIntoView({block:'center'});
@@ -2030,11 +2034,11 @@ function collectShipPlan(){
   if(!item||available<qty){showToast(`Stok ${item?.name||'barang'} tidak mencukupi. Tersedia ${available} ${item?.unit||'pcs'}.`);return null}
   planned.push({item,qty,balances,available});
  }
- if(wmRestockDraft&&(to!==wmRestockDraft.to||planned.length!==1||
-    planned[0].item.id!==wmRestockDraft.itemId||planned[0].qty>wmRestockDraft.request.quantity)){
+ if(wmRestockDraft&&(to!==wmRestockDraft.to||planned.length!==wmRestockDraft.lines.length||
+    planned.some((line,index)=>line.item.id!==wmRestockDraft.lines[index].itemId||line.qty!==wmRestockDraft.lines[index].quantity))){
    showToast('Barang, gudang tujuan, atau jumlah tidak sesuai permintaan.');return null;
  }
- return {from,to,planned,restockId:wmRestockDraft?.id};
+ return {from,to,planned,restockLines:wmRestockDraft?.lines||[]};
 }
 function openShipConfirmation(plan){
  const summary=document.getElementById('shipConfirmSummary');
@@ -2051,12 +2055,15 @@ async function commitShipPlan(){
  const from=fresh.from,to=fresh.to,planned=fresh.planned;
  const id='TRF-'+new Date().toISOString().replace(/[-:TZ.]/g,'').slice(0,14)+'-'+crypto.randomUUID().slice(0,8).toUpperCase();
  const items=planned.map(x=>({itemId:x.item.id,code:x.item.code,name:x.item.name,unit:x.item.unit||'pcs',qty:x.qty,good:x.qty,damaged:0,short:0,photo:x.item.photo||''}));
- if(fresh.restockId)items[0].restockBarcode=wmRestockDraft.request.barcode;
+ fresh.restockLines.forEach((line,index)=>{
+  items[index].restockBarcode=line.request.barcode;
+  items[index].restockRequestId=line.id;
+ });
  const shipment={id,from,to,createdAt:new Date().toISOString(),status:'Menunggu pengecekan',items,note:document.getElementById('shipNote').value.trim()};
- const outTransactions=planned.map(x=>({...wmTransactionActor(),id:uid(),type:'out',itemId:x.item.id,qty:x.qty,stockAfter:Math.max(0,totalItemStock(x.item.id)-x.qty),from:'Pengiriman ke '+to,to:'',date:new Date().toISOString(),note:'Pengiriman antar-gudang '+id}));
+ const outTransactions=planned.map(x=>({...wmTransactionActor(),id:uid(),type:'out',itemId:x.item.id,qty:x.qty,stockAfter:Math.max(0,totalItemStock(x.item.id)-x.qty),from:'Pengiriman ke '+to,to:'',date:new Date().toISOString(),documentNumber:id,department:to,unit:'Antar-gudang',note:'Pengiriman antar-gudang '+id}));
  const button=document.getElementById('shipConfirmApprove');button.disabled=true;
  try{
-   const cloudPayload=await window.wmInterwarehouseCloud.create(shipment,outTransactions,fresh.restockId);
+   const cloudPayload=await window.wmInterwarehouseCloud.create(shipment,outTransactions,fresh.restockLines.map(line=>line.id));
    window.wmApplyCloudDb?.(cloudPayload);
    recvShipments.unshift(shipment);transferSave();renderShipList();renderRecvList();
    window.wmClearRestockDraft();
@@ -2311,7 +2318,7 @@ function render(){
    const stockHistory=transactionStockHistory(db.transactions);
    const filteredTransactions=[...db.transactions].filter(t=>{const d=new Date(t.date);if(dateFrom){const start=new Date(dateFrom+'T00:00:00');if(d<start)return false}if(dateTo){const finish=new Date(dateTo+'T23:59:59.999');if(d>finish)return false}if(typeFilter&&t.type!==typeFilter)return false;return true});
    const search=transactionSearch.value;
-   transactionRows.innerHTML=filteredTransactions.reverse().map(t=>{const i=itemById(t.itemId);const note=String(t.note||'');const transferMatch=note.match(/Penerimaan antar-gudang\s+(TRF-[A-Z0-9-]+)/i);const legacyTransferDept=t.type==='in'&&transferMatch?(String(t.from||'').replace(/^Pengiriman\s+/i,'')+' - '+transferMatch[1]):'';const dept=t.department||legacyTransferDept||((note.match(/(?:^| · )Departemen: ([^·]+)/)||[])[1]||((t.type==='in'&&note&&!['Barang masuk','Pendataan awal'].includes(note)&&!transferMatch)?note:''));const unit=t.unit||((note.match(/(?:^| · )Unit: ([^·]+)/)||[])[1]||'');const {before,after}=stockHistory.get(t);const stock=value=>value===null?'—':`${value} ${esc(i?.unit||'pcs')}`;const type=({in:'Masuk',out:'Keluar',adjust:'Koreksi',move:'Pindah'}[t.type]||t.type);if(!wmTransactionSearchMatches(search,[t.documentNumber,i?.code,t.itemCode,i?.name,t.itemName,type,t.type==='adjust'?'Penyesuaian':'Barang '+type,t.date,formatTransactionDate(t.date),t.qty,before,after,i?.unit,t.from,t.to,dept,unit,t.actorName,t.createdBy,note]))return '';return `<tr><td class="transaction-time">${formatTransactionDate(t.date)}</td><td>${esc(type)}</td><td>${esc(t.documentNumber||'—')}</td><td>${esc(i?.code||'—')}</td><td>${esc(i?.name||'Barang')}</td><td>${t.qty} ${esc(i?.unit||'pcs')}</td><td>${stock(before)}</td><td>${stock(after)}</td><td>${esc(t.from||'—')} ${t.to?'→ '+esc(t.to):''}</td><td>${esc(dept||'—')}</td><td>${esc(unit||'—')}</td><td>${esc(t.actorName||(typeof t.createdBy==='string'?t.createdBy:'')||'—')}</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(t.itemId)}">View</button></td></tr>`}).join('')||'<tr><td colspan="13" class="empty-cell">Tidak ada transaksi sesuai filter.</td></tr>';
+   transactionRows.innerHTML=filteredTransactions.reverse().map(t=>{const i=itemById(t.itemId);const note=String(t.note||'');const {documentNumber,location,transferDepartment}=wmMovementHistoryFields(t);const dept=transferDepartment||t.department||((note.match(/(?:^| · )Departemen: ([^·]+)/)||[])[1]||((t.type==='in'&&note&&!['Barang masuk','Pendataan awal'].includes(note)&&!transferDepartment)?note:''));const unit=t.unit||((note.match(/(?:^| · )Unit: ([^·]+)/)||[])[1]||'');const {before,after}=stockHistory.get(t);const stock=value=>value===null?'—':`${value} ${esc(i?.unit||'pcs')}`;const type=({in:'Masuk',out:'Keluar',adjust:'Koreksi',move:'Pindah'}[t.type]||t.type);if(!wmTransactionSearchMatches(search,[documentNumber,location,i?.code,t.itemCode,i?.name,t.itemName,type,t.type==='adjust'?'Penyesuaian':'Barang '+type,t.date,formatTransactionDate(t.date),t.qty,before,after,i?.unit,t.from,t.to,dept,unit,t.actorName,t.createdBy,note]))return '';return `<tr><td class="transaction-time">${formatTransactionDate(t.date)}</td><td>${esc(type)}</td><td>${esc(documentNumber||'—')}</td><td>${esc(i?.code||'—')}</td><td>${esc(i?.name||'Barang')}</td><td>${t.qty} ${esc(i?.unit||'pcs')}</td><td>${stock(before)}</td><td>${stock(after)}</td><td>${esc(location)}</td><td>${esc(dept||'—')}</td><td>${esc(unit||'—')}</td><td>${esc(t.actorName||(typeof t.createdBy==='string'?t.createdBy:'')||'—')}</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(t.itemId)}">View</button></td></tr>`}).join('')||'<tr><td colspan="13" class="empty-cell">Tidak ada transaksi sesuai filter.</td></tr>';
  }
  transactionRows.querySelectorAll('[data-transaction-view]').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.transactionView)));
 
@@ -2343,6 +2350,18 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
 });
 
  renderSession();
+}
+function wmMovementHistoryFields(t,locations=db.locations){
+ const number=String(t.note||'').match(/^(?:Penerimaan antar-gudang|Pengiriman antar-gudang|Susulan untuk)\s+(TRF-[A-Z0-9-]+)\b/i)?.[1];
+ const documentNumber=t.documentNumber||number||'';
+ const transferDepartment=number?(t.department||String(t.from||'').replace(/^Pengiriman(?: susulan ke| ke)?\s+/i,'')).replace(/\s+-\s+TRF-[A-Z0-9-]+$/i,''):'';
+ const label=value=>{
+  if(!value)return '';
+  const location=locations.find(l=>l.id===value);
+  return location?locLabel(location):value;
+ };
+ const from=label(t.from),to=label(t.to);
+ return {documentNumber,transferDepartment,location:to?(from||'—')+' → '+to:from||'—'};
 }
 function wmDownloadWarehouseExcel(reportTitle,subtitle,headers,records){
  // Build a real .xlsx file locally (no internet/library dependency), compatible with Excel and Google Sheets on Android.
@@ -3328,7 +3347,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.46";
+const WM_APP_VERSION = "1.4.10.47";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3535,6 +3554,12 @@ const wmMinimumSearch=document.getElementById('stockMinimumSearch');
 const wmMinimumExcel=document.getElementById('stockMinimumExcel');
 const wmMinimumInbox=document.getElementById("stockMinimumInbox");
 const wmMinimumRequests=document.getElementById("stockMinimumRequests");
+const wmMinimumRouting=document.getElementById("stockMinimumRouting");
+const wmMinimumSource=document.getElementById("stockMinimumSource");
+const wmMinimumSend=document.getElementById("stockMinimumSend");
+const wmMinimumSelection=document.getElementById("stockMinimumSelection");
+const WM_RESTOCK_BATCH_LIMIT=10;
+wmMinimumSource.onchange=()=>{if(wmMinimumSession)wmRenderMinimumDetails(wmMinimumSession)};
 const wmMinimumStatus=document.getElementById("stockMinimumStatus");
 let wmMinimumSession=null;
 
@@ -3559,6 +3584,7 @@ function wmStopStockMinimum(){
   document.getElementById("shipRestockRequests").replaceChildren();
   window.wmClearRestockDraft?.();
   wmMinimumRequests.replaceChildren();
+  wmMinimumSource.value="";
   wmMinimumItem.replaceChildren();
   wmMinimumValue.value="";
   wmMinimumStatus.textContent="";
@@ -3602,23 +3628,37 @@ function wmRenderMinimumDetails(session){
   wmMinimumStatus.textContent=session.failed?"Batas stok gagal dimuat.":loading?"Memuat stok minimum…":session.routeError?"Status permintaan antar gudang gagal dimuat.":"";
   const rows=loading||session.failed?[]:wmMinimumRows(session);
   wmMinimumExcel.disabled=!rows.length;
-  const selections=new Map([...wmMinimumRequests.querySelectorAll("[data-restock-source]")].map(select=>[select.dataset.restockSource,select.value]));
-  wmMinimumRequests.innerHTML=rows.map(({item,minimum,stock,quantity})=>{
+  const eligible=new Map();
+  const displayed=rows.map(row=>{
+    const route=[...session.outgoing.values()].find(request=>request.itemId===row.item.id&&
+      (request.status==="PENDING"||(request.status==="SHIPPED"&&!wmRestockTransferCompleted(recvShipments.find(shipment=>shipment.id===request.transferId)?.status))));
+    const sources=session.request&&!route&&!session.routeError?wmMinimumSources(row.item).filter(source=>source.available>=row.quantity):[];
+    for(const source of sources){
+      const key=source.department.id;
+      if(!eligible.has(key))eligible.set(key,{department:source.department,lines:[]});
+      eligible.get(key).lines.push({...row,source});
+    }
+    return {row,route,sources};
+  });
+  const selected=wmMinimumSource.value;
+  wmMinimumSource.replaceChildren(new Option("Pilih gudang",""),...[...eligible].map(([id,{department,lines}])=>new Option(department.name+" · "+lines.length+" jenis",id)));
+  wmMinimumSource.value=eligible.has(selected)?selected:"";
+  session.selection=eligible.get(wmMinimumSource.value)?.lines.slice(0,WM_RESTOCK_BATCH_LIMIT)||[];
+  const selectedIds=new Set(session.selection.map(line=>line.item.id));
+  wmMinimumRouting.hidden=!eligible.size;
+  wmMinimumSource.disabled=Boolean(session.sending);
+  wmMinimumSend.disabled=Boolean(session.sending)||!selectedIds.size;
+  wmMinimumSelection.textContent=selectedIds.size?selectedIds.size+" jenis dalam satu permintaan"+(eligible.get(wmMinimumSource.value).lines.length>selectedIds.size?" · maksimum 10 jenis per dokumen":""):"";
+  wmMinimumRequests.innerHTML=displayed.map(({row:{item,minimum,stock,quantity},route,sources})=>{
     const unit=esc(item.unit||"pcs");
-    const route=[...session.outgoing.values()].find(request=>request.itemId===item.id&&
-      (request.status==="PENDING" || (request.status==="SHIPPED"&&recvShipments.some(shipment=>shipment.id===request.transferId&&!wmRestockTransferCompleted(shipment.status)))));
-    const sources=session.request&&!route&&!session.routeError?wmMinimumSources(item):[];
-    const options=sources.map(({department,available})=>'<option value="'+esc(department.id)+'">'+esc(department.name)+' · '+available+' '+unit+'</option>').join("");
     const routeName=(window.wmActiveDepartments||[]).find(department=>department.id===route?.sourceId)?.name;
-    const action=route?'<small>'+esc(routeName||route.sourceId)+' · '+(route.status==="PENDING"?"Menunggu pengiriman":"Dalam proses penerimaan")+'</small>'
-      :options?'<label>Gudang sumber<select data-restock-source="'+esc(item.id)+'"><option value="">Pilih gudang</option>'+options+'</select></label><button type="button" class="button button-primary" data-restock-send="'+esc(item.id)+'">Kirim ke gudang sumber</button>'
-      :session.request?'<small>Gudang sumber belum tersedia.</small>':"";
+    const transfer=route?.transferId?recvShipments.find(x=>x.id===route.transferId):null;
+    const action=route?'<small>'+esc(routeName||route.sourceId)+' · '+(route.status==="PENDING"?"Menunggu pengiriman":"Dalam proses penerimaan")+(route.transferId?' · '+esc(transfer?wmShipmentNumber(transfer):route.transferId):'')+'</small>'
+      :selectedIds.has(item.id)?'<small>Termasuk dalam permintaan ini</small>'
+      :sources.length?'<small>Stok tersedia di '+esc(sources.map(source=>source.department.name).join(", "))+'</small>'
+      :session.request?'<small>Gudang sumber dengan stok mencukupi belum tersedia.</small>':"";
     return '<article><div><b>'+esc(item.name)+'</b><small>'+esc(item.code)+' · Stok '+stock+' / minimum '+minimum+' '+unit+'</small><small>Jumlah permintaan '+quantity+' '+unit+'</small></div><button type="button" class="button button-secondary" data-restock-view="'+esc(item.id)+'">View</button>'+action+'</article>';
   }).join("")||(!loading&&!session.failed?"<p>Tidak ada barang yang mencapai batas minimum.</p>":"");
-  wmMinimumRequests.querySelectorAll("[data-restock-source]").forEach(select=>{
-    const saved=selections.get(select.dataset.restockSource);
-    if([...select.options].some(option=>option.value===saved))select.value=saved;
-  });
 }
 window.wmRenderStockMinimum=function(){
   const access=wmMinimumAccess();
@@ -3707,70 +3747,85 @@ wmMinimumRemove.addEventListener("click",()=>{
 wmMinimumPanel.addEventListener("click",async event=>{
   const view=event.target.closest("[data-restock-view]");
   if(view&&wmMinimumAccess()?.view){showQr(view.dataset.restockView,null,"stockMinimum.view");return}
-  const button=event.target.closest("[data-restock-send]");
+});
+wmMinimumSend.onclick=async()=>{
   const access=wmMinimumAccess(),session=wmMinimumSession;
-  if(!button||!access?.request||session?.routeError)return;
-  const row=wmMinimumRows(session).find(({item})=>item.id===button.dataset.restockSend);
-  if(!row)return;
-  const sourceId=button.parentElement.querySelector("select").value;
-  const source=wmMinimumSources(row.item).find(entry=>entry.department.id===sourceId);
-  if(!source){
-    showToast("Pilih gudang sumber yang memiliki stok barang.");return;
-  }
-  button.disabled=true;
+  const sourceId=wmMinimumSource.value,lines=session?.selection||[];
+  if(!access?.request||!session||session.routeError||session.sending||!sourceId||!lines.length)return;
+  session.sending=true;
+  wmRenderMinimumDetails(session);
   try{
-    const key=access.department+"!"+encodeURIComponent(row.item.id);
-    const ref=doc(firestore,"warehouseRestockRequests",key);
     await runTransaction(firestore,async transaction=>{
-      const existing=await transaction.get(ref);
-      const previous=existing.data();
-      if(previous?.status==="PENDING")throw new Error("Barang sudah memiliki permintaan aktif.");
-      if(previous?.status==="SHIPPED"){
-        const transfer=await transaction.get(doc(firestore,"interwarehouseTransfers",previous.transferId));
-        if(!wmRestockTransferCompleted(transfer.data()?.status))throw new Error("Pengiriman sebelumnya masih diproses.");
-      }
-      const rule=await transaction.get(wmMinimumRef(access,"stockMinimums",row.item.id));
       const state=await transaction.get(doc(firestore,"departments",access.department,"stockView","current"));
       if(!state.exists())throw new Error("Stok gudang belum tersinkron.");
       const inventory=window.wmDecodeCloudInventory(state.data().payload);
-      const stock=inventory.balances.reduce((total,balance)=>total+(balance.itemId===row.item.id?Number(balance.qty)||0:0),0);
-      const minimum=rule.data()?.minimum;
-      if(wmMinimumSession!==session||!rule.exists()||stock>minimum)throw new Error("Barang tidak lagi membutuhkan penambahan stok.");
-      transaction.set(ref,{
-        destinationId:access.department,sourceId,itemId:row.item.id,limitKey:encodeURIComponent(row.item.id),
-        code:row.item.code,barcode:wmBarcodeKey(row.item.barcode||row.item.code),sourceCode:source.sourceCode,
-        name:row.item.name,unit:row.item.unit||"pcs",
-        stock,minimum,quantity:Math.max(1,Math.ceil(minimum-stock+1)),
-        status:"PENDING",requestedBy:access.uid,requestedAt:serverTimestamp()
-      });
+      const writes=await Promise.all(lines.map(async row=>{
+        const key=access.department+"!"+encodeURIComponent(row.item.id);
+        const ref=doc(firestore,"warehouseRestockRequests",key);
+        const [existing,rule]=await Promise.all([transaction.get(ref),transaction.get(wmMinimumRef(access,"stockMinimums",row.item.id))]);
+        const previous=existing.data();
+        if(previous?.status==="PENDING")throw new Error("Barang sudah memiliki permintaan aktif: "+row.item.code);
+        if(previous?.status==="SHIPPED"){
+          const transfer=await transaction.get(doc(firestore,"interwarehouseTransfers",previous.transferId));
+          if(!wmRestockTransferCompleted(transfer.data()?.status))throw new Error("Pengiriman sebelumnya masih diproses: "+row.item.code);
+        }
+        const stock=inventory.balances.reduce((total,balance)=>total+(balance.itemId===row.item.id?Number(balance.qty)||0:0),0);
+        const minimum=rule.data()?.minimum;
+        const quantity=Math.max(1,Math.ceil(minimum-stock+1));
+        if(wmMinimumSession!==session||!rule.exists()||stock>minimum||quantity>row.source.available)throw new Error("Stok atau batas minimum berubah: "+row.item.code);
+        return {ref,data:{
+          destinationId:access.department,sourceId,itemId:row.item.id,limitKey:encodeURIComponent(row.item.id),
+          code:row.item.code,barcode:wmBarcodeKey(row.item.barcode||row.item.code),sourceCode:row.source.sourceCode,
+          name:row.item.name,unit:row.item.unit||"pcs",stock,minimum,quantity,
+          status:"PENDING",requestedBy:access.uid,requestedAt:serverTimestamp()
+        }};
+      }));
+      for(const {ref,data} of writes)transaction.set(ref,data);
     });
-    showToast("Permintaan dikirim ke gudang sumber.");
+    showToast("Satu permintaan berisi "+lines.length+" jenis barang dikirim ke gudang sumber.");
   }catch(error){showToast(error.code?"Permintaan gagal disimpan.":error.message)}
-  finally{button.disabled=false}
-});
+  finally{session.sending=false;if(wmMinimumSession===session)wmRenderMinimumDetails(session)}
+};
 window.addEventListener("wm-cross-stock-cloud-updated",()=>{if(wmMinimumSession)wmRenderMinimumDetails(wmMinimumSession)});
+function wmRestockGroups(incoming){
+  const groups=new Map();
+  for(const [id,request] of incoming||[]){
+    if(request.status!=="PENDING")continue;
+    // Firestore gives all writes in a single request transaction the same server timestamp.
+    const time=request.requestedAt;
+    const key=time?JSON.stringify([request.sourceId,request.destinationId,request.requestedBy,time.seconds,time.nanoseconds]):id;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push({id,request});
+  }
+  return [...groups.values()];
+}
 function wmRenderRestockShipping(){
   const host=document.getElementById("shipRestockRequests");
-  const incoming=[...(wmMinimumSession?.incoming||[])].filter(([,request])=>request.status==="PENDING");
-  host.innerHTML=incoming.map(([id,request])=>{
-    const name=(window.wmActiveDepartments||[]).find(department=>department.id===request.destinationId)?.name;
-    return '<article class="recv-shipment"><div><b>'+esc(request.code)+' · '+esc(request.name)+'</b><small>'+esc(name||request.destinationId)+' · '+request.quantity+' '+esc(request.unit)+'</small></div><button type="button" class="button button-secondary" data-prepare-restock="'+esc(id)+'">Siapkan pengiriman</button></article>';
+  host.innerHTML=wmRestockGroups(wmMinimumSession?.incoming).map(group=>{
+    const first=group[0].request;
+    const name=(window.wmActiveDepartments||[]).find(department=>department.id===first.destinationId)?.name;
+    const details=group.map(({request})=>'<small>'+esc(request.code)+' · '+esc(request.name)+' · '+request.quantity+' '+esc(request.unit)+'</small>').join("");
+    return '<article class="recv-shipment"><div><b>'+esc(name||first.destinationId)+' · '+group.length+' jenis</b>'+details+'</div><button type="button" class="button button-secondary" data-prepare-restock="'+esc(group[0].id)+'">Siapkan pengiriman</button></article>';
   }).join("")||'<div class="mini-empty">Belum ada permintaan dari gudang lain.</div>';
 }
 document.getElementById("shipRestockRequests").onclick=event=>{
   const id=event.target.closest("[data-prepare-restock]")?.dataset.prepareRestock;
-  const request=wmMinimumSession?.incoming.get(id);
-  if(!request||request.status!=="PENDING"||!window.wmRequirePermission("shipping.create"))return;
-  const destination=(window.wmActiveDepartments||[]).find(department=>department.id===request.destinationId);
-  const item=db.items.find(candidate=>candidate.code===request.sourceCode&&wmBarcodeKey(candidate.barcode||candidate.code)===request.barcode&&
-    String(candidate.unit||"pcs")===request.unit);
-  const target=window.wmCrossStockCloudData?.[request.destinationId];
-  const targetStock=target?.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
-  if(targetStock>request.minimum){showToast("Stok di gudang tujuan sudah di atas batas minimum.");return}
-  const needed=target?Math.ceil(request.minimum-targetStock+1):request.quantity;
-  const quantity=item?Math.min(Math.floor(totalStock(item.id)),request.quantity,needed):0;
-  if(!destination||quantity<1){showToast("Stok barang atau gudang tujuan tidak tersedia.");return}
-  window.wmSetRestockDraft(id,request,destination.name,item.id,quantity);
+  const batch=wmRestockGroups(wmMinimumSession?.incoming).find(group=>group[0].id===id);
+  if(!batch||!window.wmRequirePermission("shipping.create"))return;
+  const destinationId=batch[0].request.destinationId;
+  const destination=(window.wmActiveDepartments||[]).find(department=>department.id===destinationId);
+  const target=window.wmCrossStockCloudData?.[destinationId];
+  if(!destination){showToast("Gudang tujuan tidak tersedia.");return}
+  const lines=[];
+  for(const {id,request} of batch){
+    const item=db.items.find(candidate=>candidate.code===request.sourceCode&&wmBarcodeKey(candidate.barcode||candidate.code)===request.barcode&&String(candidate.unit||"pcs")===request.unit);
+    const targetStock=target?.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
+    const needed=target?Math.ceil(request.minimum-targetStock+1):request.quantity;
+    const quantity=Math.min(request.quantity,needed);
+    if(!item||quantity<1||Math.floor(totalStock(item.id))<quantity){showToast("Stok atau kebutuhan berubah untuk "+request.code+".");return}
+    lines.push({id,request,itemId:item.id,quantity});
+  }
+  window.wmSetRestockDraft(destination.name,lines);
 };
 
 
@@ -3804,7 +3859,7 @@ const wmPermissionPreviewTargets={
   "inventory.item.delete":"#inventoryGrid [data-deleteitem]", "inventory.delete":"#inventoryGrid [data-deleteitem]",
   "inventory.item.view":"#inventoryGrid [data-showqr]", "inventory.catalog.select":"#sharedCatalogPick",
   "stockMinimum":"#stockMinimumPanel", "stockMinimum.view":"#stockMinimumPanel",
-  "stockMinimum.configure":"#stockMinimumForm", "stockMinimum.request":"[data-restock-source]",
+  "stockMinimum.configure":"#stockMinimumForm", "stockMinimum.request":"#stockMinimumRouting",
   "stockMinimum.manage":"#stockMinimumInbox",
   "crossStock.filter":"#crossStockSearch", "crossStock.scan":"#crossStockScanButton",
   "scan.scan.camera":"#cameraBtn", "scan.scan.upload":"#barcodeImageInput",
@@ -4234,7 +4289,7 @@ function wmStartTransferListener(departmentId){
   attach("toDepartmentId",true);
   attach("fromDepartmentId",false);
 }
-async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockId){
+async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockIds=[]){
   if(!window.wmRequirePermission('shipping.dispatch'))throw new Error('Izin pengiriman tidak tersedia.');
   if(!wmCloudSyncState.active||!wmCloudSyncState.departmentId)throw new Error("Cloud gudang asal belum tersambung.");
   if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi stok sebelumnya selesai, lalu coba kirim kembali.");
@@ -4245,19 +4300,20 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockId
   const transferRef=doc(firestore,"interwarehouseTransfers",shipment.id);
   const result=await runTransaction(firestore,async tx=>{
     const [stateSnap,transferSnap]=await Promise.all([tx.get(stateRef),tx.get(transferRef)]);
-    const requestRef=restockId?doc(firestore,"warehouseRestockRequests",restockId):null;
-    if(requestRef){
-      const request=(await tx.get(requestRef)).data();
-      const line=shipment.items[0];
-      if(request?.status!=="PENDING"||request.sourceId!==fromId||request.destinationId!==toId||
-        shipment.items.length!==1||request.sourceCode!==line.code||request.barcode!==line.restockBarcode||
-        request.unit!==line.unit||line.qty>request.quantity)throw new Error("Permintaan sudah berubah atau diproses.");
-      const destination=await tx.get(doc(firestore,"departments",toId,"stockView","current"));
+    const requestRefs=restockIds.map(id=>doc(firestore,"warehouseRestockRequests",id));
+    if(requestRefs.length){
+      if(requestRefs.length!==shipment.items.length||new Set(restockIds).size!==requestRefs.length)throw new Error("Rincian permintaan tidak sesuai.");
+      const [destination,...requests]=await Promise.all([tx.get(doc(firestore,"departments",toId,"stockView","current")),...requestRefs.map(ref=>tx.get(ref))]);
       if(!destination.exists())throw new Error("Stok gudang tujuan belum tersinkron.");
       const destinationStock=window.wmDecodeCloudInventory(destination.data().payload);
-      const currentStock=destinationStock.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
-      if(currentStock>request.minimum)throw new Error("Stok di gudang tujuan sudah di atas batas minimum.");
-      if(line.qty>Math.ceil(request.minimum-currentStock+1))throw new Error("Kurangi jumlah kiriman sesuai kebutuhan stok terbaru.");
+      requests.forEach((snapshot,index)=>{
+        const request=snapshot.data(),line=shipment.items[index];
+        if(request?.status!=="PENDING"||request.sourceId!==fromId||request.destinationId!==toId||
+          snapshot.id!==line.restockRequestId||request.sourceCode!==line.code||request.barcode!==line.restockBarcode||
+          request.unit!==line.unit||line.qty>request.quantity)throw new Error("Permintaan sudah berubah atau diproses.");
+        const currentStock=destinationStock.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
+        if(currentStock>request.minimum||line.qty!==Math.min(request.quantity,Math.ceil(request.minimum-currentStock+1)))throw new Error("Kebutuhan berubah untuk "+request.code+". Siapkan kembali pengiriman.");
+      });
     }
     if(!stateSnap.exists())throw new Error("Data cloud gudang asal tidak ditemukan.");
     if(transferSnap.exists())throw new Error("Nomor pengiriman sudah pernah digunakan. Buat ulang pengiriman.");
@@ -4274,13 +4330,19 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockId
       balances.forEach(b=>{if(remaining>0){const take=Math.min(remaining,Number(b.qty)||0);b.qty-=take;remaining-=take;sourceAllocations.push({locationId:b.locationId,qty:take});}});
       line.sourceAllocations=sourceAllocations;
     }
-    payload.transactions=[...(payload.transactions||[]),...outTransactions];
+    const entries=outTransactions.map((entry,index)=>{
+      const line=shipment.items[index];
+      const source=line.sourceAllocations.map(allocation=>locLabel(payload.locations.find(loc=>loc.id===allocation.locationId))).join(" · ");
+      const stockAfter=payload.balances.filter(b=>b.itemId===line.itemId).reduce((n,b)=>n+(Number(b.qty)||0),0);
+      return {...entry,from:source,stockAfter};
+    });
+    payload.transactions=[...(payload.transactions||[]),...entries];
     const nextVersion=Number(raw.version||0)+1;
     const encoded=window.wmEncodeCloudInventory(payload);
     tx.set(stateRef,{version:nextVersion,payload:encoded,writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
     tx.set(doc(firestore,"departments",fromId,"stockView","current"),{payload:window.wmEncodeCloudInventory(wmStockViewPayload(payload)),writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
     tx.set(transferRef,{...shipment,fromDepartmentId:fromId,toDepartmentId:toId,status:"Menunggu pengecekan",createdAt:shipment.createdAt||new Date().toISOString(),updatedAt:serverTimestamp()});
-    if(requestRef)tx.update(requestRef,{status:"SHIPPED",transferId:shipment.id,shippedAt:serverTimestamp()});
+    requestRefs.forEach((ref,index)=>tx.update(ref,{status:"SHIPPED",transferId:shipment.id,shipmentIndex:index,shippedAt:serverTimestamp()}));
     return {payload,version:nextVersion};
   });
   wmCloudSyncState.baseVersion=result.version;wmCloudSyncState.pending=false;
@@ -4317,7 +4379,7 @@ async function wmReceiveInterwarehouseTransfer(transferId,receiveItems,receiveNo
         const balance=payload.balances.find(b=>b.itemId===item.id&&b.locationId===locationId);
         if(balance)balance.qty=Number(balance.qty||0)+good;else payload.balances.push({itemId:item.id,locationId,qty:good});
         const stockAfter=payload.balances.filter(b=>b.itemId===item.id).reduce((n,b)=>n+Number(b.qty||0),0);
-        payload.transactions=[...(payload.transactions||[]),{...wmTransactionActor(),id:`${transferId}-IN-${line.itemId}`,type:"in",itemId:item.id,qty:good,stockAfter,department:shipment.from+" - "+wmShipmentNumber(shipment),unit:"Antar-gudang",from:"Pengiriman "+shipment.from,to:locationId,date:new Date().toISOString(),note:"Penerimaan antar-gudang "+wmShipmentNumber(shipment)}];
+        payload.transactions=[...(payload.transactions||[]),{...wmTransactionActor(),id:`${transferId}-IN-${line.itemId}`,type:"in",itemId:item.id,qty:good,stockAfter,documentNumber:wmShipmentNumber(shipment),department:shipment.from,unit:"Antar-gudang",from:"Pengiriman "+shipment.from,to:locLabel(payload.locations.find(l=>l.id===locationId)),date:new Date().toISOString(),note:"Penerimaan antar-gudang "+wmShipmentNumber(shipment)}];
       }
     }
     const hasDiff=receiveItems.some(x=>Number(x.damaged)>0||Number(x.short)>0);
@@ -4374,7 +4436,7 @@ async function wmCreateShortageFollowup(originalId,additionalNote=""){
    if(available<remain)throw new Error("Stok "+line.name+" tidak cukup. Tersedia "+available+".");
    balances.forEach(b=>{if(remain>0){const take=Math.min(remain,Number(b.qty)||0);b.qty-=take;remain-=take}});
    followItems.push({itemId:item.id,code:item.code||line.code,name:item.name||line.name,unit:item.unit||line.unit||"pcs",qty:Number(line.short),good:Number(line.short),damaged:0,short:0,photo:item.photo||line.photo||"",...(line.restockBarcode?{restockBarcode:line.restockBarcode}:{})});
-   out.push({...wmTransactionActor(),id:uid(),type:"out",itemId:item.id,qty:Number(line.short),stockAfter:payload.balances.filter(b=>b.itemId===item.id).reduce((n,b)=>n+Number(b.qty||0),0),from:"Pengiriman susulan ke "+original.to,to:"",date:new Date().toISOString(),note:"Susulan untuk "+originalId});
+   out.push({...wmTransactionActor(),id:uid(),type:"out",itemId:item.id,qty:Number(line.short),stockAfter:payload.balances.filter(b=>b.itemId===item.id).reduce((n,b)=>n+Number(b.qty||0),0),documentNumber:wmShipmentNumber(original),department:original.to,unit:"Antar-gudang",from:"Pengiriman susulan ke "+original.to,to:"",date:new Date().toISOString(),note:"Susulan untuk "+wmShipmentNumber(original)});
   }
   payload.transactions=[...(payload.transactions||[]),...out];
   const ver=Number(ss.data().version||0)+1;
