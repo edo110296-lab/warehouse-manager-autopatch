@@ -574,6 +574,38 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 #transactionHistoryScroll thead th{position:sticky;top:0;z-index:1}
 #transactionHistoryScroll:focus-visible{outline:2px solid #1769aa;outline-offset:2px}
 </style>
+
+<style id="wm-catalog-layout">
+.wm-catalog-scroll{min-width:0;max-width:100%;max-height:min(46vh,420px);max-height:min(46dvh,420px);overflow:auto;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.wm-catalog-scroll table{width:100%;border-collapse:separate;border-spacing:0}
+.wm-catalog-scroll thead th{position:sticky;top:0;z-index:1;background:#f8fafc}
+.recent-panel{min-width:0}
+.recent-panel .wm-catalog-scroll table{display:table;width:100%;min-width:620px;table-layout:auto}
+.recent-panel .wm-catalog-scroll thead{display:table-header-group;position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+.recent-panel .wm-catalog-scroll tbody{display:table-row-group;width:auto}
+.recent-panel .wm-catalog-scroll tr{display:table-row;width:auto}
+.recent-panel .wm-catalog-scroll td{display:table-cell;padding:10px;border-bottom:1px solid #e5ebf1}
+.recent-panel .wm-catalog-scroll td[data-label]::before{content:none}
+.recent-panel .wm-catalog-scroll td:nth-child(3){min-width:135px}
+.wm-stock-rack-filters{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
+.wm-stock-rack-filters select{min-width:0;width:100%}
+.wm-inventory-list table{min-width:640px}
+.wm-inventory-list td{vertical-align:top;overflow-wrap:anywhere}
+.wm-inventory-list .location-chip{display:inline-block;margin:2px}
+#locations #locationGrid{display:block;min-width:0}
+#locations .rack-items-panel{min-width:0;max-height:min(50dvh,420px);overflow:auto;overflow-wrap:anywhere}
+#locations .rack-item-row{flex-wrap:wrap}
+@media(min-width:761px){
+ #locations .cabinet-racks.has-selected-rack{display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,1.8fr);column-gap:14px;align-items:start}
+ #locations .has-selected-rack .cabinet-rack-block{display:contents}
+ #locations .has-selected-rack .rack-choice,#locations .has-selected-rack .rack-edit-actions{grid-column:1;margin-top:9px}
+ #locations .has-selected-rack .rack-items-panel{grid-column:2;grid-row:1 / span var(--rack-rows);margin-top:9px;border:1px solid #e2eaf1;border-radius:12px}
+}
+@media(max-width:480px){
+ .wm-stock-rack-filters{gap:6px}
+ .wm-stock-rack-filters select{padding-inline:5px}
+}
+</style>
 </head>
 <body><style>
 #wmAppShell{display:none!important}
@@ -804,7 +836,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           <article class="stat-card"><div class="stat-top"><span>Aktivitas hari ini</span><span class="stat-icon amber">↗</span></div><strong id="statActivity">0</strong><small>Transaksi tercatat</small></article>
         </div>
         <div class="dashboard-grid">
-          <section class="surface recent-panel"><div class="section-heading"><div><h2>Barang terbaru</h2><p>Daftar barang yang sudah didaftarkan</p></div><button class="text-button" data-goto="inventory">Lihat semua →</button></div><div class="table-scroll"><table><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>LIHAT</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr></tbody></table></div></section>
+          <section class="surface recent-panel"><div class="section-heading"><div><h2>Barang terbaru</h2><p>Daftar barang yang sudah didaftarkan</p></div><button class="text-button" data-goto="inventory">Lihat semua →</button></div><div class="table-scroll wm-catalog-scroll" tabindex="0" role="region" aria-label="Daftar barang terbaru"><table><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>LIHAT</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr></tbody></table></div></section>
           <section class="surface quick-panel"><div class="section-heading"><div><h2>Akses cepat</h2><p>Mulai pekerjaan gudang</p></div></div><button class="quick-action" data-goto="scan"><span class="quick-icon scan-icon">⌗</span><span><b>Scan inventaris</b><small>Daftarkan barang dan stok awal</small></span><i>→</i></button><button class="quick-action" data-open="item"><span class="quick-icon item-icon">＋</span><span><b>Tambah barang</b><small>Masukkan barang secara manual</small></span><i>→</i></button><button class="quick-action" data-goto="transactions"><span class="quick-icon move-icon">⇄</span><span><b>Catat pergerakan</b><small>Barang masuk, keluar, atau pindah</small></span><i>→</i></button><button class="quick-action" data-goto="receiving"><span class="quick-icon item-icon">📦</span><span><b>Penerimaan barang</b><small>Periksa kiriman dari gudang lain</small></span><i>→</i></button></section>
         </div>
         <section class="surface stock-minimum-panel" id="stockMinimumPanel" hidden>
@@ -830,14 +862,18 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
         <div class="page-heading"><div><div class="eyebrow">KATALOG</div><h1>Inventaris barang</h1><p>Semua jenis barang dan jumlah stok di setiap rak.</p></div><button class="button button-primary" data-open="item">＋ Tambah barang</button></div>
         <section class="surface" style="margin-bottom:16px">
           <div class="section-heading"><div><h2>Stok berdasarkan rak</h2><p>Pilih rak untuk melihat jenis barang, jumlah stok, dan mengoreksi data per lokasi.</p></div></div>
-          <div class="form-grid" style="max-width:620px;margin-bottom:12px">
-            <label>Pilih lokasi rak<select id="stockRackFilter"><option value="">Pilih gudang / lemari / rak</option></select></label>
-            <div style="display:flex;align-items:end"><span class="result-count" id="stockRackSummary">Pilih rak untuk melihat stok.</span></div>
+          <div class="form-grid wm-stock-rack-filters">
+            <label>Gudang<select id="stockWarehouseFilter"><option value="">Pilih gudang</option></select></label>
+            <label>Lemari<select id="stockCabinetFilter" disabled><option value="">Pilih lemari</option></select></label>
+            <label>Rak<select id="stockRackFilter" disabled><option value="">Pilih rak</option></select></label>
           </div>
-          <div class="table-scroll"><table><thead><tr><th>KODE</th><th>JENIS BARANG</th><th>STOK</th><th>AKSI</th></tr></thead><tbody id="rackStockRows"><tr><td colspan="4" class="empty-cell">Pilih rak terlebih dahulu.</td></tr></tbody></table></div>
+          <p class="result-count" id="stockRackSummary" role="status">Pilih rak untuk melihat stok.</p>
+          <div class="table-scroll wm-catalog-scroll" tabindex="0" role="region" aria-label="Stok rak terpilih"><table><thead><tr><th>KODE</th><th>JENIS BARANG</th><th>STOK</th><th>AKSI</th></tr></thead><tbody id="rackStockRows"><tr><td colspan="4" class="empty-cell">Pilih rak terlebih dahulu.</td></tr></tbody></table></div>
         </section>
         <div class="filter-row"><div class="search-box"><span>⌕</span><input id="itemSearch" placeholder="Cari nama barang atau kode…"></div><select id="locationFilter"><option value="">Semua lokasi</option></select><span class="result-count" id="resultCount">0 barang</span></div>
-        <div class="inventory-grid" id="inventoryGrid"><div class="empty-state"><div class="empty-illustration">▤</div><b>Belum ada data barang</b><p>Barang yang Anda daftarkan akan muncul di sini.</p><button class="button button-primary" data-goto="scan">Mulai pendataan</button></div></div>
+        <div class="surface table-scroll wm-catalog-scroll wm-inventory-list" tabindex="0" role="region" aria-label="Daftar inventaris barang">
+          <table id="inventoryGrid"><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>AKSI</th></tr></thead><tbody id="inventoryRows"></tbody></table>
+        </div>
       </section>
 
       <section class="view" id="crossStock">
@@ -1679,7 +1715,7 @@ function showView(view){window.wmClearPermissionPreview?.();
  if(view==='adminCenter' && window.wmIsSuperAdmin!==true){showToast('Pusat Kendali hanya tersedia untuk Admin Utama.');return;}
  wmSetOpenMobileMenu();
  wmMobileAdminToggle?.classList.toggle('active', view === 'adminCenter' || view === 'employeeApprovals');
- document.querySelectorAll('.sidebar [data-view],.mobile-nav [data-view]').forEach(nav=>{const permission=window.wmViewPermissionMap?.[nav.dataset.view];const allowed=!employee||!permission||window.wmHasPermission(permission);nav.hidden=!allowed;if(nav.dataset.view==='adminCenter')nav.hidden=window.wmIsSuperAdmin!==true||!!employee});const catalogAllowed=!employee||window.wmHasPermission('inventory.view')||window.wmHasPermission('locations.view'),transferAllowed=!employee||window.wmHasPermission('shipping.view')||window.wmHasPermission('receiving.view');const catalogGroup=document.getElementById('wmCatalogNavGroup');if(catalogGroup)catalogGroup.hidden=!catalogAllowed;const transferGroup=document.getElementById('wmTransferNavGroup');if(transferGroup)transferGroup.hidden=!transferAllowed;const mobileCatalogGroup=wmMobileCatalogToggle?.closest('.mobile-nav-group');if(mobileCatalogGroup)mobileCatalogGroup.hidden=!catalogAllowed;const mobileTransferGroup=wmMobileTransferToggle?.closest('.mobile-nav-group');if(mobileTransferGroup)mobileTransferGroup.hidden=!transferAllowed;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const catalogView=view==='inventory'||view==='locations';wmCatalogMenuToggle?.classList.toggle('active',catalogView);wmSetCatalogMenuExpanded(catalogView);wmMobileCatalogToggle?.classList.toggle('active',catalogView);const transferView=view==='shipping'||view==='receiving';wmTransferMenuToggle?.classList.toggle('active',transferView);wmSetTransferMenuExpanded(transferView);wmMobileTransferToggle?.classList.toggle('active',transferView);if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto',barcode:'#stockInQrPreview'});if(txType.value==='out')window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});if(txType.value==='move')window.wmApplyPermissionFields(transactionForm,'transactions.move.create',{sharedCatalog:'#txItem',location:'#txFrom,#txTo',moveQty:'#txQty'});if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();if(view==='stockIn')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto'});else window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});return}render();if(view==='stockOpname')window.wmRenderStockOpname?.();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmPrepareDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter'){wmLoadAdminGroups();window.wmLoadPendingMasterItems?.();}window.scrollTo({top:0,behavior:'smooth'})}
+ document.querySelectorAll('.sidebar [data-view],.mobile-nav [data-view]').forEach(nav=>{const permission=window.wmViewPermissionMap?.[nav.dataset.view];const allowed=!employee||!permission||window.wmHasPermission(permission);nav.hidden=!allowed;if(nav.dataset.view==='adminCenter')nav.hidden=window.wmIsSuperAdmin!==true||!!employee});const catalogAllowed=!employee||window.wmHasPermission('inventory.view')||window.wmHasPermission('locations.view'),transferAllowed=!employee||window.wmHasPermission('shipping.view')||window.wmHasPermission('receiving.view');const catalogGroup=document.getElementById('wmCatalogNavGroup');if(catalogGroup)catalogGroup.hidden=!catalogAllowed;const transferGroup=document.getElementById('wmTransferNavGroup');if(transferGroup)transferGroup.hidden=!transferAllowed;const mobileCatalogGroup=wmMobileCatalogToggle?.closest('.mobile-nav-group');if(mobileCatalogGroup)mobileCatalogGroup.hidden=!catalogAllowed;const mobileTransferGroup=wmMobileTransferToggle?.closest('.mobile-nav-group');if(mobileTransferGroup)mobileTransferGroup.hidden=!transferAllowed;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const catalogView=view==='inventory'||view==='locations';wmCatalogMenuToggle?.classList.toggle('active',catalogView);wmSetCatalogMenuExpanded(false);wmMobileCatalogToggle?.classList.toggle('active',catalogView);const transferView=view==='shipping'||view==='receiving';wmTransferMenuToggle?.classList.toggle('active',transferView);wmSetTransferMenuExpanded(false);wmMobileTransferToggle?.classList.toggle('active',transferView);if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto',barcode:'#stockInQrPreview'});if(txType.value==='out')window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});if(txType.value==='move')window.wmApplyPermissionFields(transactionForm,'transactions.move.create',{sharedCatalog:'#txItem',location:'#txFrom,#txTo',moveQty:'#txQty'});if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();if(view==='stockIn')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto'});else window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});return}render();if(view==='stockOpname')window.wmRenderStockOpname?.();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmPrepareDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter'){wmLoadAdminGroups();window.wmLoadPendingMasterItems?.();}window.scrollTo({top:0,behavior:'smooth'})}
 
 let appliedTransactionDateFrom='',appliedTransactionDateTo='',appliedTransactionType='',appliedTransactionWarehouse='';
 timeFilterDetails.addEventListener('toggle',()=>{if(timeFilterDetails.open){transactionDateFrom.value=appliedTransactionDateFrom;transactionDateTo.value=appliedTransactionDateTo}});
@@ -2051,6 +2087,27 @@ let expandedCabinetKey='',selectedLocationId='',locationEditMode=false;
 // Urutkan teks berisi angka secara natural: Lemari 2 sebelum Lemari 10, Rak A sebelum Rak B.
 const locationNaturalCollator=new Intl.Collator('id',{numeric:true,sensitivity:'base'});
 function compareLocationNames(a,b){return locationNaturalCollator.compare(String(a||''),String(b||''))}
+function renderInventoryLocationFilters(){
+ const warehouse=document.getElementById('stockWarehouseFilter');
+ const cabinet=document.getElementById('stockCabinetFilter');
+ const rack=document.getElementById('stockRackFilter');
+ function updateOptions(select,placeholder,options){
+   const current=select.value;
+   select.replaceChildren(new Option(placeholder,''),...options);
+   if(options.some(option=>option.value===current))select.value=current;
+ }
+ const unique=values=>[...new Set(values)].sort(compareLocationNames);
+ // Prefix the group values so an imported location with a blank name remains selectable.
+ const groupValue=value=>'group:'+String(value??'');
+ updateOptions(warehouse,'Pilih gudang',unique(db.locations.map(l=>String(l.warehouse??''))).map(name=>new Option(name||'Tanpa nama gudang',groupValue(name))));
+ const warehouseLocations=db.locations.filter(l=>groupValue(l.warehouse)===warehouse.value);
+ updateOptions(cabinet,'Pilih lemari',unique(warehouseLocations.map(l=>String(l.cabinet??''))).map(name=>new Option(name?'Lemari '+name:'Tanpa kode lemari',groupValue(name))));
+ cabinet.disabled=!warehouse.value;
+ updateOptions(rack,'Pilih rak',warehouseLocations.filter(l=>groupValue(l.cabinet)===cabinet.value).sort((a,b)=>compareLocationNames(a.rack,b.rack)).map(l=>new Option(l.rack?'Rak '+l.rack:'Tanpa kode rak',l.id)));
+ rack.disabled=!cabinet.value;
+ updateOptions(locationFilter,'Semua lokasi',db.locations.map(l=>new Option(locLabel(l),l.id)));
+ return rack.value;
+}
 function renderLocationBrowser(){
  const groups=new Map();
  db.locations.forEach(l=>{
@@ -2071,13 +2128,13 @@ function renderLocationBrowser(){
    const selected=selectedLocationId===l.id;
    const rackItems=bs.map(b=>{const item=itemById(b.itemId);return item?{item,qty:b.qty}:null}).filter(Boolean);
    return `<div class="cabinet-rack-block">
-    <button type="button" class="rack-choice ${selected?'selected':''}" data-location-rack="${esc(l.id)}">
+    <button type="button" class="rack-choice ${selected?'selected':''}" aria-expanded="${selected}" data-location-rack="${esc(l.id)}">
      <span class="rack-choice-icon">▥</span><span class="rack-choice-main"><b>Rak ${esc(l.rack)}</b><small>${rackItems.length} jenis barang · ${bs.reduce((n,b)=>n+b.qty,0)} unit</small></span><span class="rack-choice-arrow">${selected?'▾':'›'}</span>
     </button>${locationEditMode?`<div class="rack-edit-actions"><button type="button" class="text-button rack-edit-button" data-edit-rack-location="${esc(l.id)}">Edit nama rak</button><button type="button" class="text-button rack-delete-button" data-delete-rack-location="${esc(l.id)}">Hapus rak</button></div>`:''}
     ${selected?`<div class="rack-items-panel"><div class="rack-items-title">Isi Rak ${esc(l.rack)}</div>${rackItems.length?`<div class="rack-items-list">${rackItems.map(({item,qty})=>`<div class="rack-item-row"><div class="rack-item-info"><b>${esc(item.name)}</b><small>${esc(item.code)}</small></div><strong>${qty} ${esc(item.unit||'pcs')}</strong><button type="button" class="text-button" data-edit-rack-item="${esc(item.id)}" data-rack-id="${esc(l.id)}">Edit</button><button type="button" class="text-button" data-view-rack-qr="${esc(item.id)}">QR</button></div>`).join('')}</div>`:'<div class="mini-empty">Belum ada barang di rak ini.</div>'}</div>`:''}
    </div>`;
   }).join('');
-  return `<article class="cabinet-group ${isOpen?'open':''}"><div class="cabinet-header"><button type="button" class="cabinet-group-trigger" data-cabinet-group="${esc(g.key)}"><span class="cabinet-icon">▤</span><span class="cabinet-group-main"><b>Lemari ${esc(g.cabinet)}</b><small>${esc(g.warehouse)}</small></span><span class="cabinet-group-summary">${g.locations.length} rak<br>${kinds} jenis · ${total} unit</span><span class="cabinet-group-chevron">${isOpen?'⌃':'⌄'}</span></button>${locationEditMode?`<div class="location-edit-actions"><button type="button" class="text-button" data-edit-warehouse="${esc(g.warehouse)}">Edit gudang</button><button type="button" class="text-button" data-edit-cabinet="${esc(g.key)}">Edit lemari</button><button type="button" class="text-button cabinet-delete-button" data-delete-cabinet="${esc(g.key)}">Hapus lemari</button></div>`:''}</div>${isOpen?`<div class="cabinet-racks">${racks}</div>`:''}</article>`;
+  return `<article class="cabinet-group ${isOpen?'open':''}"><div class="cabinet-header"><button type="button" class="cabinet-group-trigger" aria-expanded="${isOpen}" data-cabinet-group="${esc(g.key)}"><span class="cabinet-icon">▤</span><span class="cabinet-group-main"><b>Lemari ${esc(g.cabinet)}</b><small>${esc(g.warehouse)}</small></span><span class="cabinet-group-summary">${g.locations.length} rak<br>${kinds} jenis · ${total} unit</span><span class="cabinet-group-chevron">${isOpen?'⌃':'⌄'}</span></button>${locationEditMode?`<div class="location-edit-actions"><button type="button" class="text-button" data-edit-warehouse="${esc(g.warehouse)}">Edit gudang</button><button type="button" class="text-button" data-edit-cabinet="${esc(g.key)}">Edit lemari</button><button type="button" class="text-button cabinet-delete-button" data-delete-cabinet="${esc(g.key)}">Hapus lemari</button></div>`:''}</div>${isOpen?`<div class="cabinet-racks ${g.locations.some(l=>l.id===selectedLocationId)?'has-selected-rack':''}" style="--rack-rows:${g.locations.length*(locationEditMode?2:1)}">${racks}</div>`:''}</article>`;
  }).join('')||`<div class="empty-state"><div class="empty-illustration">▥</div><b>Lokasi belum dibuat</b><p>Tambahkan lokasi pertama agar pendataan barang bisa dimulai.</p><button class="button button-primary" data-open="location">Tambah lokasi</button></div>`;
 }
 document.getElementById('toggleLocationEditMenu')?.addEventListener('click',()=>{
@@ -2101,8 +2158,14 @@ function render(){
  }).join('')||'<tr><td colspan="5" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr>';
  recentRows.querySelectorAll('[data-recent-view]').forEach(button=>button.addEventListener('click',()=>showQr(button.dataset.recentView)));
  window.wmRenderStockMinimum?.();
+ const rackId=renderInventoryLocationFilters();
  const q=(itemSearch?.value||'').toLowerCase(),filter=locationFilter?.value||'';const items=db.items.filter(i=>(i.name+' '+i.code+' '+(i.category||'')).toLowerCase().includes(q)&&(!filter||db.balances.some(b=>b.itemId===i.id&&b.locationId===filter)));
- resultCount.textContent=`${items.length} barang`;inventoryGrid.innerHTML=items.map(i=>{const bs=db.balances.filter(b=>b.itemId===i.id&&b.qty>0);return `<article class="item-tile"><div class="item-tile-top"><div class="item-thumb">▤</div><strong class="stock-total">${totalStock(i.id)} <small>${esc(i.unit||'pcs')}</small></strong></div><h3>${esc(i.name)}</h3><div class="item-code">${esc(i.code)} · ${esc(i.category||'Tanpa kategori')}</div><div class="item-locations">${bs.map(b=>`<span class="location-chip">${esc(locLabel(db.locations.find(l=>l.id===b.locationId)))} · ${b.qty} ${esc(i.unit||'pcs')}</span>`).join('')||'<span class="location-chip">Belum ada stok</span>'}</div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:10px"><button class="text-button" style="padding:0" data-edititem="${i.id}">✎ Edit barang</button><button class="text-button" style="padding:0" data-showqr="${i.id}">Lihat QR barang →</button></div></article>`}).join('')||`<div class="empty-state"><div class="empty-illustration">▤</div><b>${db.items.length?'Barang tidak ditemukan':'Belum ada data barang'}</b><p>${db.items.length?'Coba kata kunci lain.':'Barang yang Anda daftarkan akan muncul di sini.'}</p><button class="button button-primary" data-goto="scan">Mulai pendataan</button></div>`;
+ resultCount.textContent=`${items.length} barang`;
+ document.getElementById('inventoryRows').innerHTML=items.map(item=>{
+   const balances=db.balances.filter(balance=>balance.itemId===item.id&&balance.qty>0);
+   const locations=balances.map(balance=>`<span class="location-chip">${esc(locLabel(db.locations.find(location=>location.id===balance.locationId)))} · ${balance.qty} ${esc(item.unit||'pcs')}</span>`).join('');
+   return `<tr><td><b>${esc(item.name)}</b><br><small>${esc(item.category||'Tanpa kategori')}</small></td><td>${esc(item.code)}</td><td>${locations||'Belum ada stok'}</td><td>${totalStock(item.id)} ${esc(item.unit||'pcs')}</td><td><button type="button" class="text-button" data-edititem="${esc(item.id)}">Edit</button><button type="button" class="text-button" data-showqr="${esc(item.id)}">View</button></td></tr>`;
+ }).join('')||`<tr><td colspan="5" class="empty-cell">${db.items.length?'Barang tidak ditemukan.':'Belum ada data barang.'} <button type="button" class="text-button" data-goto="scan">Mulai pendataan</button></td></tr>`;
  inventoryGrid.querySelectorAll('[data-showqr]').forEach(b=>b.onclick=()=>showQr(b.dataset.showqr));inventoryGrid.querySelectorAll('[data-edititem]').forEach(b=>b.onclick=()=>openEditItemDialog(b.dataset.edititem));inventoryGrid.querySelector('[data-goto]')?.addEventListener('click',()=>showView('scan'));
  renderLocationBrowser();
  locationGrid.querySelector('[data-open="location"]')?.addEventListener('click',()=>{if(!window.wmRequirePermission('locations.location.create'))return;window.wmApplyPermissionFields(locationForm,'locations.location.create',{warehouse:'#warehouseName',cabinet:'#cabinetCode',rack:'#rackCode'});locationDialog.showModal()});
@@ -2148,11 +2211,7 @@ function render(){
  }));
  locationGrid.querySelectorAll('[data-edit-rack-item]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('inventory.item.edit'))openEditItemDialog(btn.dataset.editRackItem,btn.dataset.rackId)}));
  locationGrid.querySelectorAll('[data-view-rack-qr]').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.viewRackQr)));
- makeOptions(scanLocation,'Pilih gudang / lemari / rak');makeOptions(locationFilter,'Semua lokasi');
- const selectedRack=stockRackFilter.value||'';
- stockRackFilter.innerHTML='<option value="">Pilih gudang / lemari / rak</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');
- if(selectedRack&&db.locations.some(l=>l.id===selectedRack))stockRackFilter.value=selectedRack;
- const rackId=stockRackFilter.value;
+ makeOptions(scanLocation,'Pilih gudang / lemari / rak');
  if(rackId){
    const rackItems=db.balances.filter(b=>b.locationId===rackId&&b.qty>0);
    stockRackSummary.textContent=`${rackItems.length} jenis barang · ${rackItems.reduce((n,b)=>n+b.qty,0)} unit`;
@@ -3105,7 +3164,16 @@ window.wmStopTransactionScanner=wmTxStopScanner;
 function download(name,data,mime){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),500)}
 csvBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('reports.export'))return;const rows=[['Kode','Nama barang','Gudang','Lemari','Rak','Jumlah','Satuan']];db.items.forEach(i=>db.balances.filter(b=>b.itemId===i.id).forEach(b=>{const l=db.locations.find(x=>x.id===b.locationId);rows.push([i.code,i.name,l?.warehouse,l?.cabinet,l?.rack,b.qty,i.unit])}));download('laporan-inventaris.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')});
 backupBtn.addEventListener('click',()=>{if(!window.wmRequirePermission('reports.backup.export'))return;download('backup-warehouse.json',JSON.stringify(db,null,2),'application/json')});
-itemSearch.addEventListener('input',render);document.getElementById('reportSearch')?.addEventListener('input',render);locationFilter.addEventListener('change',render);stockRackFilter.addEventListener('change',render);
+itemSearch.addEventListener('input',render);document.getElementById('reportSearch')?.addEventListener('input',render);locationFilter.addEventListener('change',render);document.getElementById('stockWarehouseFilter').addEventListener('change',()=>{
+ document.getElementById('stockCabinetFilter').value='';
+ document.getElementById('stockRackFilter').value='';
+ render();
+});
+document.getElementById('stockCabinetFilter').addEventListener('change',()=>{
+ document.getElementById('stockRackFilter').value='';
+ render();
+});
+stockRackFilter.addEventListener('change',render);
 window.addEventListener('online',()=>{syncState.innerHTML='<i></i> Online · data lokal tersimpan';});window.addEventListener('offline',()=>{syncState.innerHTML='<i></i> Offline · data lokal tersimpan';});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 render();
@@ -3202,7 +3270,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.42";
+const WM_APP_VERSION = "1.4.10.43";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
