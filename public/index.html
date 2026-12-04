@@ -871,8 +871,10 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           <div class="table-scroll wm-catalog-scroll" tabindex="0" role="region" aria-label="Stok rak terpilih"><table><thead><tr><th>KODE</th><th>JENIS BARANG</th><th>STOK</th><th>AKSI</th></tr></thead><tbody id="rackStockRows"><tr><td colspan="4" class="empty-cell">Pilih rak terlebih dahulu.</td></tr></tbody></table></div>
         </section>
         <div class="filter-row"><div class="search-box"><span>⌕</span><input id="itemSearch" placeholder="Cari nama barang atau kode…"></div><select id="locationFilter"><option value="">Semua lokasi</option></select><span class="result-count" id="resultCount">0 barang</span></div>
-        <div class="surface table-scroll wm-catalog-scroll wm-inventory-list" tabindex="0" role="region" aria-label="Daftar inventaris barang">
-          <table id="inventoryGrid"><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>AKSI</th></tr></thead><tbody id="inventoryRows"></tbody></table>
+        <div class="surface">
+          <div class="table-scroll wm-catalog-scroll wm-inventory-list" tabindex="0" role="region" aria-label="Daftar inventaris barang">
+            <table id="inventoryGrid"><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>AKSI</th></tr></thead><tbody id="inventoryRows"></tbody></table>
+          </div>
         </div>
       </section>
 
@@ -3270,7 +3272,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.43";
+const WM_APP_VERSION = "1.4.10.44";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
