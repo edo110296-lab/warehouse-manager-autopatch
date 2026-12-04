@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.39",
-  "to_version": "1.4.10.40",
+  "from_version": "1.4.10.40",
+  "to_version": "1.4.10.41",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Urutan kolom Excel mengikuti tabel riwayat transaksi aktif.",
+  "patch_scope": "Area gulir vertikal dan judul kolom tetap pada Riwayat Transaksi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "c796fe4990eae52afe7e5122a8c6d1d9e1fb8fa61fc84b72c144d3ba7e52de4f",
-    "public/sw.js": "33a5bcd33e698ac17393568d919f3c7e6260eca35674c4310109b301260ddb8b"
+    "public/index.html": "947f0266e9b3b14e3de7b407c5eeb4b6ef6fc3bd5804a13046904443943933ec",
+    "public/sw.js": "743044f553c6df58ba1116e62867e5db47999613ca910c35a9aeea6d0e612343"
   },
   "release_sha256": {
-    "public/index.html": "c796fe4990eae52afe7e5122a8c6d1d9e1fb8fa61fc84b72c144d3ba7e52de4f",
-    "public/sw.js": "33a5bcd33e698ac17393568d919f3c7e6260eca35674c4310109b301260ddb8b"
+    "public/index.html": "947f0266e9b3b14e3de7b407c5eeb4b6ef6fc3bd5804a13046904443943933ec",
+    "public/sw.js": "743044f553c6df58ba1116e62867e5db47999613ca910c35a9aeea6d0e612343"
   },
   "validation_status": {
     "production": "Menunggu deploy."
