@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.44",
-  "to_version": "1.4.10.45",
+  "from_version": "1.4.10.45",
+  "to_version": "1.4.10.46",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Area gulir vertikal pada daftar Pengiriman Barang dan Penerimaan Barang.",
+  "patch_scope": "Pertahankan dan tampilkan rak barang bersaldo nol. Pulihkan lokasi lama dari riwayat yang cocok.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "db140f64e3c6d553520ab8ab1f3af23c07a201589153676e4f0ddb681c086207",
-    "public/sw.js": "a2f26edceecd553eac4f2dd91748e0c0850d5edb8a7e27a63108c9d9c4109c81"
+    "public/index.html": "8d8e7a48d3561fbe450c2e3e773ffce8b686b9188a94c1d1957289be2b70a52a",
+    "public/sw.js": "798ee03e97a1efbe1cef86c9cc895cab9329ee2f4494a75571b9c56a0adc86d0"
   },
   "release_sha256": {
-    "public/index.html": "db140f64e3c6d553520ab8ab1f3af23c07a201589153676e4f0ddb681c086207",
-    "public/sw.js": "a2f26edceecd553eac4f2dd91748e0c0850d5edb8a7e27a63108c9d9c4109c81"
+    "public/index.html": "8d8e7a48d3561fbe450c2e3e773ffce8b686b9188a94c1d1957289be2b70a52a",
+    "public/sw.js": "798ee03e97a1efbe1cef86c9cc895cab9329ee2f4494a75571b9c56a0adc86d0"
   },
   "validation_status": {
     "production": "Menunggu deploy."
