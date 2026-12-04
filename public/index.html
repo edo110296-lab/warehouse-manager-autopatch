@@ -2209,35 +2209,15 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
  if(!table){showToast('Tabel riwayat belum tersedia.');return}
  const rows=[...table.querySelectorAll('tbody tr')].filter(tr=>!tr.querySelector('.empty-cell'));
  if(!rows.length){showToast('Tidak ada data untuk diunduh.');return}
- const headers=['KODE BARANG','NAMA BARANG','LOKASI/LEMARI/RAK','BARANG MASUK','BARANG KELUAR','STOK','DEPARTEMEN','UNIT'];
- const isWarehouseReport=!!appliedTransactionWarehouse;
- if(!isWarehouseReport)headers.unshift('DOKUMEN');
- const records=rows.map(tr=>{
-  const c=[...tr.querySelectorAll('td')];
-  if(isWarehouseReport){
-   // Tampilan stok gudang memiliki susunan kolom berbeda dari riwayat transaksi.
-   const code=c[0]?.innerText?.trim()||'';
-   const name=c[1]?.innerText?.trim()||'';
-   const location=c[2]?.innerText?.replace(/\s+/g,' ').trim()||'';
-   const stock=c[3]?.innerText?.replace(/\s+/g,' ').trim()||'';
-   // Laporan stok gudang memakai tanda '-' untuk kolom transaksi dan unit.
-   // Kolom departemen menunjukkan nama gudang yang sedang diperiksa.
-   return [code,name,location,'-','-',stock,appliedTransactionWarehouse||'-','-'];
-  }
-  const type=(c[1]?.innerText||'').trim().toLowerCase();
-  const qty=(c[5]?.innerText||'').replace(/\s+/g,' ').trim();
-  return [c[2]?.innerText?.trim()||'',c[3]?.innerText?.trim()||'',c[4]?.innerText?.trim()||'',c[7]?.innerText?.replace(/\s+/g,' ').trim()||'',type.includes('masuk')?qty:'',type.includes('keluar')?qty:'',c[6]?.innerText?.trim()||'',c[9]?.innerText?.trim()||'',c[10]?.innerText?.trim()||''];
- });
- const from=appliedTransactionDateFrom||'',to=appliedTransactionDateTo||'';
- const fmt=v=>{if(!v)return '';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y};
- const period=from&&to?(from===to?fmt(from):fmt(from)+' s.d. '+fmt(to)):from?'Mulai '+fmt(from):to?'Sampai '+fmt(to):'Semua tanggal';
- let reportTitle='RIWAYAT TRANSAKSI STOK',subtitle='Periode transaksi: '+period;
- if(appliedTransactionType==='out')reportTitle='BARANG KELUAR';
+ // Kolom terakhir berisi tombol View. Ekspor memakai kolom data dalam urutan tabel.
+ const cellText=cell=>(cell.innerText||'').replace(/\s+/g,' ').trim();
+ const headers=Array.from(table.tHead.rows[0].cells).slice(0,-1).map(cellText);
+ const records=rows.map(row=>Array.from(row.cells).slice(0,-1).map(cellText));
+ let reportTitle='RIWAYAT TRANSAKSI STOK';
+ if(appliedTransactionWarehouse)reportTitle='STOK GUDANG';
+ else if(appliedTransactionType==='out')reportTitle='BARANG KELUAR';
  else if(appliedTransactionType==='in')reportTitle='BARANG MASUK';
- else if(appliedTransactionWarehouse){reportTitle='STOK GUDANG';subtitle='Gudang: '+appliedTransactionWarehouse+' | Tanggal cetak: '+new Date().toLocaleDateString('id-ID')}
- if(appliedTransactionType==='out'||appliedTransactionType==='in')subtitle='Tanggal transaksi: '+period;
-
- wmDownloadWarehouseExcel(reportTitle,subtitle,headers,records);
+ wmDownloadWarehouseExcel(reportTitle,null,headers,records);
 });
 
  renderSession();
@@ -3217,7 +3197,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.39";
+const WM_APP_VERSION = "1.4.10.40";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
