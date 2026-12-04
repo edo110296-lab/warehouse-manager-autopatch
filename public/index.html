@@ -589,6 +589,8 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 .recent-panel .wm-catalog-scroll td:nth-child(3){min-width:135px}
 .wm-stock-rack-filters{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}
 .wm-stock-rack-filters select{min-width:0;width:100%}
+.transfer-list-scroll{max-height:min(44vh,420px);max-height:min(44dvh,420px);overflow-y:auto;overscroll-behavior-y:contain}
+.transfer-list-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .wm-inventory-list table{min-width:640px}
 .wm-inventory-list td{vertical-align:top;overflow-wrap:anywhere}
 .wm-inventory-list .location-chip{display:inline-block;margin:2px}
@@ -933,7 +935,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           </div>
         </section>
         <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Notifikasi selisih</h2><p>Laporan dari gudang penerima untuk ditindaklanjuti.</p></div></div><div id="shipNotifications" class="ship-list"></div></section><section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Permintaan stok dari gudang lain</h2></div></div><div id="shipRestockRequests"></div></section>
-        <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Daftar pengiriman</h2><p>Pengiriman dari dan ke gudang ini.</p></div></div><div id="shipList" class="ship-list"></div></section>
+        <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Daftar pengiriman</h2><p>Pengiriman dari dan ke gudang ini.</p></div></div><div id="shipList" class="ship-list transfer-list-scroll" tabindex="0" role="region" aria-label="Daftar pengiriman barang"></div></section>
       </section>
 
       <section class="view" id="receiving">
@@ -946,7 +948,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
         </div>
         <section class="surface" id="recvResolutionRequests" style="margin-bottom:14px"><div class="section-heading"><div><h2>Persetujuan penyelesaian selisih</h2><p>Notifikasi dari gudang pengirim. Periksa alasan, lalu setujui atau tolak agar proses dapat dilanjutkan.</p></div></div><div id="recvResolutionList" class="ship-list"></div></section><div class="receiving-tabs"><button class="active" data-recv-tab="pending">Menunggu pengecekan</button><button data-recv-tab="follow">Proses tindak lanjut</button><button data-recv-tab="done">Selesai</button><button data-recv-tab="history">Riwayat penerimaan</button></div>
         <div class="receiving-layout">
-          <section class="surface receiving-list"><div class="section-heading"><div><h2>Daftar pengiriman</h2><p>Pilih pengiriman untuk memeriksa rincian barang.</p></div></div><div id="recvShipmentList"></div></section>
+          <section class="surface receiving-list"><div class="section-heading"><div><h2>Daftar pengiriman</h2><p>Pilih pengiriman untuk memeriksa rincian barang.</p></div></div><div id="recvShipmentList" class="transfer-list-scroll" tabindex="0" role="region" aria-label="Daftar penerimaan barang"></div></section>
           <section class="surface receiving-detail"><div class="recv-detail-head"><div><div class="eyebrow">DETAIL / RIWAYAT PENERIMAAN</div><h2 id="recvTransferId">Belum ada pengiriman</h2><p id="recvFrom">Pilih pengiriman dari daftar.</p></div><span class="status-pending" id="recvStatus">-</span></div>
             <div class="recv-info">Periksa jumlah fisik. Hanya jumlah baik yang dikonfirmasi akan masuk ke stok gudang ini.</div>
             <h3>Rincian barang</h3><div class="recv-items" id="recvItems"><div class="mini-empty">Belum ada pengiriman dipilih.</div></div>
@@ -3272,7 +3274,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.44";
+const WM_APP_VERSION = "1.4.10.45";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
