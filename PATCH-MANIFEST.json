@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.40",
-  "to_version": "1.4.10.41",
+  "from_version": "1.4.10.41",
+  "to_version": "1.4.10.42",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Area gulir vertikal dan judul kolom tetap pada Riwayat Transaksi.",
+  "patch_scope": "Gulir layar sentuh dan judul tetap pada seluruh kolom Riwayat Transaksi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "947f0266e9b3b14e3de7b407c5eeb4b6ef6fc3bd5804a13046904443943933ec",
-    "public/sw.js": "743044f553c6df58ba1116e62867e5db47999613ca910c35a9aeea6d0e612343"
+    "public/index.html": "7d2a3ad7d4d8b8be9a205bba72f9dd2ea19a16798de03561712a58d811486dca",
+    "public/sw.js": "25c67ea225fde6f1220eaceddb4d8135edb637ccc0a66fc1a74eaaae6d5bf071"
   },
   "release_sha256": {
-    "public/index.html": "947f0266e9b3b14e3de7b407c5eeb4b6ef6fc3bd5804a13046904443943933ec",
-    "public/sw.js": "743044f553c6df58ba1116e62867e5db47999613ca910c35a9aeea6d0e612343"
+    "public/index.html": "7d2a3ad7d4d8b8be9a205bba72f9dd2ea19a16798de03561712a58d811486dca",
+    "public/sw.js": "25c67ea225fde6f1220eaceddb4d8135edb637ccc0a66fc1a74eaaae6d5bf071"
   },
   "validation_status": {
     "production": "Menunggu deploy."
