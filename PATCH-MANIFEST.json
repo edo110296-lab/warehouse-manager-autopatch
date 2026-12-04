@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.43",
-  "to_version": "1.4.10.44",
+  "from_version": "1.4.10.44",
+  "to_version": "1.4.10.45",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Judul kolom Inventaris Barang tetap di tepi atas ketika daftar Semua lokasi digulir.",
+  "patch_scope": "Area gulir vertikal pada daftar Pengiriman Barang dan Penerimaan Barang.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "fef4eeef6ef43dd4b4183e475da04e37b93879354a0e8be0e2a1bdb74b3bdf06",
-    "public/sw.js": "0d33474224266a30f638c0b0855c649aed7bfb70b8f4a00f3bf1bafadcb0ba57"
+    "public/index.html": "db140f64e3c6d553520ab8ab1f3af23c07a201589153676e4f0ddb681c086207",
+    "public/sw.js": "a2f26edceecd553eac4f2dd91748e0c0850d5edb8a7e27a63108c9d9c4109c81"
   },
   "release_sha256": {
-    "public/index.html": "fef4eeef6ef43dd4b4183e475da04e37b93879354a0e8be0e2a1bdb74b3bdf06",
-    "public/sw.js": "0d33474224266a30f638c0b0855c649aed7bfb70b8f4a00f3bf1bafadcb0ba57"
+    "public/index.html": "db140f64e3c6d553520ab8ab1f3af23c07a201589153676e4f0ddb681c086207",
+    "public/sw.js": "a2f26edceecd553eac4f2dd91748e0c0850d5edb8a7e27a63108c9d9c4109c81"
   },
   "validation_status": {
     "production": "Menunggu deploy."
