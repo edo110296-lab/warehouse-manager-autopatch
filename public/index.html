@@ -937,6 +937,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
             </div>
             <div class="stockin-qr-row"><div id="stockInQrPreview">QR dibuat otomatis setelah barang baru disimpan</div><small id="stockInQrHint">Satu QR permanen untuk satu jenis barang.</small></div>
             <div class="form-grid"><label>Lokasi penyimpanan / rak<select id="stockInLocation" required></select><small id="stockInLocationHint" class="field-hint">Pilih rak penyimpanan.</small></label><label>Jumlah masuk<input id="stockInQty" type="number" min="1" step="1" value="1" required></label></div>
+            <label>Nomor dokumen (opsional)<input id="stockInDocument" type="text" maxlength="120" autocomplete="off" placeholder="Ketik nomor dokumen"></label>
             <label>Asal barang / departemen pengirim (opsional)<input id="stockInSource" list="stockInSourceList" placeholder="Contoh: Pembelian, Gudang pusat, Departemen Produksi" autocomplete="off"><datalist id="stockInSourceList"></datalist></label>
             <label>Pilih catatan sumber sebelumnya<select id="stockInNotePreset"><option value="">Pilih catatan tersimpan (opsional)</option></select></label>
             <label>Atau ketik catatan / sumber baru<input id="stockInNote" placeholder="Contoh: pembelian, retur, nomor dokumen" autocomplete="off"><small class="field-hint">Catatan baru otomatis disimpan dan menjadi pilihan pada transaksi berikutnya.</small></label>
@@ -954,6 +955,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
             <div class="tx-item-tools" data-tx-lookup="out" aria-label="Cari dan scan barang keluar"></div>
             <label>Barang<select id="stockOutItem" required><option value="">Pilih barang</option></select></label>
             <div class="form-grid"><label>Diambil dari lokasi<select id="stockOutLocation" required></select></label><label>Jumlah keluar<input id="stockOutQty" type="number" min="1" step="1" value="1" required></label></div>
+            <label>Nomor dokumen (opsional)<input id="stockOutDocument" type="text" maxlength="120" autocomplete="off" placeholder="Ketik nomor dokumen"></label>
             <label>Departemen yang menggunakan
               <div class="saved-choice-wrap"><input id="stockOutDepartment" placeholder="Pilih departemen atau ketik baru" autocomplete="off" required aria-required="true"><div id="stockOutDepartmentChoices" class="saved-choice-list hidden"></div></div>
               <small class="field-hint">Pilih departemen yang pernah digunakan atau ketik nama baru.</small>
@@ -985,6 +987,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           </form>
         </section>
         <section class="surface history-surface"><div class="section-heading"><div><h2>Riwayat transaksi</h2><p>Perubahan stok sebelum dan sesudah setiap transaksi.</p></div></div><div class="transaction-filters">
+          <label>Cari transaksi <input id="transactionSearch" type="search" placeholder="Nomor dokumen, kode, nama, jenis…" autocomplete="off"></label>
           <details class="transaction-filter" id="timeFilterDetails">
             <summary>◷ Waktu <span id="timeFilterSummary">Semua tanggal</span></summary>
             <div class="transaction-filter-panel">
@@ -1016,7 +1019,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           <button type="button" class="text-button clear-all-filters" id="clearTransactionFilters">Reset filter</button>
           <button type="button" class="button button-primary" id="exportTransactionExcel">↓ Unduh Excel</button>
         </div>
-        <div class="table-scroll" id="transactionHistoryScroll"><table><thead><tr id="transactionHeaderRow"><th>WAKTU</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th title="Saldo setelah transaksi ini">STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>LIHAT</th></tr></thead><tbody id="transactionRows"><tr><td colspan="12" class="empty-cell">Belum ada transaksi.</td></tr></tbody></table></div></section>
+        <div class="table-scroll" id="transactionHistoryScroll"><table><thead><tr id="transactionHeaderRow"><th>WAKTU</th><th>JENIS</th><th>DOKUMEN</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th title="Saldo setelah transaksi ini">STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>LIHAT</th></tr></thead><tbody id="transactionRows"><tr><td colspan="13" class="empty-cell">Belum ada transaksi.</td></tr></tbody></table></div></section>
       </section>
 
       <section class="view" id="employeeApprovals">
@@ -1335,6 +1338,11 @@ function wmTransactionActor(){
  if(!account?.uid)return {};
  const name=document.getElementById('profileNickname')?.textContent.trim();
  return {actorUid:account.uid,actorName:name||''};
+}
+function wmTransactionSearchMatches(query,values){
+ const words=query.trim().toLocaleLowerCase('id').split(/\s+/).filter(Boolean);
+ const haystack=values.map(value=>String(value??'')).join(' ').toLocaleLowerCase('id');
+ return words.every(word=>haystack.includes(word));
 }
 function transactionStockHistory(transactions){
  const amount=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
@@ -1687,7 +1695,9 @@ applyTransactionType.addEventListener('click',()=>{
  typeFilterDetails.open=false;render();
 });
 clearTransactionDates.addEventListener('click',()=>{transactionDateFrom.value='';transactionDateTo.value='';appliedTransactionDateFrom='';appliedTransactionDateTo='';timeFilterDetails.open=false;render()});
-clearTransactionFilters.addEventListener('click',()=>{transactionDateFrom.value='';transactionDateTo.value='';transactionTypeFilter.value='';appliedTransactionDateFrom='';appliedTransactionDateTo='';appliedTransactionType='';appliedTransactionWarehouse='';timeFilterDetails.open=false;typeFilterDetails.open=false;warehouseFilterDetails.open=false;render()});
+const transactionSearch=document.getElementById('transactionSearch');
+transactionSearch.addEventListener('input',render);
+clearTransactionFilters.addEventListener('click',()=>{transactionSearch.value='';transactionDateFrom.value='';transactionDateTo.value='';transactionTypeFilter.value='';appliedTransactionDateFrom='';appliedTransactionDateTo='';appliedTransactionType='';appliedTransactionWarehouse='';timeFilterDetails.open=false;typeFilterDetails.open=false;warehouseFilterDetails.open=false;render()});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 
 // Pengiriman/penerimaan nyata berbasis stok lokal per gudang. Data transfer bersama di browser ini.
@@ -2175,10 +2185,11 @@ function render(){
      return `<tr><td>${esc(g.item.code||'—')}</td><td><b>${esc(g.item.name)}</b></td><td>${esc(rackNames||'—')}</td><td><b>${g.qty} ${esc(g.item.unit||'pcs')}</b></td><td>${g.total} ${esc(g.item.unit||'pcs')}</td><td><div class="transaction-location-lines">${g.locs.map(x=>`<span>${esc(locLabel(x.location))} · <b>${x.qty} ${esc(g.item.unit||'pcs')}</b></span>`).join('')}</div></td><td>—</td><td>—</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(g.item.id)}">View</button></td></tr>`;
    }).join('')||'<tr><td colspan="9" class="empty-cell">Tidak ada stok barang di gudang ini.</td></tr>';
  }else{
-   transactionHeaderRow.innerHTML='<th>WAKTU</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th title="Saldo setelah transaksi ini">STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>LIHAT</th>';
+   transactionHeaderRow.innerHTML='<th>WAKTU</th><th>JENIS</th><th>DOKUMEN</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th title="Saldo setelah transaksi ini">STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>LIHAT</th>';
    const stockHistory=transactionStockHistory(db.transactions);
    const filteredTransactions=[...db.transactions].filter(t=>{const d=new Date(t.date);if(dateFrom){const start=new Date(dateFrom+'T00:00:00');if(d<start)return false}if(dateTo){const finish=new Date(dateTo+'T23:59:59.999');if(d>finish)return false}if(typeFilter&&t.type!==typeFilter)return false;return true});
-   transactionRows.innerHTML=filteredTransactions.reverse().map(t=>{const i=itemById(t.itemId);const note=String(t.note||'');const transferMatch=note.match(/Penerimaan antar-gudang\s+(TRF-[A-Z0-9-]+)/i);const legacyTransferDept=t.type==='in'&&transferMatch?(String(t.from||'').replace(/^Pengiriman\s+/i,'')+' - '+transferMatch[1]):'';const dept=t.department||legacyTransferDept||((note.match(/(?:^| · )Departemen: ([^·]+)/)||[])[1]||((t.type==='in'&&note&&!['Barang masuk','Pendataan awal'].includes(note)&&!transferMatch)?note:''));const unit=t.unit||((note.match(/(?:^| · )Unit: ([^·]+)/)||[])[1]||'');const {before,after}=stockHistory.get(t);const stock=value=>value===null?'—':`${value} ${esc(i?.unit||'pcs')}`;return `<tr><td class="transaction-time">${formatTransactionDate(t.date)}</td><td>${t.type==='in'?'Masuk':t.type==='out'?'Keluar':t.type==='adjust'?'Koreksi':'Pindah'}</td><td>${esc(i?.code||'—')}</td><td>${esc(i?.name||'Barang')}</td><td>${t.qty} ${esc(i?.unit||'pcs')}</td><td>${stock(before)}</td><td>${stock(after)}</td><td>${esc(t.from||'—')} ${t.to?'→ '+esc(t.to):''}</td><td>${esc(dept||'—')}</td><td>${esc(unit||'—')}</td><td>${esc(t.actorName||(typeof t.createdBy==='string'?t.createdBy:'')||'—')}</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(t.itemId)}">View</button></td></tr>`}).join('')||'<tr><td colspan="12" class="empty-cell">Tidak ada transaksi sesuai filter.</td></tr>';
+   const search=transactionSearch.value;
+   transactionRows.innerHTML=filteredTransactions.reverse().map(t=>{const i=itemById(t.itemId);const note=String(t.note||'');const transferMatch=note.match(/Penerimaan antar-gudang\s+(TRF-[A-Z0-9-]+)/i);const legacyTransferDept=t.type==='in'&&transferMatch?(String(t.from||'').replace(/^Pengiriman\s+/i,'')+' - '+transferMatch[1]):'';const dept=t.department||legacyTransferDept||((note.match(/(?:^| · )Departemen: ([^·]+)/)||[])[1]||((t.type==='in'&&note&&!['Barang masuk','Pendataan awal'].includes(note)&&!transferMatch)?note:''));const unit=t.unit||((note.match(/(?:^| · )Unit: ([^·]+)/)||[])[1]||'');const {before,after}=stockHistory.get(t);const stock=value=>value===null?'—':`${value} ${esc(i?.unit||'pcs')}`;const type=({in:'Masuk',out:'Keluar',adjust:'Koreksi',move:'Pindah'}[t.type]||t.type);if(!wmTransactionSearchMatches(search,[t.documentNumber,i?.code,t.itemCode,i?.name,t.itemName,type,t.type==='adjust'?'Penyesuaian':'Barang '+type,t.date,formatTransactionDate(t.date),t.qty,before,after,i?.unit,t.from,t.to,dept,unit,t.actorName,t.createdBy,note]))return '';return `<tr><td class="transaction-time">${formatTransactionDate(t.date)}</td><td>${esc(type)}</td><td>${esc(t.documentNumber||'—')}</td><td>${esc(i?.code||'—')}</td><td>${esc(i?.name||'Barang')}</td><td>${t.qty} ${esc(i?.unit||'pcs')}</td><td>${stock(before)}</td><td>${stock(after)}</td><td>${esc(t.from||'—')} ${t.to?'→ '+esc(t.to):''}</td><td>${esc(dept||'—')}</td><td>${esc(unit||'—')}</td><td>${esc(t.actorName||(typeof t.createdBy==='string'?t.createdBy:'')||'—')}</td><td><button type="button" class="button button-secondary transaction-view-btn" data-transaction-view="${esc(t.itemId)}">View</button></td></tr>`}).join('')||'<tr><td colspan="13" class="empty-cell">Tidak ada transaksi sesuai filter.</td></tr>';
  }
  transactionRows.querySelectorAll('[data-transaction-view]').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.transactionView)));
 
@@ -2200,6 +2211,7 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
  if(!rows.length){showToast('Tidak ada data untuk diunduh.');return}
  const headers=['KODE BARANG','NAMA BARANG','LOKASI/LEMARI/RAK','BARANG MASUK','BARANG KELUAR','STOK','DEPARTEMEN','UNIT'];
  const isWarehouseReport=!!appliedTransactionWarehouse;
+ if(!isWarehouseReport)headers.unshift('DOKUMEN');
  const records=rows.map(tr=>{
   const c=[...tr.querySelectorAll('td')];
   if(isWarehouseReport){
@@ -2213,8 +2225,8 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
    return [code,name,location,'-','-',stock,appliedTransactionWarehouse||'-','-'];
   }
   const type=(c[1]?.innerText||'').trim().toLowerCase();
-  const qty=(c[4]?.innerText||'').replace(/\s+/g,' ').trim();
-  return [c[2]?.innerText?.trim()||'',c[3]?.innerText?.trim()||'',c[6]?.innerText?.replace(/\s+/g,' ').trim()||'',type.includes('masuk')?qty:'',type.includes('keluar')?qty:'',c[5]?.innerText?.trim()||'',c[7]?.innerText?.trim()||'',c[8]?.innerText?.trim()||''];
+  const qty=(c[5]?.innerText||'').replace(/\s+/g,' ').trim();
+  return [c[2]?.innerText?.trim()||'',c[3]?.innerText?.trim()||'',c[4]?.innerText?.trim()||'',c[7]?.innerText?.replace(/\s+/g,' ').trim()||'',type.includes('masuk')?qty:'',type.includes('keluar')?qty:'',c[6]?.innerText?.trim()||'',c[9]?.innerText?.trim()||'',c[10]?.innerText?.trim()||''];
  });
  const from=appliedTransactionDateFrom||'',to=appliedTransactionDateTo||'';
  const fmt=v=>{if(!v)return '';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y};
@@ -2857,7 +2869,7 @@ function wmRenderTxDraft(kind){
  const body=rows.map((line,index)=>{
   const item=wmTxDraftItem(line);
   const location=kind==="move"?wmTxDraftLocation(line.from)+" → "+wmTxDraftLocation(line.to):wmTxDraftLocation(line.locationId);
-  return "<tr><td>"+(index+1)+"</td><td><b>"+esc(item.code||"—")+"</b><br>"+esc(item.name||"Barang")+"</td><td>"+esc(location)+"</td><td>"+(Number(line.qty)||0)+" "+esc(item.unit||"pcs")+"</td><td><div class=\"tx-draft-item-actions\"><button type=\"button\" class=\"button button-secondary\" data-tx-draft-view=\""+kind+"\" data-index=\""+index+"\">View</button><button type=\"button\" class=\"button button-secondary\" data-tx-draft-remove=\""+kind+"\" data-index=\""+index+"\" aria-label=\"Hapus barang dari daftar\">Hapus</button></div></td></tr>";
+  return "<tr><td>"+(index+1)+"</td><td><b>"+esc(item.code||"—")+"</b><br>"+esc(item.name||"Barang")+(line.documentNumber?"<br><small>Dokumen: "+esc(line.documentNumber)+"</small>":"")+"</td><td>"+esc(location)+"</td><td>"+(Number(line.qty)||0)+" "+esc(item.unit||"pcs")+"</td><td><div class=\"tx-draft-item-actions\"><button type=\"button\" class=\"button button-secondary\" data-tx-draft-view=\""+kind+"\" data-index=\""+index+"\">View</button><button type=\"button\" class=\"button button-secondary\" data-tx-draft-remove=\""+kind+"\" data-index=\""+index+"\" aria-label=\"Hapus barang dari daftar\">Hapus</button></div></td></tr>";
  }).join("");
  container.innerHTML="<h3>Daftar "+ui.label+" ("+rows.length+" barang)</h3><div class=\"tx-draft-table-wrap\"><table class=\"tx-draft-table\"><thead><tr><th>No.</th><th>Barang</th><th>Lokasi</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody>"+body+"</tbody></table></div>";
 }
@@ -2905,7 +2917,7 @@ async function wmAddStockInDraft(){
  if(newMaster&&!photoData){showToast("Tambahkan foto untuk setiap barang baru sebelum menambahkannya.");return}
  if(!item)item={id:"draft-"+uid(),code,name,category:"",unit:"pcs",photo:photoData,createdAt:new Date().toISOString(),wmDraftMaster:true};
  const previewItem={...item,code,name,photo:photoData||item.photo||""};
- wmTransactionDrafts.in.push({itemId:item.id,item:previewItem,wmDraftMaster:newMaster||!!item.wmDraftMaster,photoData,locationId,qty,source:stockInSource.value.trim(),note:stockInNote.value.trim()});
+ wmTransactionDrafts.in.push({itemId:item.id,item:previewItem,wmDraftMaster:newMaster||!!item.wmDraftMaster,photoData,locationId,qty,documentNumber:document.getElementById("stockInDocument").value.trim(),source:stockInSource.value.trim(),note:stockInNote.value.trim()});
  wmRenderTxDraft("in");wmTxResetStockInForm();showToast("Barang ditambahkan ke daftar. Tambahkan barang lain atau simpan seluruh transaksi.");
 }
 document.getElementById("stockInAddToList")?.addEventListener("click",wmAddStockInDraft);
@@ -2976,7 +2988,7 @@ async function wmCommitStockInDrafts(){
    const balance=db.balances.find(candidate=>candidate.itemId===item.id&&candidate.locationId===line.locationId);
    if(balance)balance.qty+=line.qty;else db.balances.push({itemId:item.id,locationId:line.locationId,qty:line.qty});
    const location=db.locations.find(candidate=>candidate.id===line.locationId);
-   db.transactions.push({...wmTransactionActor(),id:uid(),batchId,batchIndex:db.transactions.filter(entry=>entry.batchId===batchId).length+1,batchTotal:wmTransactionDrafts.in.length,type:"in",itemId:item.id,qty:line.qty,stockAfter:totalItemStock(item.id),department:line.source||"",unit:"",from:"",to:locLabel(location),date:when,note:line.note||"Barang masuk"});
+   db.transactions.push({...wmTransactionActor(),id:uid(),batchId,batchIndex:db.transactions.filter(entry=>entry.batchId===batchId).length+1,batchTotal:wmTransactionDrafts.in.length,type:"in",itemId:item.id,qty:line.qty,documentNumber:line.documentNumber||"",stockAfter:totalItemStock(item.id),department:line.source||"",unit:"",from:"",to:locLabel(location),date:when,note:line.note||"Barang masuk"});
   }
   });
   const savedLines=wmTransactionDrafts.in;
@@ -3025,7 +3037,7 @@ function wmAddStockOutDraft(){
  const available=locationStock(itemId,locationId),pending=wmTransactionDrafts.out.filter(line=>line.itemId===itemId&&line.locationId===locationId).reduce((total,line)=>total+line.qty,0);
  if(available-pending<qty){showToast("Stok yang tersedia untuk daftar ini hanya "+Math.max(0,available-pending)+".");return}
  const item=itemById(itemId);if(!item){showToast("Barang tidak ditemukan pada gudang aktif.");return}
- wmTransactionDrafts.out.push({itemId,item:{...item},locationId,qty,department,unit,purpose:stockOutPurpose.value.trim(),note:stockOutNote.value.trim()});
+ wmTransactionDrafts.out.push({itemId,item:{...item},locationId,qty,documentNumber:document.getElementById("stockOutDocument").value.trim(),department,unit,purpose:stockOutPurpose.value.trim(),note:stockOutNote.value.trim()});
  saveStockOutChoice("wm-stockout-departments",department);saveStockOutChoice("wm-stockout-units",unit);
  wmRenderTxDraft("out");wmTxResetStockOutForm();showToast("Barang keluar ditambahkan ke daftar. Tambahkan barang lain atau simpan seluruh transaksi.");
 }
@@ -3043,7 +3055,7 @@ function wmCommitStockOutDrafts(){
   const balance=db.balances.find(candidate=>candidate.itemId===line.itemId&&candidate.locationId===line.locationId),item=itemById(line.itemId),location=db.locations.find(candidate=>candidate.id===line.locationId);
   balance.qty-=line.qty;
   const detail=["Departemen: "+line.department,"Unit: "+line.unit,line.purpose?"Penggunaan: "+line.purpose:"",line.note].filter(Boolean).join(" · ");
-  db.transactions.push({...wmTransactionActor(),id:uid(),batchId,batchIndex:db.transactions.filter(entry=>entry.batchId===batchId).length+1,batchTotal:lines.length,type:"out",itemId:line.itemId,qty:line.qty,stockAfter:totalItemStock(line.itemId),department:line.department,unit:line.unit,from:locLabel(location),to:"",date:when,note:detail});
+  db.transactions.push({...wmTransactionActor(),id:uid(),batchId,batchIndex:db.transactions.filter(entry=>entry.batchId===batchId).length+1,batchTotal:lines.length,type:"out",itemId:line.itemId,qty:line.qty,documentNumber:line.documentNumber||"",stockAfter:totalItemStock(line.itemId),department:line.department,unit:line.unit,from:locLabel(location),to:"",date:when,note:detail});
  }
  });
  wmTransactionDrafts.out=[];wmTxResetStockOutForm();
@@ -3205,7 +3217,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.38";
+const WM_APP_VERSION = "1.4.10.39";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
