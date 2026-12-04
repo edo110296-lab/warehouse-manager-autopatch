@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.41",
-  "to_version": "1.4.10.42",
+  "from_version": "1.4.10.42",
+  "to_version": "1.4.10.43",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Gulir layar sentuh dan judul tetap pada seluruh kolom Riwayat Transaksi.",
+  "patch_scope": "Gulir Barang Terbaru, filter inventaris berjenjang, daftar lemari dan rak responsif, dan penutupan submenu katalog dan mutasi.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "7d2a3ad7d4d8b8be9a205bba72f9dd2ea19a16798de03561712a58d811486dca",
-    "public/sw.js": "25c67ea225fde6f1220eaceddb4d8135edb637ccc0a66fc1a74eaaae6d5bf071"
+    "public/index.html": "b2761d05c985a0abe759caa09869624abbb433825bd4a78ae0d2773ddae1ddaf",
+    "public/sw.js": "ea1205752f8f707ad4c5101c9d6c1bb49afcca655a4d66d7d154fb303650c45e"
   },
   "release_sha256": {
-    "public/index.html": "7d2a3ad7d4d8b8be9a205bba72f9dd2ea19a16798de03561712a58d811486dca",
-    "public/sw.js": "25c67ea225fde6f1220eaceddb4d8135edb637ccc0a66fc1a74eaaae6d5bf071"
+    "public/index.html": "b2761d05c985a0abe759caa09869624abbb433825bd4a78ae0d2773ddae1ddaf",
+    "public/sw.js": "ea1205752f8f707ad4c5101c9d6c1bb49afcca655a4d66d7d154fb303650c45e"
   },
   "validation_status": {
     "production": "Menunggu deploy."
