@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.38",
-  "to_version": "1.4.10.39",
+  "from_version": "1.4.10.39",
+  "to_version": "1.4.10.40",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Nomor dokumen opsional pada transaksi masuk dan keluar, serta pencarian Riwayat Transaksi.",
+  "patch_scope": "Urutan kolom Excel mengikuti tabel riwayat transaksi aktif.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "885949975d564e6075a028981be42204d024c39adf57ae3ecc2a6b575c712d34",
-    "public/sw.js": "f9fc615006a15881cc06323630818fffb6ff24c4fbffcffe7ca9631e695d1970"
+    "public/index.html": "c796fe4990eae52afe7e5122a8c6d1d9e1fb8fa61fc84b72c144d3ba7e52de4f",
+    "public/sw.js": "33a5bcd33e698ac17393568d919f3c7e6260eca35674c4310109b301260ddb8b"
   },
   "release_sha256": {
-    "public/index.html": "885949975d564e6075a028981be42204d024c39adf57ae3ecc2a6b575c712d34",
-    "public/sw.js": "f9fc615006a15881cc06323630818fffb6ff24c4fbffcffe7ca9631e695d1970"
+    "public/index.html": "c796fe4990eae52afe7e5122a8c6d1d9e1fb8fa61fc84b72c144d3ba7e52de4f",
+    "public/sw.js": "33a5bcd33e698ac17393568d919f3c7e6260eca35674c4310109b301260ddb8b"
   },
   "validation_status": {
     "production": "Menunggu deploy."
