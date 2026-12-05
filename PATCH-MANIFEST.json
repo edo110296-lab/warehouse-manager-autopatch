@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.68",
-  "to_version": "1.4.10.69",
+  "from_version": "1.4.10.69",
+  "to_version": "1.4.10.70",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "View barang dan pemindahan sebagian saldo antar kategori Copotan.",
+  "patch_scope": "Penghapusan sisa saldo pada tiga kategori Copotan dengan catatan audit.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "76d3549cfe16dbd3a67acffc6c004e4931f21ceee09de718bb2895e29eedb742",
-    "public/sw.js": "f69b76b627cd1922d11e38c781221a2978b0df60c7f37cd1a7de7566f6063f52"
+    "public/index.html": "8b7a1fdd57933cebad57ff3ed703a98586c8af6f16c11ff2237abb80ca2751f3",
+    "public/sw.js": "a4d0e394554d4248af2e23bca63dd9e531612e00ecddb5ee0f229f530b75ba73"
   },
   "release_sha256": {
-    "public/index.html": "76d3549cfe16dbd3a67acffc6c004e4931f21ceee09de718bb2895e29eedb742",
-    "public/sw.js": "f69b76b627cd1922d11e38c781221a2978b0df60c7f37cd1a7de7566f6063f52"
+    "public/index.html": "8b7a1fdd57933cebad57ff3ed703a98586c8af6f16c11ff2237abb80ca2751f3",
+    "public/sw.js": "a4d0e394554d4248af2e23bca63dd9e531612e00ecddb5ee0f229f530b75ba73"
   },
   "validation_status": {
     "production": "Menunggu deploy."
