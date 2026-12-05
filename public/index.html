@@ -1165,7 +1165,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <form id="wmAdminGroupForm" class="wm-admin-group-form">
         <label>Nama grup<input id="wmAdminGroupName" maxlength="50" required placeholder="Contoh: Supervisor Gudang"></label>
         <label>Keterangan<textarea id="wmAdminGroupDescription" rows="2" maxlength="180" placeholder="Tujuan atau tanggung jawab grup"></textarea></label>
-        <div><button class="button button-secondary" type="button" id="wmVisualAccessStart">Atur izin di halaman modul</button><div style="font-size:10px;font-weight:800;color:#52677b;margin:8px 0">HAK AKSES RINCI · MODUL → AKSI → FIELD</div><p class="field-hint" style="margin:0 0 8px">Aktifkan modul untuk memberi akses penuh. Untuk izin terpilih, biarkan modul OFF lalu aktifkan hanya bagian yang diperlukan. Tombol View membuka layar terkait.</p><div class="wm-perm-header"><span>MODUL / AKSI / FIELD</span><span>VIEW</span><span>AKSES</span></div><div class="wm-admin-permission-grid" id="wmAdminPermissionGrid"></div></div>
+        <div><button class="button button-secondary" type="button" id="wmVisualAccessStart">Atur izin di halaman modul</button><div id="wmAdminPermissionGrid" hidden></div></div>
         <div class="wm-admin-group-actions"><button class="button button-primary" id="wmAdminGroupSave" type="submit">Simpan grup</button><button class="button button-secondary" id="wmAdminGroupCancel" type="button" hidden>Batal edit</button></div>
       </form>
       <p class="wm-admin-center-message" id="wmAdminGroupFormMessage" role="status"></p>
@@ -3444,7 +3444,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.67";
+const WM_APP_VERSION = "1.4.10.68";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -6875,7 +6875,7 @@ forgotForm.addEventListener("submit", async (event) => {
 .wm-audit-filter{display:block;max-width:22rem;margin:0 0 10px}
 .wm-audit-scroll,#locationGrid,#wmAdminPermissionGrid,#wmOpnameCabinetList,#stockMinimumRequests,#shipItems,#shipNotifications,#shipRestockRequests,#recvResolutionList,#recvItems,.tx-draft-list{max-height:min(52vh,440px);max-height:min(52dvh,440px);overflow:auto;min-width:0;min-height:0}
 .wm-audit-scroll thead th{position:sticky;top:0;z-index:1;background:#fff}
-#wmAdminPermissionGrid{display:block}
+#wmAdminPermissionGrid[hidden]{display:none!important}
 #wmAdminPermissionGrid>.wm-perm-module+.wm-perm-module{margin-top:8px}
 #locationGrid{max-height:min(67vh,560px);max-height:min(67dvh,560px)}
 .cross-stock-scroll{max-height:28rem;max-height:clamp(12rem,48dvh,28rem);overflow:auto;overscroll-behavior:contain}
