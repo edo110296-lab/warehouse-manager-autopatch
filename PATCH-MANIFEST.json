@@ -1,7 +1,7 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.54",
-  "to_version": "1.4.10.55",
+  "from_version": "1.4.10.55",
+  "to_version": "1.4.10.56",
   "release_status": "READY_FOR_DEPLOY",
   "patch_scope": "Nama gudang otomatis saat membuat lokasi rak dan lemari, dengan kolom yang tetap dapat diedit.",
   "runtime_patch_files": [
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "4912ec90050d38c01acd9dc3002fffa310a4c113041a5638b7c591d1dee4c655",
-    "public/sw.js": "82f925a750df5307020e1149a0776f08d2928113f38c9fe195cc6af3b2ec5361"
+    "public/index.html": "1252c028d4886323fc307b0c7f709ef91905334c30d8b094c359b9b79f1eda70",
+    "public/sw.js": "8b31a0da6e9db8611101a358ece28b8dc67bbd6f63548a20b28be80ed9ca8c50"
   },
   "release_sha256": {
-    "public/index.html": "4912ec90050d38c01acd9dc3002fffa310a4c113041a5638b7c591d1dee4c655",
-    "public/sw.js": "82f925a750df5307020e1149a0776f08d2928113f38c9fe195cc6af3b2ec5361"
+    "public/index.html": "1252c028d4886323fc307b0c7f709ef91905334c30d8b094c359b9b79f1eda70",
+    "public/sw.js": "8b31a0da6e9db8611101a358ece28b8dc67bbd6f63548a20b28be80ed9ca8c50"
   },
   "validation_status": {
     "production": "Menunggu deploy."
