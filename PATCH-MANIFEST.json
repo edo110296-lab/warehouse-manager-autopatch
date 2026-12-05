@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.51",
-  "to_version": "1.4.10.52",
+  "from_version": "1.4.10.52",
+  "to_version": "1.4.10.53",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Filter lemari selesai pada jadwal bulanan Stock Opname.",
+  "patch_scope": "Filter rentang semua lemari dan status SO per gudang dan bulan.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "af632be708df3e00c0e9bc56773575709b6b42af0f15a12d693e4373af250169",
-    "public/sw.js": "88edea522ff8efebc6c5eaf2b9d335801004e699d4556cb414fb81159369b836"
+    "public/index.html": "f8f9d5bde80913f5f5875a126e557d0c2322fecd4054b1509e847c3db358f870",
+    "public/sw.js": "3418b6b6c5f5a87ecd319312432b6e02dde27b5930d2bb243f8254efe5025f16"
   },
   "release_sha256": {
-    "public/index.html": "af632be708df3e00c0e9bc56773575709b6b42af0f15a12d693e4373af250169",
-    "public/sw.js": "88edea522ff8efebc6c5eaf2b9d335801004e699d4556cb414fb81159369b836"
+    "public/index.html": "f8f9d5bde80913f5f5875a126e557d0c2322fecd4054b1509e847c3db358f870",
+    "public/sw.js": "3418b6b6c5f5a87ecd319312432b6e02dde27b5930d2bb243f8254efe5025f16"
   },
   "validation_status": {
     "production": "Menunggu deploy."
