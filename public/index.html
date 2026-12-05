@@ -563,8 +563,13 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 #wmMonitorScheduleSummary{cursor:pointer;border:1px solid #dce6ef;border-radius:8px;padding:8px;background:#fff}
 #wmMonitorScheduleCabinets{display:grid;gap:4px;max-height:200px;min-width:0;overflow:auto;margin:6px 0 0;padding:6px;border:1px solid #dce6ef;border-radius:8px}
 #wmMonitorScheduleCabinets label{display:flex;align-items:center;gap:8px;padding:7px;border-radius:6px;background:#f3f7fa}
-.wm-opname-month-status{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
-.wm-opname-month-status span{background:#f1f5f9;color:#334155;padding:6px 9px;border-radius:8px}
+.wm-opname-month-status{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));align-content:start;gap:4px;max-height:min(22vh,112px);max-height:min(22dvh,112px);overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;margin:8px 0 14px;padding:3px}
+#wmAdminMonitor .wm-opname-schedule-scroll{max-height:min(32vh,250px);max-height:min(32dvh,250px)}
+#wmAdminMonitor .wm-opname-audit-scroll{max-height:min(43vh,320px);max-height:min(43dvh,320px)}
+#wmAdminMonitor :is(.wm-opname-schedule-scroll,.wm-opname-audit-scroll){overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#wmAdminMonitor :is(.wm-opname-schedule-scroll,.wm-opname-audit-scroll) thead th{background:#f8fafc}
+#wmAdminMonitor :is(.wm-opname-month-status,.wm-opname-schedule-scroll,.wm-opname-audit-scroll):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wm-opname-month-status span{background:#f1f5f9;color:#334155;padding:4px 7px;border-radius:6px;overflow-wrap:anywhere}
 .wm-opname-month-status .done{background:#dcfce7;color:#166534}
 .wm-opname-audit-plus{color:#166534;font-weight:700}.wm-opname-audit-minus{color:#a6192e;font-weight:700}
 .wm-opname-adjust-notes{display:grid;gap:8px;margin:10px 0}
@@ -790,10 +795,10 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   </form>
   <p id="wmMonitorScheduleStatus" role="status"></p>
   <div class="filter-row"><label>Gudang dipantau <select id="wmMonitorOpnameWarehouse"></select></label><label>Bulan (WIB) <input id="wmMonitorOpnameMonth" type="month"></label></div>
-  <div id="wmMonitorOpnameCabinetStatus" class="wm-opname-month-status" aria-label="Status lemari per bulan"></div>
-  <div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Daftar jadwal stock opname"><table><thead><tr><th>GUDANG</th><th>TANGGAL</th><th>LEMARI</th><th>PROGRES</th><th>STATUS</th></tr></thead><tbody id="wmMonitorScheduleRows"></tbody></table></div>
+  <div id="wmMonitorOpnameCabinetStatus" class="wm-opname-month-status" tabindex="0" role="region" aria-label="Status lemari per bulan"></div>
+  <div class="wm-admin-monitor-table wm-monitor-scroll wm-opname-schedule-scroll" tabindex="0" role="region" aria-label="Daftar jadwal stock opname"><table><thead><tr><th>GUDANG</th><th>TANGGAL</th><th>LEMARI</th><th>PROGRES</th><th>STATUS</th></tr></thead><tbody id="wmMonitorScheduleRows"></tbody></table></div>
   <h3>Audit Selisih Stock Opname</h3>
-  <div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Audit Selisih Stock Opname"><table><thead><tr><th>ADJUST (WIB)</th><th>NO. SO</th><th>LEMARI / RAK</th><th>BARANG</th><th>STOK SEBELUM</th><th>FISIK AKHIR</th><th>SELISIH</th><th>CATATAN</th><th>PETUGAS ADJUST</th></tr></thead><tbody id="wmMonitorOpnameAuditRows"></tbody></table></div>
+  <div class="wm-admin-monitor-table wm-monitor-scroll wm-opname-audit-scroll" tabindex="0" role="region" aria-label="Audit Selisih Stock Opname"><table><thead><tr><th>ADJUST (WIB)</th><th>NO. SO</th><th>LEMARI / RAK</th><th>BARANG</th><th>STOK SEBELUM</th><th>FISIK AKHIR</th><th>SELISIH</th><th>CATATAN</th><th>PETUGAS ADJUST</th></tr></thead><tbody id="wmMonitorOpnameAuditRows"></tbody></table></div>
 </section>
 <section class="surface" style="margin-top:16px">
   <h3>Pengiriman Perlu Tindakan</h3>
@@ -3362,7 +3367,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.50";
+const WM_APP_VERSION = "1.4.10.51";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
