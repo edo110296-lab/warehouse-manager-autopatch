@@ -2008,6 +2008,7 @@ window.wmSetRestockDraft=(to,lines)=>{
   if(index)addShipItemRow();
   const row=document.querySelectorAll('.ship-item-row')[index];
   row.querySelector('.ship-item-select').value=line.itemId;
+  row.querySelector('.ship-item-qty').min='0';
   row.querySelector('.ship-item-qty').value=line.quantity;
   for(const control of row.querySelectorAll('.ship-item-select,.ship-item-code,.ship-code-apply,.ship-code-scan,.ship-remove-item'))control.disabled=true;
   updateShipRow(row);
@@ -2027,18 +2028,19 @@ function collectShipPlan(){
  if(!to||!rows.length){showToast('Pilih gudang tujuan dan minimal satu barang.');return null}
  for(const row of rows){
   const itemId=row.querySelector('.ship-item-select').value;
-  const qty=Number(row.querySelector('.ship-item-qty').value);
+  const enteredQty=row.querySelector('.ship-item-qty').value;
+  const qty=Number(enteredQty);
   const item=db.items.find(x=>x.id===itemId);
   const balances=db.balances.filter(b=>b.itemId===itemId&&b.qty>0);
   const available=balances.reduce((n,b)=>n+(Number(b.qty)||0),0);
-  if(!itemId||!Number.isInteger(qty)||qty<1){showToast('Pilih barang dan jumlah yang benar pada setiap baris.');return null}
+  if(!itemId||enteredQty===''||!Number.isInteger(qty)||qty<(wmRestockDraft?0:1)){showToast('Pilih barang dan jumlah yang benar pada setiap baris.');return null}
   if(seen.has(itemId)){showToast('Barang yang sama dipilih lebih dari sekali. Gabungkan jumlahnya dalam satu baris.');return null}
   seen.add(itemId);
   if(!item||available<qty){showToast(`Stok ${item?.name||'barang'} tidak mencukupi. Tersedia ${available} ${item?.unit||'pcs'}.`);return null}
   planned.push({item,qty,balances,available});
  }
  if(wmRestockDraft&&(to!==wmRestockDraft.to||planned.length!==wmRestockDraft.lines.length||
-    planned.some((line,index)=>line.item.id!==wmRestockDraft.lines[index].itemId||line.qty!==wmRestockDraft.lines[index].quantity))){
+    planned.some((line,index)=>line.item.id!==wmRestockDraft.lines[index].itemId||line.qty>wmRestockDraft.lines[index].quantity))){
    showToast('Barang, gudang tujuan, atau jumlah tidak sesuai permintaan.');return null;
  }
  return {from,to,planned,restockLines:wmRestockDraft?.lines||[]};
@@ -2071,7 +2073,7 @@ async function commitShipPlan(){
    recvShipments.unshift(shipment);transferSave();renderShipList();renderRecvList();
    window.wmClearRestockDraft();
    document.getElementById('shipNote').value='';fillShippingForm();
-   showToast(`Pengiriman ${id} tersimpan di cloud. Stok gudang asal telah dikurangi.`);
+   showToast(`Pengiriman ${id} tersimpan di cloud. Jumlah dan dokumen pengiriman sudah tercatat.`);
  }catch(error){console.error('Pengiriman cloud gagal:',error);showToast(error.message||'Pengiriman gagal disimpan ke cloud. Stok tidak diubah.')}
  finally{button.disabled=false}
 }
@@ -3350,7 +3352,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.48";
+const WM_APP_VERSION = "1.4.10.49";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3824,8 +3826,8 @@ document.getElementById("shipRestockRequests").onclick=event=>{
     const item=db.items.find(candidate=>candidate.code===request.sourceCode&&wmBarcodeKey(candidate.barcode||candidate.code)===request.barcode&&String(candidate.unit||"pcs")===request.unit);
     const targetStock=target?.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
     const needed=target?Math.ceil(request.minimum-targetStock+1):request.quantity;
-    const quantity=Math.min(request.quantity,needed);
-    if(!item||quantity<1||Math.floor(totalStock(item.id))<quantity){showToast("Stok atau kebutuhan berubah untuk "+request.code+".");return}
+    const quantity=item?Math.min(request.quantity,needed,Math.floor(totalStock(item.id))):0;
+    if(!item||needed<1){showToast("Stok atau kebutuhan berubah untuk "+request.code+".");return}
     lines.push({id,request,itemId:item.id,quantity});
   }
   window.wmSetRestockDraft(destination.name,lines);
@@ -4315,7 +4317,7 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockId
           snapshot.id!==line.restockRequestId||request.sourceCode!==line.code||request.barcode!==line.restockBarcode||
           request.unit!==line.unit||line.qty>request.quantity)throw new Error("Permintaan sudah berubah atau diproses.");
         const currentStock=destinationStock.balances.reduce((total,balance)=>total+(balance.itemId===request.itemId?Number(balance.qty)||0:0),0);
-        if(currentStock>request.minimum||line.qty!==Math.min(request.quantity,Math.ceil(request.minimum-currentStock+1)))throw new Error("Kebutuhan berubah untuk "+request.code+". Siapkan kembali pengiriman.");
+        if(currentStock>request.minimum||line.qty>Math.min(request.quantity,Math.ceil(request.minimum-currentStock+1)))throw new Error("Kebutuhan berubah untuk "+request.code+". Siapkan kembali pengiriman.");
       });
     }
     if(!stateSnap.exists())throw new Error("Data cloud gudang asal tidak ditemukan.");
@@ -4339,7 +4341,7 @@ async function wmCreateInterwarehouseTransfer(shipment,outTransactions,restockId
       const stockAfter=payload.balances.filter(b=>b.itemId===line.itemId).reduce((n,b)=>n+(Number(b.qty)||0),0);
       return {...entry,from:source,stockAfter};
     });
-    payload.transactions=[...(payload.transactions||[]),...entries];
+    payload.transactions=[...(payload.transactions||[]),...entries.filter(entry=>entry.qty>0)];
     const nextVersion=Number(raw.version||0)+1;
     const encoded=window.wmEncodeCloudInventory(payload);
     tx.set(stateRef,{version:nextVersion,payload:encoded,writerId:wmCloudSyncState.writerId,updatedAt:serverTimestamp()});
