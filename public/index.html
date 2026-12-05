@@ -563,14 +563,15 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 #wmMonitorScheduleSummary{cursor:pointer;border:1px solid #dce6ef;border-radius:8px;padding:8px;background:#fff}
 #wmMonitorScheduleCabinets{display:grid;gap:4px;max-height:200px;min-width:0;overflow:auto;margin:6px 0 0;padding:6px;border:1px solid #dce6ef;border-radius:8px}
 #wmMonitorScheduleCabinets label{display:flex;align-items:center;gap:8px;padding:7px;border-radius:6px;background:#f3f7fa}
-.wm-opname-month-status{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));align-content:start;gap:4px;max-height:min(22vh,112px);max-height:min(22dvh,112px);overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;margin:8px 0 14px;padding:3px}
+.wm-opname-monitor-filters{align-items:end;flex-wrap:wrap}
+.wm-opname-monitor-filters label{min-width:0}
+.wm-opname-monitor-filters :is(select,input){display:block;width:100%;min-width:0;margin-top:4px}
+#wmMonitorOpnameCabinetStatus.done{padding:4px 7px;border-radius:6px;background:#dcfce7;color:#166534}
 #wmAdminMonitor .wm-opname-schedule-scroll{max-height:min(32vh,250px);max-height:min(32dvh,250px)}
 #wmAdminMonitor .wm-opname-audit-scroll{max-height:min(43vh,320px);max-height:min(43dvh,320px)}
 #wmAdminMonitor :is(.wm-opname-schedule-scroll,.wm-opname-audit-scroll){overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 #wmAdminMonitor :is(.wm-opname-schedule-scroll,.wm-opname-audit-scroll) thead th{background:#f8fafc}
-#wmAdminMonitor :is(.wm-opname-month-status,.wm-opname-schedule-scroll,.wm-opname-audit-scroll):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.wm-opname-month-status span{background:#f1f5f9;color:#334155;padding:4px 7px;border-radius:6px;overflow-wrap:anywhere}
-.wm-opname-month-status .done{background:#dcfce7;color:#166534}
+#wmAdminMonitor :is(.wm-opname-schedule-scroll,.wm-opname-audit-scroll):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .wm-opname-audit-plus{color:#166534;font-weight:700}.wm-opname-audit-minus{color:#a6192e;font-weight:700}
 .wm-opname-adjust-notes{display:grid;gap:8px;margin:10px 0}
 .wm-opname-adjust-notes textarea{display:block;width:100%;margin-top:4px;padding:8px;border:1px solid #dce5ec;border-radius:8px;font:inherit}
@@ -794,8 +795,12 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     <button class="button button-primary" type="submit">Simpan jadwal opname</button>
   </form>
   <p id="wmMonitorScheduleStatus" role="status"></p>
-  <div class="filter-row"><label>Gudang dipantau <select id="wmMonitorOpnameWarehouse"></select></label><label>Bulan (WIB) <input id="wmMonitorOpnameMonth" type="month"></label></div>
-  <div id="wmMonitorOpnameCabinetStatus" class="wm-opname-month-status" tabindex="0" role="region" aria-label="Status lemari per bulan"></div>
+  <div class="filter-row wm-opname-monitor-filters">
+    <label>Gudang dipantau <select id="wmMonitorOpnameWarehouse"></select></label>
+    <label>Bulan (WIB) <input id="wmMonitorOpnameMonth" type="month"></label>
+    <label>Lemari selesai <select id="wmMonitorOpnameCabinet" aria-describedby="wmMonitorOpnameCabinetStatus"></select></label>
+    <span id="wmMonitorOpnameCabinetStatus" role="status"></span>
+  </div>
   <div class="wm-admin-monitor-table wm-monitor-scroll wm-opname-schedule-scroll" tabindex="0" role="region" aria-label="Daftar jadwal stock opname"><table><thead><tr><th>GUDANG</th><th>TANGGAL</th><th>LEMARI</th><th>PROGRES</th><th>STATUS</th></tr></thead><tbody id="wmMonitorScheduleRows"></tbody></table></div>
   <h3>Audit Selisih Stock Opname</h3>
   <div class="wm-admin-monitor-table wm-monitor-scroll wm-opname-audit-scroll" tabindex="0" role="region" aria-label="Audit Selisih Stock Opname"><table><thead><tr><th>ADJUST (WIB)</th><th>NO. SO</th><th>LEMARI / RAK</th><th>BARANG</th><th>STOK SEBELUM</th><th>FISIK AKHIR</th><th>SELISIH</th><th>CATATAN</th><th>PETUGAS ADJUST</th></tr></thead><tbody id="wmMonitorOpnameAuditRows"></tbody></table></div>
@@ -3367,7 +3372,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.51";
+const WM_APP_VERSION = "1.4.10.52";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -5425,15 +5430,24 @@ function wmRenderMonitorExtras(){
  const dep=depts.find(d=>d.id===warehouseFilter.value);
  const opnamePayload=wmAdminMonitorData.get(dep?.id)?.payload;
  const schedules=(opnamePayload?.stockOpnames||[]).filter(op=>String(op.scheduledDate||wmWarehouseDay(op.createdAt)).startsWith(month)).sort((a,b)=>(a.scheduledDate||'').localeCompare(b.scheduledDate||''));
- const complete=new Set(schedules.filter(op=>op.status==='CLOSED').flatMap(op=>(op.cabinets||[]).filter(c=>c.lines?.length&&c.lines.every(l=>l.adjustedQty!=null)).map(c=>c.key)));
- const cabinets=new Map((opnamePayload?.locations||[]).map(loc=>[wmOpnameCabinetKey(loc),wmOpnameCabinetLabel(loc)]));
- wmMon('wmMonitorOpnameCabinetStatus').innerHTML=[...cabinets].sort((a,b)=>compareLocationNames(a[1],b[1])).map(([key,label])=>'<span class="'+(complete.has(key)?'done':'')+'">'+e(label)+' · '+(complete.has(key)?'Selesai':'Belum selesai')+'</span>').join('');
- wmMon('wmMonitorScheduleRows').innerHTML=schedules.map(op=>{
-  const lines=(op.cabinets||[]).flatMap(c=>c.lines||[]);
+ const completedCabinets=op=>(op.cabinets||[]).filter(c=>op.status==='CLOSED'&&c.lines?.length&&c.lines.every(line=>line.adjustedQty!=null));
+ const complete=new Map(schedules.flatMap(op=>completedCabinets(op).map(c=>[c.key,c.label])));
+ const cabinetFilter=wmMon('wmMonitorOpnameCabinet');
+ const cabinetOptions=[...complete].sort((a,b)=>compareLocationNames(a[1],b[1])).map(([value,label])=>({value,label}));
+ wmMonitorSelect(cabinetFilter,[{value:'',label:complete.size?'Semua jadwal':'Belum ada lemari selesai'},...cabinetOptions]);
+ cabinetFilter.disabled=!complete.size;
+ const picked=cabinetFilter.value;
+ const cabinetStatus=wmMon('wmMonitorOpnameCabinetStatus');
+ cabinetStatus.textContent=picked?complete.get(picked)+' · Selesai':'';
+ cabinetStatus.classList.toggle('done',Boolean(picked));
+ const filteredSchedules=picked?schedules.filter(op=>completedCabinets(op).some(c=>c.key===picked)):schedules;
+ wmMon('wmMonitorScheduleRows').innerHTML=filteredSchedules.map(op=>{
+  const displayedCabinets=(op.cabinets||[]).filter(c=>!picked||c.key===picked);
+  const lines=displayedCabinets.flatMap(c=>c.lines||[]);
   const count=lines.filter(line=>line.countedQty!=null||line.recheckQty!=null).length;
   const recheck=lines.filter(line=>line.status==='RECHECK_REQUIRED').length;
   const status=op.status==='CLOSED'?'Selesai':op.scheduledDate>wmWarehouseDay()?'Terjadwal':op.status==='READY_ADJUST'?'Siap Adjust':recheck?'Menunggu Recheck':count?'Berlangsung':'Belum dikerjakan';
-  return `<tr><td>${e(dep.name)}</td><td>${e(op.scheduledDate||'—')}</td><td>${e((op.cabinets||[]).map(c=>c.label).join(', '))}</td><td>${count}/${lines.length} barang${recheck?' · '+recheck+' recheck':''}</td><td>${status}</td></tr>`;
+  return `<tr><td>${e(dep.name)}</td><td>${e(op.scheduledDate||'—')}</td><td>${e(displayedCabinets.map(c=>c.label).join(', '))}</td><td>${count}/${lines.length} barang${recheck?' · '+recheck+' recheck':''}</td><td>${status}</td></tr>`;
  }).join('')||'<tr><td colspan="5">Tidak ada jadwal pada bulan ini.</td></tr>';
  wmMon('wmMonitorOpnameAuditRows').innerHTML=wmOpnameAuditRows(opnamePayload,month).map(({op,line,after,before,delta,note,location})=>`<tr><td>${e(wmMonitorOpnameDate(line.adjustedAt||op.closedAt))}</td><td>${e(op.number)}</td><td>${e(location)}</td><td>${e(line.code)} · ${e(line.name)}</td><td>${before} ${e(line.unit||'pcs')}</td><td>${after} ${e(line.unit||'pcs')}</td><td class="${delta>0?'wm-opname-audit-plus':'wm-opname-audit-minus'}">${delta>0?'+':''}${delta} ${e(line.unit||'pcs')}</td><td>${e(note||'—')}</td><td>${e(op.closedBy?.userName||'—')}</td></tr>`).join('')||'<tr><td colspan="9">Tidak ada penyesuaian selisih pada bulan ini.</td></tr>';
  wmMon('wmMonitorTransferRows').innerHTML=wmMonitorTransfers.map(x=>`<tr><td>${e(wmShipmentNumber(x))}${x.parentTransferId?' · Susulan':''}</td><td>${e(x.from)}</td><td>${e(x.to)}</td><td>${e(x.status)}</td><td>${e(wmMonitorDate(x.createdAt))}</td></tr>`).join('')||'<tr><td colspan="5">Tidak ada pengiriman yang perlu tindakan.</td></tr>';
@@ -5450,8 +5464,13 @@ function wmOpnameAuditRows(payload,month){
   return [{op,line,delta,after,before:line.adjustedBefore??after-delta,note:line.adjustmentNote||line.recheckNote||line.note,location:rack?locLabel(rack):c.label}];
  }))).sort((a,b)=>String(b.op.closedAt).localeCompare(String(a.op.closedAt)));
 }
-wmMon('wmMonitorOpnameWarehouse').addEventListener('change',wmRenderMonitorExtras);
-wmMon('wmMonitorOpnameMonth').addEventListener('change',wmRenderMonitorExtras);
+for(const id of ['wmMonitorOpnameWarehouse','wmMonitorOpnameMonth']){
+ wmMon(id).addEventListener('change',()=>{
+  wmMon('wmMonitorOpnameCabinet').value='';
+  wmRenderMonitorExtras();
+ });
+}
+wmMon('wmMonitorOpnameCabinet').addEventListener('change',wmRenderMonitorExtras);
 wmMon('wmMonitorMinimumWarehouse').addEventListener('change',()=>{
  wmMon('wmMonitorMinimumSearch').value='';
  wmMon('wmMonitorMinimumItem').value='';
