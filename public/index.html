@@ -916,7 +916,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
           </div>
           <div class="filter-row cross-stock-search-tools"><div class="search-box"><span>⌕</span><input id="crossStockSearch" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Cari nama barang atau kode…"></div><button type="button" class="button button-secondary" id="crossStockScanButton">▦ Scan Barcode</button><span class="result-count" id="crossStockCount">0 barang</span></div>
           <div class="cross-stock-camera" id="crossStockCamera" hidden><video id="crossStockCameraVideo" playsinline muted></video><button type="button" class="button button-secondary" id="crossStockStopCamera">Tutup kamera</button><p id="crossStockScanMessage" role="status" aria-live="polite">Arahkan kamera ke barcode barang.</p></div>
-          <div class="table-scroll"><table class="cross-stock-table"><thead><tr><th>BARANG</th><th>KODE</th><th>GUDANG</th><th>STOK</th><th>MEDIA</th><th id="crossStockAdminHeading" hidden>AKSI ADMIN</th></tr></thead><tbody id="crossStockRows"><tr><td colspan="5" class="empty-cell">Belum ada data stok gudang lain.</td></tr></tbody></table></div>
+          <div class="table-scroll cross-stock-scroll" tabindex="0" role="region" aria-label="Daftar stok antar-gudang"><table class="cross-stock-table"><thead><tr><th>BARANG</th><th>KODE</th><th>GUDANG</th><th>STOK</th><th>MEDIA</th><th id="crossStockAdminHeading" hidden>AKSI ADMIN</th></tr></thead><tbody id="crossStockRows"><tr><td colspan="5" class="empty-cell">Belum ada data stok gudang lain.</td></tr></tbody></table></div>
           <p class="field-hint" style="margin-top:12px">Hanya menampilkan nama barang, kode, nama gudang, dan jumlah stok. Riwayat transaksi dan data operasional gudang lain tidak ditampilkan.</p>
         </section>
       </section>
@@ -3383,7 +3383,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.56";
+const WM_APP_VERSION = "1.4.10.57";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -6125,6 +6125,8 @@ forgotForm.addEventListener("submit", async (event) => {
 .tx-draft-actions button{min-height:42px}
 .tx-draft-item-actions{display:flex;gap:6px;align-items:center}
 .tx-draft-item-actions button{min-height:34px;padding:6px 9px}
+.cross-stock-scroll{max-height:28rem;max-height:clamp(12rem,48dvh,28rem);overflow:auto;overscroll-behavior:contain}
+.cross-stock-scroll thead th{position:sticky;top:0;z-index:1;background:#fff}
 .cross-stock-search-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
 .cross-stock-search-tools .search-box{min-width:0}
 .cross-stock-search-tools #crossStockScanButton{white-space:nowrap}
