@@ -1,7 +1,7 @@
 {
   "product": "Warehouse Manager",
   "from_version": "1.4.10.64",
-  "to_version": "1.4.10.65",
+  "to_version": "1.4.10.66",
   "release_status": "READY_FOR_DEPLOY",
   "patch_scope": "Menu Copotan dan Service Diterima langsung di navigasi Android.",
   "runtime_patch_files": [
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "255cb0399675bf7d5a62c8c1e75a0feb3d655b0cb4ed2ae06931df51f37d0183",
-    "public/sw.js": "69f2d17f93a7efb76f995bcaea3dc5335bba55024bfc7826ba32f81775ee432c"
+    "public/index.html": "91ffd6e4d0c120a9fb9b349f463e017e0f647d9439251c9c0e98707abb69ce4b",
+    "public/sw.js": "cd22fea13d0c1b01a4eb6525bf250c94de5eaa1d2d62860e2406ec968e3c7d87"
   },
   "release_sha256": {
-    "public/index.html": "255cb0399675bf7d5a62c8c1e75a0feb3d655b0cb4ed2ae06931df51f37d0183",
-    "public/sw.js": "69f2d17f93a7efb76f995bcaea3dc5335bba55024bfc7826ba32f81775ee432c"
+    "public/index.html": "91ffd6e4d0c120a9fb9b349f463e017e0f647d9439251c9c0e98707abb69ce4b",
+    "public/sw.js": "cd22fea13d0c1b01a4eb6525bf250c94de5eaa1d2d62860e2406ec968e3c7d87"
   },
   "validation_status": {
     "production": "Menunggu deploy."
