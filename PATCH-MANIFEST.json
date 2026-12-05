@@ -1,15 +1,16 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.47",
-  "to_version": "1.4.10.48",
+  "from_version": "1.4.10.48",
+  "to_version": "1.4.10.49",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Kunci pilihan, pemindaian, tambah, dan hapus barang pada draf pengiriman dari permintaan stok minimum.",
+  "patch_scope": "Izinkan baris jumlah nol pada pengiriman permintaan stok minimum tanpa mencatat mutasi stok nol.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    ".github/workflows/firebase-hosting-production.yml"
+    ".github/workflows/firebase-hosting-production.yml",
+    "patches/partial-updates/1.4.10.49.firestore.rules.patch"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
@@ -20,18 +21,18 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "133f2e748e3c1a6fed59542d5fddddcf1a6049e6b5ac368436ec3d6dcd114292",
-    "public/sw.js": "fe121ab8c3b130eca5ad239126cfca51a834238fca6600daa625b58ceb285f85"
+    "public/index.html": "ce5af360094c0a7f3cbccb00f178b635ca1535ab3a1d0aa7ae0f2cae3af81b66",
+    "public/sw.js": "b2262e5fd22ce3490eeaab02e791bb4c4802a9c88be600b8d7877e84e31fa0b4"
   },
   "release_sha256": {
-    "public/index.html": "133f2e748e3c1a6fed59542d5fddddcf1a6049e6b5ac368436ec3d6dcd114292",
-    "public/sw.js": "fe121ab8c3b130eca5ad239126cfca51a834238fca6600daa625b58ceb285f85"
+    "public/index.html": "ce5af360094c0a7f3cbccb00f178b635ca1535ab3a1d0aa7ae0f2cae3af81b66",
+    "public/sw.js": "b2262e5fd22ce3490eeaab02e791bb4c4802a9c88be600b8d7877e84e31fa0b4"
   },
   "validation_status": {
     "production": "Menunggu deploy."
   },
   "guardrails": {
-    "firestore_rules_changed": false,
+    "firestore_rules_changed": true,
     "firestore_data_accessed": false,
     "git_push": false,
     "production_deployment": false
