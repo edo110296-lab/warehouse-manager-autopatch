@@ -776,7 +776,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     <div class="wm-offline-title">Pratinjau Offline</div>
     <p>Gunakan ruang kerja lokal yang tersimpan pada perangkat ini. Pratinjau offline dapat digunakan tanpa login.</p>
   </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div><div id="wmGateMessage" class="wm-gate-status" role="status" aria-live="polite"></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div></div>
-  <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div class="wm-monitor-section-title"><h3>Aktivitas Transaksi Terbaru</h3><button class="button button-secondary" type="button" id="wmMonitorActivityExcel">Unduh Excel</button></div><div class="wm-account-toolbar"><label>Gudang <select id="wmMonitorActivityWarehouse"></select></label><label>Dari tanggal (WIB) <input id="wmMonitorActivityFrom" type="date"></label><label>Sampai tanggal (WIB) <input id="wmMonitorActivityTo" type="date"></label><label>Jenis <select id="wmMonitorActivityType"><option value="">Semua jenis</option><option value="in">Barang masuk</option><option value="out">Barang keluar</option><option value="move">Pindah stok</option><option value="adjust">Penyesuaian</option></select></label></div><div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Daftar aktivitas transaksi"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th>STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>VIEW</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="13" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><section class="surface" style="margin-top:16px">
+  <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table wm-audit-scroll" tabindex="0" role="region" aria-label="Ringkasan seluruh gudang"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div class="wm-monitor-section-title"><h3>Aktivitas Transaksi Terbaru</h3><button class="button button-secondary" type="button" id="wmMonitorActivityExcel">Unduh Excel</button></div><div class="wm-account-toolbar"><label>Gudang <select id="wmMonitorActivityWarehouse"></select></label><label>Dari tanggal (WIB) <input id="wmMonitorActivityFrom" type="date"></label><label>Sampai tanggal (WIB) <input id="wmMonitorActivityTo" type="date"></label><label>Jenis <select id="wmMonitorActivityType"><option value="">Semua jenis</option><option value="in">Barang masuk</option><option value="out">Barang keluar</option><option value="move">Pindah stok</option><option value="adjust">Penyesuaian</option></select></label></div><div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Daftar aktivitas transaksi"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th>STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>VIEW</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="13" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><section class="surface" style="margin-top:16px">
   <div class="wm-monitor-section-title"><h3>Stok Minimum Admin Utama</h3><button class="button button-secondary" type="button" id="wmMonitorMinimumExcel">Unduh Excel</button></div>
   <form id="wmMonitorMinimumForm" class="wm-account-toolbar">
     <label>Gudang <select id="wmMonitorMinimumWarehouse" required></select></label>
@@ -814,7 +814,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 </section>
 <section class="surface" style="margin-top:16px">
   <h3>Pengiriman Perlu Tindakan</h3>
-  <div class="wm-admin-monitor-table"><table><thead><tr><th>NOMOR</th><th>ASAL</th><th>TUJUAN</th><th>STATUS</th><th>DIKIRIM</th></tr></thead><tbody id="wmMonitorTransferRows"></tbody></table></div>
+  <div class="wm-admin-monitor-table wm-audit-scroll" tabindex="0" role="region" aria-label="Pengiriman perlu tindakan"><table><thead><tr><th>NOMOR</th><th>ASAL</th><th>TUJUAN</th><th>STATUS</th><th>DIKIRIM</th></tr></thead><tbody id="wmMonitorTransferRows"></tbody></table></div>
 </section></div>
 </section>
 <div id="wmAppShell" style="display:block">
@@ -942,6 +942,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <section class="view" id="locations">
         <div class="page-heading location-page-heading"><div><div class="eyebrow">PENYIMPANAN</div><h1>Lokasi gudang</h1><p>Struktur penyimpanan Gudang → Lemari → Rak.</p></div><div class="location-page-actions"><button class="button button-primary" data-open="location">＋ Tambah rak</button><button class="button button-secondary" id="toggleLocationEditMenu">✎ Edit rak</button></div></div>
         
+        <label class="wm-audit-filter">Cari lemari<input id="wmLocationCabinetSearch" type="search" placeholder="Ketik kode lemari atau nama gudang"></label>
         <div class="location-overview" id="locationGrid"><div class="empty-state"><div class="empty-illustration">▥</div><b>Lokasi belum dibuat</b><p>Tambahkan lokasi pertama agar pendataan barang bisa dimulai.</p><button class="button button-primary" data-open="location">Tambah lokasi</button></div></div>
       </section>
 
@@ -1104,7 +1105,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div><h2 id="wmApprovalPendingHeading">Permintaan menunggu persetujuan</h2><p>Akun berstatus PENDING belum dapat menggunakan ruang kerja.</p></div>
       <button class="button button-secondary" id="wmApprovalRefresh" type="button">↻ Muat ulang</button>
     </div>
-    <div class="wm-approval-table-wrap">
+    <div class="wm-approval-table-wrap wm-audit-scroll" tabindex="0" role="region" aria-label="Permintaan menunggu persetujuan">
       <table class="wm-approval-table wm-approval-pending" role="table" aria-labelledby="wmApprovalPendingHeading">
         <thead role="rowgroup"><tr role="row"><th scope="col">Nama karyawan</th><th scope="col">NIK</th><th scope="col">Email</th><th scope="col">Departemen</th><th scope="col">Tanggal daftar</th><th scope="col">Tindakan</th></tr></thead>
         <tbody id="wmApprovalRows" role="rowgroup"><tr><td colspan="6">Memuat permintaan…</td></tr></tbody>
@@ -1114,7 +1115,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   </section>
   <section class="surface" style="margin-top:16px">
     <div class="section-heading"><div><h2 id="wmApprovalHistoryHeading">Riwayat keputusan</h2><p>Pendaftaran yang sudah disetujui atau ditolak.</p></div></div>
-    <div class="wm-approval-table-wrap">
+    <div class="wm-approval-table-wrap wm-audit-scroll" tabindex="0" role="region" aria-label="Riwayat keputusan">
       <table class="wm-approval-table" role="table" aria-labelledby="wmApprovalHistoryHeading">
         <thead role="rowgroup"><tr role="row"><th scope="col">Nama karyawan</th><th scope="col">NIK</th><th scope="col">Departemen</th><th scope="col">Status</th><th scope="col">Diputuskan</th></tr></thead>
         <tbody id="wmApprovalHistoryRows" role="rowgroup"><tr><td colspan="5">Memuat riwayat…</td></tr></tbody>
@@ -1139,7 +1140,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   </section>
   <section class="surface">
     <div class="section-heading"><div><h2>Daftar departemen</h2></div><button class="button button-secondary" id="wmDepartmentRefresh" type="button">↻ Muat ulang</button></div>
-    <div class="table-wrap"><table><thead><tr><th>Nama departemen</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="wmDepartmentRows"><tr><td colspan="4">Memuat data departemen…</td></tr></tbody></table></div>
+    <div class="table-wrap wm-audit-scroll" tabindex="0" role="region" aria-label="Daftar departemen"><table><thead><tr><th>Nama departemen</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody id="wmDepartmentRows"><tr><td colspan="4">Memuat data departemen…</td></tr></tbody></table></div>
     <p class="field-hint" style="margin-top:12px">Departemen yang sudah pernah digunakan tidak dihapus permanen. Nonaktifkan departemen agar tidak dapat dipilih untuk pendaftaran baru, tanpa menghilangkan riwayat.</p>
   </section>
 </section>
@@ -1148,14 +1149,14 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <section class="surface wm-master-approval" style="margin-bottom:16px">
     <div class="section-heading"><div><h2>Persetujuan Master Barang Pusat</h2><p>Periksa barang baru yang diajukan karyawan atau Admin Gudang sebelum masuk katalog pusat.</p></div><button class="button button-secondary" type="button" id="wmMasterPendingRefresh">↻ Muat pengajuan</button></div>
     <div class="wm-admin-center-stat"><span class="stat-icon amber">✓</span><div><b id="wmMasterPendingCount">—</b><small>Pengajuan menunggu persetujuan</small></div></div>
-    <div class="table-scroll" style="margin-top:14px"><table><thead><tr><th>KODE</th><th>NAMA BARANG</th><th>KATEGORI</th><th>SATUAN</th><th>PENGAJU</th><th>DEPARTEMEN</th><th>DIAJUKAN</th><th>AKSI</th></tr></thead><tbody id="wmMasterPendingRows"><tr><td colspan="8" class="empty-cell">Tekan “Muat pengajuan” untuk membaca daftar pending.</td></tr></tbody></table></div>
+    <div class="table-scroll wm-audit-scroll" style="margin-top:14px" tabindex="0" role="region" aria-label="Persetujuan Master Barang Pusat"><table><thead><tr><th>KODE</th><th>NAMA BARANG</th><th>KATEGORI</th><th>SATUAN</th><th>PENGAJU</th><th>DEPARTEMEN</th><th>DIAJUKAN</th><th>AKSI</th></tr></thead><tbody id="wmMasterPendingRows"><tr><td colspan="8" class="empty-cell">Tekan “Muat pengajuan” untuk membaca daftar pending.</td></tr></tbody></table></div>
     <p class="wm-admin-center-message" id="wmMasterPendingMessage" role="status"></p>
     <p class="field-hint" style="margin-top:8px">Persetujuan hanya mengubah status Master Barang Pusat menjadi APPROVED. Stok gudang tidak dibuat otomatis; pengaju perlu mencatat barang masuk setelah barang disetujui.</p>
   </section>
   <div class="wm-admin-center-grid">
     <section class="surface"><div class="section-heading"><div><h2>Grup dan hak akses</h2><p>Buat grup khusus dengan kombinasi izin modul.</p></div><button class="button button-secondary" type="button" id="wmAdminGroupsRefresh">↻ Muat ulang</button></div>
       <div class="wm-admin-center-stat"><span class="stat-icon blue">♙</span><div><b id="wmAdminGroupCount">—</b><small>Grup terdaftar</small></div></div>
-      <div class="table-scroll" style="margin-top:14px"><table><thead><tr><th>NAMA GRUP</th><th>HAK AKSES</th><th>STATUS</th><th>DIPERBARUI</th><th>TINDAKAN</th></tr></thead><tbody id="wmAdminGroupRows"><tr><td colspan="5" class="empty-cell">Memuat grup…</td></tr></tbody></table></div>
+      <div class="table-scroll wm-audit-scroll" style="margin-top:14px" tabindex="0" role="region" aria-label="Daftar grup"><table><thead><tr><th>NAMA GRUP</th><th>HAK AKSES</th><th>STATUS</th><th>DIPERBARUI</th><th>TINDAKAN</th></tr></thead><tbody id="wmAdminGroupRows"><tr><td colspan="5" class="empty-cell">Memuat grup…</td></tr></tbody></table></div>
       <p class="wm-admin-center-message" id="wmAdminGroupsMessage" role="status"></p>
     </section>
     <section class="surface wm-admin-group-editor"><div class="section-heading"><div><h2 id="wmAdminGroupFormTitle">Buat grup baru</h2><p>Nama dan izin dapat disesuaikan oleh Admin Utama.</p></div></div>
@@ -1171,21 +1172,21 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <section class="surface wm-account-assignment">
     <div class="section-heading"><div><h2>Penetapan grup ke akun</h2><p>Tetapkan satu grup aktif kepada akun karyawan yang sudah terdaftar.</p></div><button class="button button-secondary" type="button" id="wmAdminAccountsRefresh">↻ Muat akun</button></div>
     <div class="wm-account-toolbar"><input id="wmAdminAccountSearch" type="search" placeholder="Cari nama, email, NIK, jabatan, atau departemen…" autocomplete="off"><span class="field-hint" id="wmAdminAccountCount">Belum dimuat</span></div>
-    <div class="table-scroll"><table class="wm-account-table"><thead><tr><th>AKUN KARYAWAN</th><th scope="col">JABATAN</th><th>DEPARTEMEN</th><th>STATUS</th><th>GRUP SAAT INI</th><th>TETAPKAN GRUP</th><th>AKSI</th></tr></thead><tbody id="wmAdminAccountRows"><tr><td colspan="7" class="empty-cell">Tekan “Muat akun” untuk membaca daftar akun.</td></tr></tbody></table></div>
+    <div class="table-scroll wm-audit-scroll" tabindex="0" role="region" aria-label="Penetapan grup ke akun"><table class="wm-account-table"><thead><tr><th>AKUN KARYAWAN</th><th scope="col">JABATAN</th><th>DEPARTEMEN</th><th>STATUS</th><th>GRUP SAAT INI</th><th>TETAPKAN GRUP</th><th>AKSI</th></tr></thead><tbody id="wmAdminAccountRows"><tr><td colspan="7" class="empty-cell">Tekan “Muat akun” untuk membaca daftar akun.</td></tr></tbody></table></div>
     <p class="wm-admin-center-message" id="wmAdminAccountsMessage" role="status"></p>
   </section>
 </section>
 <section class="view" id="reports">
         <div class="page-heading"><div><div class="eyebrow">ANALISIS</div><h1>Laporan stok</h1><p>Ringkasan jumlah barang berdasarkan lokasi penyimpanan.</p></div><button class="button button-primary" id="csvBtn">↓ Unduh CSV</button></div>
         <div class="stats-grid report-stats"><article class="stat-card"><div class="stat-top"><span>Jenis barang</span><span class="stat-icon blue">▤</span></div><strong id="reportItemCount">0</strong><small>Jenis terdaftar</small></article><article class="stat-card"><div class="stat-top"><span>Jumlah unit</span><span class="stat-icon teal">▦</span></div><strong id="reportUnitCount">0</strong><small>Total semua rak</small></article></div>
-        <section class="surface"><div class="section-heading"><div><h2>Rincian stok per lokasi</h2><p>Gunakan laporan ini untuk pemeriksaan inventaris.</p></div></div><div class="filter-row"><label class="search-box"><span>⌕</span><input id="reportSearch" type="search" placeholder="Cari kode atau nama barang..." aria-label="Cari kode atau nama barang"></label></div><div class="table-scroll"><table><thead><tr><th>KODE</th><th>NAMA BARANG</th><th>LOKASI</th><th>JUMLAH</th><th>LIHAT</th></tr></thead><tbody id="reportRows"><tr><td colspan="5" class="empty-cell">Belum ada data stok.</td></tr></tbody></table></div></section>
+        <section class="surface"><div class="section-heading"><div><h2>Rincian stok per lokasi</h2><p>Gunakan laporan ini untuk pemeriksaan inventaris.</p></div></div><div class="filter-row"><label class="search-box"><span>⌕</span><input id="reportSearch" type="search" placeholder="Cari kode atau nama barang..." aria-label="Cari kode atau nama barang"></label></div><div class="table-scroll wm-audit-scroll" tabindex="0" role="region" aria-label="Rincian stok per lokasi"><table><thead><tr><th>KODE</th><th>NAMA BARANG</th><th>LOKASI</th><th>JUMLAH</th><th>LIHAT</th></tr></thead><tbody id="reportRows"><tr><td colspan="5" class="empty-cell">Belum ada data stok.</td></tr></tbody></table></div></section>
       </section>
 <section class="view" id="stockOpname">
   <div class="page-heading"><div><div class="eyebrow">PENGENDALIAN PERSEDIAAN</div><h1>Stock Opname</h1><p>Hitung stok fisik per lemari, periksa selisih, lalu sesuaikan stok setelah semua lemari selesai.</p></div><button class="button button-primary" id="wmOpnameNewToggle" type="button">＋ Jadwal opname</button></div>
   <section class="surface wm-opname-create" id="wmOpnameCreatePanel" hidden><div class="section-heading"><div><h2>Jadwal baru</h2><p>Pilih lemari di gudang akun ini. Stok sistem disimpan sebagai snapshot awal.</p></div></div><div class="wm-opname-create-grid"><label>Nama kegiatan<input id="wmOpnameTitle" maxlength="80" placeholder="Contoh: Opname akhir bulan"></label><label>Lemari yang dihitung<select id="wmOpnameCabinets" multiple size="4" aria-label="Pilih satu atau beberapa lemari"></select></label><label>UID petugas (opsional)<input id="wmOpnameAssignees" placeholder="Kosongkan untuk semua petugas berizin"><small>Pisahkan beberapa UID dengan koma. Admin tetap dapat mengakses.</small></label></div><div class="dialog-actions"><button class="button button-secondary" id="wmOpnameCancelCreate" type="button">Batal</button><button class="button button-primary" id="wmOpnameCreate" type="button">Buat jadwal</button></div></section>
   <div class="stats-grid wm-opname-stats" id="wmOpnameStats"></div>
   <div class="wm-opname-layout"><section class="surface"><div class="section-heading"><div><h2>Jadwal lemari</h2><p>Pilih lemari untuk melihat daftar barang dan progres.</p></div></div><div id="wmOpnameCabinetList" class="wm-opname-cabinets"></div></section><section class="surface"><div id="wmOpnameWork"></div></section></div>
-  <section class="surface history-surface"><div class="section-heading"><div><h2>Riwayat Stock Opname</h2><p>Riwayat yang ditutup disimpan sebagai catatan audit.</p></div><button class="button button-secondary" id="wmOpnameExport" type="button">↓ Ekspor CSV</button></div><div class="table-scroll"><table><thead><tr><th>NO. SO</th><th>KEGIATAN</th><th>STATUS</th><th>LEMARI</th><th>SELISIH</th><th>DIBUAT</th></tr></thead><tbody id="wmOpnameHistory"></tbody></table></div></section>
+  <section class="surface history-surface"><div class="section-heading"><div><h2>Riwayat Stock Opname</h2><p>Riwayat yang ditutup disimpan sebagai catatan audit.</p></div><button class="button button-secondary" id="wmOpnameExport" type="button">↓ Ekspor CSV</button></div><label class="wm-audit-filter">Bulan riwayat<input id="wmOpnameHistoryMonth" type="month"></label><div class="table-scroll wm-audit-scroll" tabindex="0" role="region" aria-label="Riwayat Stock Opname"><table><thead><tr><th>NO. SO</th><th>KEGIATAN</th><th>STATUS</th><th>LEMARI</th><th>SELISIH</th><th>DIBUAT</th></tr></thead><tbody id="wmOpnameHistory"></tbody></table></div></section>
 </section>
     </main>
   </div>
@@ -2204,6 +2205,7 @@ function renderInventoryLocationFilters(){
  updateOptions(locationFilter,'Semua lokasi',db.locations.map(l=>new Option(locLabel(l),l.id)));
  return rack.value;
 }
+document.getElementById('wmLocationCabinetSearch').addEventListener('input',render);
 function renderLocationBrowser(rackBalances=wmRackBalances()){
  const groups=new Map();
  db.locations.forEach(l=>{
@@ -2215,7 +2217,13 @@ function renderLocationBrowser(rackBalances=wmRackBalances()){
   compareLocationNames(a.warehouse,b.warehouse)||compareLocationNames(a.cabinet,b.cabinet)
  );
  sortedGroups.forEach(g=>g.locations.sort((a,b)=>compareLocationNames(a.rack,b.rack)));
- locationGrid.innerHTML=sortedGroups.map(g=>{
+ const query=document.getElementById('wmLocationCabinetSearch').value.trim().toLocaleLowerCase('id-ID');
+ const matchingGroups=sortedGroups.filter(g=>!query||[g.warehouse,g.cabinet,'lemari '+g.cabinet].some(value=>String(value).toLocaleLowerCase('id-ID').includes(query)));
+ if(query&&!matchingGroups.length){
+  locationGrid.innerHTML='<div class="empty-state"><b>Lemari tidak ditemukan</b><p>Periksa kode lemari atau nama gudang.</p></div>';
+  return;
+ }
+ locationGrid.innerHTML=matchingGroups.map(g=>{
   const isOpen=expandedCabinetKey===g.key;
   const allBalances=rackBalances.filter(b=>g.locations.some(l=>l.id===b.locationId));
   const kinds=new Set(allBalances.map(b=>b.itemId)).size,total=allBalances.reduce((n,b)=>n+b.qty,0);
@@ -3383,7 +3391,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.57";
+const WM_APP_VERSION = "1.4.10.58";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -5945,6 +5953,7 @@ forgotForm.addEventListener("submit", async (event) => {
  function employeeAllowed(op){if(isManager())return true;const assigned=Array.isArray(op.assigneeUids)?op.assigneeUids:[];return !assigned.length||assigned.includes(ctx().uid)}
  function canOp(action='view'){return window.wmRequirePermission?window.wmRequirePermission('stockOpname.'+action):true}
  function notify(message){window.showToast?.(message);if(!window.showToast)alert(message)}
+ $('wmOpnameHistoryMonth').addEventListener('change',render);
  function visibleOp(op){return !op.scheduledDate||op.scheduledDate<=wmWarehouseDay()||ctx().role!=='EMPLOYEE'&&ctx().role!=='ADMIN_GUDANG'}
  function selectedOp(){const ops=allOps().filter(visibleOp);return ops.find(o=>o.id===selectedOpId)||ops.find(o=>o.status!=='CLOSED'&&(!o.scheduledDate||o.scheduledDate<=wmWarehouseDay()))||ops[0]}
  function selectedCabinet(op){return op?.cabinets?.find(c=>c.key===selectedCabinetKey)||op?.cabinets?.[0]}
@@ -5953,7 +5962,9 @@ forgotForm.addEventListener("submit", async (event) => {
  const op=selectedOp();if(op){selectedOpId=op.id;if(!selectedCabinetKey||!op.cabinets.some(c=>c.key===selectedCabinetKey))selectedCabinetKey=op.cabinets[0]?.key||''}
  cabList.innerHTML=active.length?active.flatMap(o=>(o.cabinets||[]).map(c=>{const p=cabinetProgress(c),sel=o.id===selectedOpId&&c.key===selectedCabinetKey;return `<button type="button" class="wm-opname-cabinet ${sel?'active':''}" data-op-cabinet="${esc(o.id)}|${esc(c.key)}"><b>${esc(c.label)}</b><small>${esc(o.number)}${o.scheduledDate?' · '+esc(o.scheduledDate):''} · ${opStatus(o)}${o.status==='SCHEDULED'?'':' · '+p.done+'/'+p.total+' barang'}</small><div class="wm-opname-progress"><i style="width:${p.pct}%"></i></div></button>`})).join(''):'<div class="empty-state"><b>Belum ada jadwal opname</b><p>Buat jadwal untuk mulai hitung stok per lemari.</p></div>';
  work.innerHTML=op?renderWork(op,selectedCabinet(op)):'<div class="empty-state"><div class="empty-illustration">▣</div><b>Pilih atau buat jadwal stock opname</b><p>Jumlah sistem akan dibandingkan dengan jumlah fisik hasil hitung.</p></div>';
- history.innerHTML=ops.length?ops.map(o=>`<tr><td>${esc(o.number)}</td><td>${esc(o.title||'Stock Opname')}</td><td><span class="wm-opname-history-status">${esc(opStatus(o))}</span></td><td>${(o.cabinets||[]).length}</td><td>${linesFor(o).reduce((n,l)=>n+(lineDelta(l)||0),0)}</td><td>${new Date(o.createdAt).toLocaleString('id-ID')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty-cell">Belum ada riwayat.</td></tr>';
+ const historyMonth=$('wmOpnameHistoryMonth').value;
+ const historyOps=historyMonth?ops.filter(o=>o.createdAt&&wmWarehouseDay(o.createdAt).startsWith(historyMonth)):ops;
+ history.innerHTML=historyOps.length?historyOps.map(o=>`<tr><td>${esc(o.number)}</td><td>${esc(o.title||'Stock Opname')}</td><td><span class="wm-opname-history-status">${esc(opStatus(o))}</span></td><td>${(o.cabinets||[]).length}</td><td>${linesFor(o).reduce((n,l)=>n+(lineDelta(l)||0),0)}</td><td>${new Date(o.createdAt).toLocaleString('id-ID')}</td></tr>`).join(''):'<tr><td colspan="6" class="empty-cell">Belum ada riwayat.</td></tr>';
  bind();
  }
  function renderWork(op,c){if(!c)return '<p>Pilih lemari.</p>';if(op.status==='SCHEDULED'){const due=op.scheduledDate<=wmWarehouseDay();return `<h2>${esc(op.title)}</h2><p>${esc(op.number)} · ${esc(c.label)} · ${esc(op.scheduledDate)} WIB</p>${due&&employeeAllowed(op)?'<button type="button" class="button button-primary" data-op-start>Mulai hitung</button>':'<p>Hitungan tersedia pada tanggal jadwal untuk petugas berizin.</p>'}`}const allowed=employeeAllowed(op),lines=c.lines||[],activeLine=lines.find(l=>l.id===selectedLineId);const recheckOpen=allInitialCountsDone(op);const canEdit=allowed&&op.status!=='CLOSED';const labels=lines.map(l=>{const d=lineDelta(l),status=needsRecheck(l)?(recheckOpen?'Recheck wajib':'Menunggu tahap recheck'):l.status==='RECHECKED'?'Sudah recheck':initialCountDone(l)?'Dihitung':'Belum';return `<button type="button" class="wm-opname-line ${l.id===selectedLineId?'active':''}" data-op-line="${esc(l.id)}"><span><b>${esc(l.code)} · ${esc(l.name)}</b><small>${esc(locLabel(db.locations.find(x=>x.id===l.locationId)))} · Sistem ${l.systemQty} ${esc(l.unit)}</small></span><strong>${l.countedQty===null?'—':`${lineFinal(l)} · ${d>0?'+':''}${d}`}<br>${status}</strong></button>`}).join('');let isStale=activeLine&&initialCountDone(activeLine)&&stockChanged(activeLine);const delta=activeLine?lineDelta(activeLine):null;const finalQty=activeLine?lineFinal(activeLine):null;
@@ -6125,6 +6136,12 @@ forgotForm.addEventListener("submit", async (event) => {
 .tx-draft-actions button{min-height:42px}
 .tx-draft-item-actions{display:flex;gap:6px;align-items:center}
 .tx-draft-item-actions button{min-height:34px;padding:6px 9px}
+.wm-audit-filter{display:block;max-width:22rem;margin:0 0 10px}
+.wm-audit-scroll,#locationGrid,#wmAdminPermissionGrid,#wmOpnameCabinetList,#stockMinimumRequests,#shipItems,#shipNotifications,#shipRestockRequests,#recvResolutionList,#recvItems,.tx-draft-list{max-height:min(52vh,440px);max-height:min(52dvh,440px);overflow:auto;min-width:0;min-height:0}
+.wm-audit-scroll thead th{position:sticky;top:0;z-index:1;background:#fff}
+#wmAdminPermissionGrid{display:block}
+#wmAdminPermissionGrid>.wm-perm-module+.wm-perm-module{margin-top:8px}
+#locationGrid{max-height:min(67vh,560px);max-height:min(67dvh,560px)}
 .cross-stock-scroll{max-height:28rem;max-height:clamp(12rem,48dvh,28rem);overflow:auto;overscroll-behavior:contain}
 .cross-stock-scroll thead th{position:sticky;top:0;z-index:1;background:#fff}
 .cross-stock-search-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
