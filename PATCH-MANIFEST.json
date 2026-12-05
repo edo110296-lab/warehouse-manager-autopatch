@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.66",
-  "to_version": "1.4.10.67",
+  "from_version": "1.4.10.67",
+  "to_version": "1.4.10.68",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Izin navigasi langsung dari editor dan pemilihan halaman awal berdasarkan hak akses karyawan.",
+  "patch_scope": "Formulir grup menggunakan editor izin visual tanpa daftar Modul / Aksi / Field.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "43119cac3f327ac02714322309052a6cc25ccdd1cd653e275c647c8db5716945",
-    "public/sw.js": "a5b5142e567a7b123ac6848f352d31d683c7e88a348b6afa042cb5ab5bbbf44a"
+    "public/index.html": "0e289c0756144402159c6f18806edd2cb208ddfcfdbc3ed44328f61f8c034afa",
+    "public/sw.js": "d214966f9aaa3de8e27d0e403054703a3dba28e640e70b4f53f1edd016e505e5"
   },
   "release_sha256": {
-    "public/index.html": "43119cac3f327ac02714322309052a6cc25ccdd1cd653e275c647c8db5716945",
-    "public/sw.js": "a5b5142e567a7b123ac6848f352d31d683c7e88a348b6afa042cb5ab5bbbf44a"
+    "public/index.html": "0e289c0756144402159c6f18806edd2cb208ddfcfdbc3ed44328f61f8c034afa",
+    "public/sw.js": "d214966f9aaa3de8e27d0e403054703a3dba28e640e70b4f53f1edd016e505e5"
   },
   "validation_status": {
     "production": "Menunggu deploy."
