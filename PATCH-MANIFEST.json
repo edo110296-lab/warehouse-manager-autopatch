@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.62",
-  "to_version": "1.4.10.63",
+  "from_version": "1.4.10.63",
+  "to_version": "1.4.10.64",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Menyimpan lokasi rak pengajuan master dan menetapkan rak stok nol setelah persetujuan.",
+  "patch_scope": "Copotan per kategori dari Barang Keluar dan Service Diterima ke stok gudang asal.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "cb6029b6b429e4eb7e6c684debe0e738a69afdc07c5ec0fe9e7f542a3503ddd5",
-    "public/sw.js": "3600b531c5047fd6c090a2186b6af22056f89ba92110ee0feea23234476fbab8"
+    "public/index.html": "e3f4a62cc68db8f23d1b682fd055a2fecbaef408ff662262d757ab5217c4bfcb",
+    "public/sw.js": "ac8efa340cdd710514b9d2ce4e7ec171cae38bd1fefea6a8b6cd084d8aa82176"
   },
   "release_sha256": {
-    "public/index.html": "cb6029b6b429e4eb7e6c684debe0e738a69afdc07c5ec0fe9e7f542a3503ddd5",
-    "public/sw.js": "3600b531c5047fd6c090a2186b6af22056f89ba92110ee0feea23234476fbab8"
+    "public/index.html": "e3f4a62cc68db8f23d1b682fd055a2fecbaef408ff662262d757ab5217c4bfcb",
+    "public/sw.js": "ac8efa340cdd710514b9d2ce4e7ec171cae38bd1fefea6a8b6cd084d8aa82176"
   },
   "validation_status": {
     "production": "Menunggu deploy."
