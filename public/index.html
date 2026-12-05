@@ -2174,7 +2174,7 @@ document.getElementById('shipTo').addEventListener('change',()=>{});
 function initInterwarehouse(){migrateResolutionApprovals();fillShippingForm();renderShipList();renderRecvList()}
 initInterwarehouse();
  document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{if(b.closest('.quick-panel')){const quickPermission={scan:'dashboard.quick.scan',transactions:'dashboard.quick.transaction',receiving:'dashboard.quick.receive'}[b.dataset.goto];if(quickPermission&&!window.wmRequirePermission(quickPermission))return}showView(b.dataset.goto)}));
- document.querySelectorAll('[data-open="location"]').forEach(b=>b.addEventListener('click',()=>{if(!window.wmRequirePermission('locations.location.create'))return;window.wmApplyPermissionFields(locationForm,'locations.location.create',{warehouse:'#warehouseName',cabinet:'#cabinetCode',rack:'#rackCode'});document.getElementById('locationDialog').showModal()}));
+ document.querySelectorAll('[data-open="location"]').forEach(button=>button.addEventListener('click',openLocationDialog));
 document.querySelectorAll('[data-open="item"]').forEach(b=>b.addEventListener('click',openItemDialog));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.close);d.close();if(d.id==='itemDialog'){editingItemId=null;editingSourceLocationId=null;}}));
 function makeOptions(select,placeholder){select.innerHTML=`<option value="">${placeholder}</option>`+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('')}
@@ -3383,7 +3383,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.55";
+const WM_APP_VERSION = "1.4.10.56";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
