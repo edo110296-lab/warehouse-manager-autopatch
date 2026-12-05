@@ -1,16 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.46",
-  "to_version": "1.4.10.47",
+  "from_version": "1.4.10.47",
+  "to_version": "1.4.10.48",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Dokumen TRF pada riwayat stok dan satu pengiriman untuk satu permintaan berisi beberapa barang.",
+  "patch_scope": "Kunci pilihan, pemindaian, tambah, dan hapus barang pada draf pengiriman dari permintaan stok minimum.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    ".github/workflows/firebase-hosting-production.yml",
-    "patches/partial-updates/1.4.10.47.firestore.rules.patch"
+    ".github/workflows/firebase-hosting-production.yml"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
@@ -21,18 +20,18 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "1840e77a7d5211a30940abec716522cb4573f5b344eb9f40c82397d5f5f09c28",
-    "public/sw.js": "bf383f50eec3c225d3fb4706e231fb1b16c71f329e82a323fb07abd0e0b041b2"
+    "public/index.html": "133f2e748e3c1a6fed59542d5fddddcf1a6049e6b5ac368436ec3d6dcd114292",
+    "public/sw.js": "fe121ab8c3b130eca5ad239126cfca51a834238fca6600daa625b58ceb285f85"
   },
   "release_sha256": {
-    "public/index.html": "1840e77a7d5211a30940abec716522cb4573f5b344eb9f40c82397d5f5f09c28",
-    "public/sw.js": "bf383f50eec3c225d3fb4706e231fb1b16c71f329e82a323fb07abd0e0b041b2"
+    "public/index.html": "133f2e748e3c1a6fed59542d5fddddcf1a6049e6b5ac368436ec3d6dcd114292",
+    "public/sw.js": "fe121ab8c3b130eca5ad239126cfca51a834238fca6600daa625b58ceb285f85"
   },
   "validation_status": {
     "production": "Menunggu deploy."
   },
   "guardrails": {
-    "firestore_rules_changed": true,
+    "firestore_rules_changed": false,
     "firestore_data_accessed": false,
     "git_push": false,
     "production_deployment": false
