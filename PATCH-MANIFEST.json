@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.56",
-  "to_version": "1.4.10.57",
+  "from_version": "1.4.10.57",
+  "to_version": "1.4.10.58",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Daftar Cek Stok Antar-Gudang dengan batas tinggi, gulir vertikal, dan judul kolom tetap terlihat.",
+  "patch_scope": "Area gulir untuk daftar panjang, pencarian lemari, dan filter bulan riwayat Stock Opname.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "2abe364270003b3c69177c89ea9e7957e0cd955206e8aa78f9f982ff9d3ba058",
-    "public/sw.js": "cdcc99264091aab724746e3e661484bf653ea2bacb507ac0641ea28e5e21920e"
+    "public/index.html": "f07d3c106645c2a802799f0ed14451e4c0ac03f4e41249008bcb9af08bf4e83e",
+    "public/sw.js": "366cfd49b75608a0265911457417090c6795b12b6df33de855c70a791377d87d"
   },
   "release_sha256": {
-    "public/index.html": "2abe364270003b3c69177c89ea9e7957e0cd955206e8aa78f9f982ff9d3ba058",
-    "public/sw.js": "cdcc99264091aab724746e3e661484bf653ea2bacb507ac0641ea28e5e21920e"
+    "public/index.html": "f07d3c106645c2a802799f0ed14451e4c0ac03f4e41249008bcb9af08bf4e83e",
+    "public/sw.js": "366cfd49b75608a0265911457417090c6795b12b6df33de855c70a791377d87d"
   },
   "validation_status": {
     "production": "Menunggu deploy."
