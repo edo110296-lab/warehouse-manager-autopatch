@@ -3451,7 +3451,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.70";
+const WM_APP_VERSION = "1.4.10.71";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4497,7 +4497,7 @@ document.getElementById("wmAdminCenterBack")?.addEventListener("click",()=>showV
 let wmCloudSyncState={active:false,departmentId:null,ref:null,baseVersion:0,writerId:crypto.randomUUID?crypto.randomUUID():`client-${Date.now()}-${Math.random()}`,pending:false,conflict:false,timer:null,unsubscribe:null};
 function wmStockViewPayload(payload){
   const view={locations:payload.locations||[],items:payload.items||[],balances:payload.balances||[]};
-  if(payload.copotanSettings)view.copotanSettings=payload.copotanSettings;
+  if(payload.copotanDepartmentSettings)view.copotanDepartmentSettings=payload.copotanDepartmentSettings;
   const entries=(payload.transactions||[]).flatMap(wmCopotanParts).filter(entry=>entry.qty>0&&!entry.removedAt);
   if(entries.length){
     view.copotanEntries=entries;
@@ -4588,7 +4588,8 @@ async function wmWriteCloudInventory(snapshot,state){
     const previous=window.wmDecodeCloudInventory(snap.data().payload);
     const next={...snapshot,pendingMasterRacks:previous.pendingMasterRacks||[]};
     if(previous.copotanSettings)next.copotanSettings=previous.copotanSettings;
-    await wmRecordCopotanOutgoing(tx,previous,next,departmentId);
+    if(previous.copotanDepartmentSettings)next.copotanDepartmentSettings=previous.copotanDepartmentSettings;
+    wmRecordCopotanOutgoing(previous,next);
     const payload=window.wmEncodeCloudInventory(next);
     if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error("Data gudang melewati batas aman cloud 850 KB.");
     window.wmValidateBarcodePlacement(previous,window.wmDecodeCloudInventory(payload));
@@ -4917,7 +4918,7 @@ const wmServiceMasterInfo=document.getElementById("wmServiceMasterInfo");
 const wmServiceSave=document.getElementById("wmServiceReceiveSave");
 let wmCopotanSaving=false,wmServiceReceiving=false;
 function wmCopotanDepartment(){
-  return (window.wmActiveDepartments||[]).find(department=>wmBarcodeKey(department.name)==="GUDANGCOPOTAN");
+  return (window.wmActiveDepartments||[]).find(department=>department.id===wmCloudSyncState.departmentId&&wmCloudSyncState.active);
 }
 function wmCopotanStateRef(departmentId,collection="cloudState"){
   return doc(firestore,"departments",departmentId,collection,"current");
@@ -4956,15 +4957,12 @@ function wmCopotanWrite(tx,ref,departmentId,state,inventory,source){
   tx.set(ref,{version:state?Number(state.version||0)+1:0,payload,writerId,updatedAt});
   tx.set(wmCopotanStateRef(departmentId,"stockView"),{payload:stockView,writerId,updatedAt});
 }
-async function wmRecordCopotanOutgoing(tx,previous,next,departmentId){
+function wmRecordCopotanOutgoing(previous,next){
   const recorded=new Set((previous.transactions||[]).map(row=>row.id));
   const outgoing=(next.transactions||[]).filter(row=>row.type==="out"&&row.copotanEligible===true&&!recorded.has(row.id));
   if(!outgoing.length)return;
   for(const row of outgoing)delete row.copotan;
-  const copotan=wmCopotanDepartment();
-  if(!copotan||departmentId===copotan.id)return;
-  const config=await tx.get(wmCopotanStateRef(copotan.id,"stockView"));
-  const settings=config.exists()?window.wmDecodeCloudInventory(config.data().payload).copotanSettings:[];
+  const settings=previous.copotanDepartmentSettings||[];
   const items=new Map((next.items||[]).map(item=>[item.id,item]));
   for(const row of outgoing){
     const item=items.get(row.itemId);
@@ -4975,19 +4973,14 @@ async function wmRecordCopotanOutgoing(tx,previous,next,departmentId){
       date:row.date,documentNumber:row.documentNumber||""};
   }
 }
-function wmCopotanCatalog(){
-  const catalog=new Map();
-  for(const department of window.wmActiveDepartments||[]){
-    const inventory=window.wmCrossStockCloudData?.[department.id];
-    for(const item of inventory?.items||[]){
-      const code=wmBarcodeKey(item.barcode||item.code);
-      if(!code)continue;
-      const candidate=catalog.get(code)||{code,name:item.name,warehouses:[]};
-      if(!candidate.warehouses.includes(department.name))candidate.warehouses.push(department.name);
-      catalog.set(code,candidate);
-    }
+function wmCopotanCatalog(department){
+  const inventory=window.wmCrossStockCloudData?.[department?.id];
+  const items=new Map();
+  for(const item of inventory?.items||[]){
+    const code=wmBarcodeKey(item.barcode||item.code);
+    if(code&&!items.has(code))items.set(code,{code,name:item.name,warehouses:[department.name]});
   }
-  return [...catalog.values()].sort((a,b)=>a.name.localeCompare(b.name,"id"));
+  return [...items.values()].sort((a,b)=>a.name.localeCompare(b.name,"id"));
 }
 function wmCopotanTable(headers,rows,empty){
   if(!rows.length)return '<p class="field-hint">'+esc(empty)+'</p>';
@@ -5011,15 +5004,15 @@ function wmCopotanRender(){
   }
   document.getElementById("wmCopotanPanel").hidden=!wmCopotanTab;
   if(!wmCopotanTab)return;
+  wmCopotanWarehouse.closest("label").hidden=wmCopotanTab==="category";
   wmCopotanSelect(wmCopotanWarehouse,(window.wmActiveDepartments||[]).map(department=>({label:department.name,value:department.id})),"Semua gudang");
   const search=wmCopotanSearch.value.trim().toLocaleLowerCase("id-ID");
   const matches=(...parts)=>parts.some(part=>String(part||"").toLocaleLowerCase("id-ID").includes(search));
   if(wmCopotanTab==="category"){
     const department=wmCopotanDepartment();
-    const settings=window.wmCrossStockCloudData?.[department?.id]?.copotanSettings||[];
-    const warehouse=window.wmActiveDepartments?.find(entry=>entry.id===wmCopotanWarehouse.value)?.name;
+    const settings=window.wmCrossStockCloudData?.[department?.id]?.copotanDepartmentSettings||[];
     const admin=window.wmIsSuperAdmin===true&&!window.wmEmployeeSession;
-    const rows=wmCopotanCatalog().filter(item=>(!warehouse||item.warehouses.includes(warehouse))&&matches(item.code,item.name)).map(item=>{
+    const rows=wmCopotanCatalog(department).filter(item=>matches(item.code,item.name)).map(item=>{
       const setting=wmCopotanSetting(settings,item.code);
       const options=Object.entries(wmCopotanCategories).map(([key,label])=>'<option value="'+key+'"'+(key===setting?.category?' selected':'')+'>'+label+'</option>').join('');
       return '<tr data-copotan-code="'+esc(item.code)+'"><td>'+esc(item.code)+'</td><td>'+esc(item.name)+'</td><td>'+esc(item.warehouses.join(", "))+
@@ -5039,14 +5032,15 @@ async function wmCopotanSaveSetting(code,category,enabled){
   if(!auth.currentUser||window.wmIsSuperAdmin!==true||window.wmEmployeeSession)throw new Error("Pengaturan kategori hanya tersedia bagi Admin Utama.");
   if(enabled&&!Object.hasOwn(wmCopotanCategories,category))throw new Error("Pilih kategori sebelum mengaktifkan penerimaan saldo.");
   const department=wmCopotanDepartment();
-  if(!department)throw new Error("Gudang Copotan belum aktif.");
+  if(!department)throw new Error("Pilih departemen gudang sebelum menyimpan kategori.");
   const ref=wmCopotanStateRef(department.id);
   await runTransaction(firestore,async tx=>{
     const snap=await tx.get(ref);
     const state=snap.exists()?snap.data():null;
     const inventory=state?window.wmDecodeCloudInventory(state.payload):{locations:[],items:[],balances:[],transactions:[]};
-    inventory.copotanSettings=(inventory.copotanSettings||[]).filter(setting=>setting.code!==code);
-    if(enabled||category)inventory.copotanSettings.push({code,enabled,category});
+    if(!inventory.items.some(item=>wmBarcodeKey(item.barcode||item.code)===code))throw new Error("Barang tidak ditemukan di departemen aktif.");
+    inventory.copotanDepartmentSettings=(inventory.copotanDepartmentSettings||[]).filter(setting=>setting.code!==code);
+    if(enabled||category)inventory.copotanDepartmentSettings.push({code,enabled,category});
     wmCopotanWrite(tx,ref,department.id,state,inventory,"copotan-settings");
   });
 }
