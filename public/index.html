@@ -3394,7 +3394,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.59";
+const WM_APP_VERSION = "1.4.10.60";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4009,8 +4009,8 @@ let wmVisualFrame=0;
 function wmVisualAccessScope(item,view){
   const [action,field]=item.id.split(".field.");
   if(action==="reports.transactions.export")return view.id==="transactions"?view:null;
-  if(item.id==="locations.location.create"&&view.id==="dashboard")return view;
-  if(item.view!==view.id)return null;
+  const sharedLocation=action==="locations.location.create"&&view.id==="dashboard";
+  if(item.view!==view.id&&!sharedLocation)return null;
   if(field&&wmVisualAccessDialogs[action]){
     if(wmVisualAccessItemForms.has(action)){
       const activeAction=editingItemId?"inventory.item.edit":wmItemFormAction;
@@ -4081,7 +4081,7 @@ function wmVisualAccessRefresh(){
     const scope=active?.id;
     if(select.dataset.view!==scope){
       select.dataset.view=scope||"";
-      select.replaceChildren(new Option("Pilih izin pada halaman ini",""),...wmVisualAccessCatalog.filter(item=>item.view===scope||(scope==="transactions"&&item.id==="reports.transactions.export")||(scope==="dashboard"&&item.id==="locations.location.create")).map(item=>new Option(item.label,item.id)));
+      select.replaceChildren(new Option("Pilih izin pada halaman ini",""),...wmVisualAccessCatalog.filter(item=>item.view===scope||(scope==="transactions"&&item.id==="reports.transactions.export")||(scope==="dashboard"&&item.id.startsWith("locations.location.create"))).map(item=>new Option(item.label,item.id)));
       if(Array.from(select.options).some(option=>option.value===current))select.value=current;
     }
     for(const option of select.options){
