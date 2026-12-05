@@ -1,0 +1,10 @@
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -89,5 +89,6 @@
+         && transfer.items[index].restockBarcode == current.barcode
+         && transfer.items[index].unit == current.unit
+-        && transfer.items[index].qty is int && transfer.items[index].qty > 0
++        && transfer.items[index].qty is int
++        && transfer.items[index].qty >= (updated.keys().hasAny(["shipmentIndex"]) ? 0 : 1)
+         && transfer.items[index].qty <= current.quantity;
+     }
