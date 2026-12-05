@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.52",
-  "to_version": "1.4.10.53",
+  "from_version": "1.4.10.53",
+  "to_version": "1.4.10.54",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Filter rentang semua lemari dan status SO per gudang dan bulan.",
+  "patch_scope": "Ringkasan barang dan tombol View pada transaksi Barang Masuk dan Barang Keluar.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "f8f9d5bde80913f5f5875a126e557d0c2322fecd4054b1509e847c3db358f870",
-    "public/sw.js": "3418b6b6c5f5a87ecd319312432b6e02dde27b5930d2bb243f8254efe5025f16"
+    "public/index.html": "02c34498e5c8e8ba2aa97f980a25fb49c8a49ce7fbd6efb3890e3612c3319c54",
+    "public/sw.js": "6a49ffb597cf9ed5f46d5138c2e5db11d61ee754723f0e397059e1c30c72ec5b"
   },
   "release_sha256": {
-    "public/index.html": "f8f9d5bde80913f5f5875a126e557d0c2322fecd4054b1509e847c3db358f870",
-    "public/sw.js": "3418b6b6c5f5a87ecd319312432b6e02dde27b5930d2bb243f8254efe5025f16"
+    "public/index.html": "02c34498e5c8e8ba2aa97f980a25fb49c8a49ce7fbd6efb3890e3612c3319c54",
+    "public/sw.js": "6a49ffb597cf9ed5f46d5138c2e5db11d61ee754723f0e397059e1c30c72ec5b"
   },
   "validation_status": {
     "production": "Menunggu deploy."
