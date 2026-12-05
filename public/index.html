@@ -1997,6 +1997,7 @@ window.wmClearRestockDraft=()=>{
   document.getElementById('shipNote').value='';
   fillShippingForm();
  }
+ document.getElementById('shipAddItem').disabled=false;
 };
 document.getElementById('shipRestockCancel').onclick=window.wmClearRestockDraft;
 window.wmSetRestockDraft=(to,lines)=>{
@@ -2008,12 +2009,14 @@ window.wmSetRestockDraft=(to,lines)=>{
   const row=document.querySelectorAll('.ship-item-row')[index];
   row.querySelector('.ship-item-select').value=line.itemId;
   row.querySelector('.ship-item-qty').value=line.quantity;
+  for(const control of row.querySelectorAll('.ship-item-select,.ship-item-code,.ship-code-apply,.ship-code-scan,.ship-remove-item'))control.disabled=true;
   updateShipRow(row);
  }
  updateShipAvailable();
  wmRestockDraft={to,lines};
+ document.getElementById('shipAddItem').disabled=true;
  const label=document.getElementById('shipRestockDraft');
- label.textContent='Permintaan '+lines.length+' jenis barang dari '+to;
+ label.textContent='Permintaan '+lines.length+' jenis barang dari '+to+'. Daftar barang terkunci sesuai permintaan.';
  label.hidden=false;
  document.getElementById('shipRestockCancel').hidden=false;
  label.scrollIntoView({block:'center'});
@@ -3347,7 +3350,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.47";
+const WM_APP_VERSION = "1.4.10.48";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
