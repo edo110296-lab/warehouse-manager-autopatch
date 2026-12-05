@@ -1220,6 +1220,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   </section>
   <section class="surface" id="wmServiceConsumables" hidden></section>
 </section>
+<section class="view" id="wmNoModules"><div class="page-heading"><div><h1>Belum ada modul yang diizinkan</h1><p>Hubungi Admin Utama untuk meminta akses grup.</p></div></div></section>
     </main>
   </div>
 
@@ -3362,7 +3363,10 @@ function wmRenderWarehouseChoices(departments){
  if(!entries.length){box.innerHTML=`<div class="wm-gate-empty">${isAdmin?'Belum ada departemen gudang aktif. Tambahkan melalui formulir di bawah.':'Belum ada pilihan gudang.'}</div>`;return}
  box.innerHTML=entries.map(d=>`<button type="button" class="wm-gate-option" data-wm-warehouse="${wmGateEscape(d.name)}"${d.id?` data-wm-department-id="${wmGateEscape(d.id)}"`:''}>${wmGateEscape(d.name)}</button>`).join('');
 }
-function wmEnterWarehouse(name){const clean=String(name||'').trim();if(!clean)return;try{wmWorkspaceWarehouse=clean;DB_KEY=window.wmCloudDepartmentId?'wm-cloud-cache-v1::'+window.wmCloudDepartmentId:'wm-prototype-v02::'+clean.toLowerCase().replace(/[^a-z0-9]+/g,'-');db=loadDb();localStorage.setItem('wm-selected-warehouse-v1',clean);const wh=document.getElementById('profileWarehouse');if(wh)wh.textContent=clean;const recv=document.getElementById('receivingWarehouse');if(recv)recv.value=clean;const gate=document.getElementById('wmOfflinePreviewGate'),app=document.getElementById('wmAppShell');if(!app)throw new Error('Halaman gudang tidak ditemukan');document.getElementById('wmGateOptions')?.classList.remove('open');gate.style.setProperty('display','none','important');app.style.setProperty('display','block','important');app.style.visibility='visible';app.style.opacity='1';wmSyncWorkspaceNavigation();if(typeof render==='function')render();if(typeof initInterwarehouse==='function')initInterwarehouse();else throw new Error('Fungsi tampilan aplikasi tidak ditemukan');}catch(err){console.error('Gagal membuka gudang:',err);const app=document.getElementById('wmAppShell');app.style.setProperty('display','block','important');document.getElementById('wmOfflinePreviewGate').classList.remove('active');document.getElementById('wmAuthGate').style.display='none';alert('Gudang dipilih, tetapi tampilan belum berhasil dimuat. Silakan tutup lalu buka kembali aplikasi. Detail: '+(err&&err.message?err.message:'kesalahan tidak diketahui'));}}
+function wmEnterWarehouse(name){const clean=String(name||'').trim();if(!clean)return;try{wmWorkspaceWarehouse=clean;DB_KEY=window.wmCloudDepartmentId?'wm-cloud-cache-v1::'+window.wmCloudDepartmentId:'wm-prototype-v02::'+clean.toLowerCase().replace(/[^a-z0-9]+/g,'-');db=loadDb();localStorage.setItem('wm-selected-warehouse-v1',clean);const wh=document.getElementById('profileWarehouse');if(wh)wh.textContent=clean;const recv=document.getElementById('receivingWarehouse');if(recv)recv.value=clean;const gate=document.getElementById('wmOfflinePreviewGate'),app=document.getElementById('wmAppShell');if(!app)throw new Error('Halaman gudang tidak ditemukan');document.getElementById('wmGateOptions')?.classList.remove('open');gate.style.setProperty('display','none','important');app.style.setProperty('display','block','important');app.style.visibility='visible';app.style.opacity='1';wmSyncWorkspaceNavigation();if(window.wmEmployeeSession){
+ const allowed=Array.from(document.querySelectorAll('.sidebar [data-view]')).find(button=>!button.hidden&&button.dataset.view!=='adminCenter')?.dataset.view;
+ showView(allowed||'wmNoModules');
+}else if(typeof render==='function')render();if(typeof initInterwarehouse==='function')initInterwarehouse();else throw new Error('Fungsi tampilan aplikasi tidak ditemukan');}catch(err){console.error('Gagal membuka gudang:',err);const app=document.getElementById('wmAppShell');app.style.setProperty('display','block','important');document.getElementById('wmOfflinePreviewGate').classList.remove('active');document.getElementById('wmAuthGate').style.display='none';alert('Gudang dipilih, tetapi tampilan belum berhasil dimuat. Silakan tutup lalu buka kembali aplikasi. Detail: '+(err&&err.message?err.message:'kesalahan tidak diketahui'));}}
 window.wmSetCloudDepartment=function(id){window.wmCloudDepartmentId=id||null;DB_KEY=id?'wm-cloud-cache-v1::'+id:'wm-prototype-v02::'+String(localStorage.getItem('wm-selected-warehouse-v1')||'').toLowerCase().replace(/[^a-z0-9]+/g,'-');db=loadDb()};
 window.wmApplyCloudDb = function(next){if(!next||typeof next!=='object')return;db={locations:Array.isArray(next.locations)?next.locations:[],items:Array.isArray(next.items)?next.items:[],balances:Array.isArray(next.balances)?next.balances:[],transactions:Array.isArray(next.transactions)?next.transactions:[],stockOpnames:Array.isArray(next.stockOpnames)?next.stockOpnames:[]};try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}if(typeof render==='function')render();window.wmRenderStockOpname?.();if(typeof initInterwarehouse==='function')initInterwarehouse();};
 window.wmEnterWarehouse = wmEnterWarehouse;
@@ -3440,7 +3444,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.66";
+const WM_APP_VERSION = "1.4.10.67";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4092,6 +4096,22 @@ function wmVisualAccessTarget(item,node){
   return node;
 }
 
+const wmVisualNavigationGroups=[
+  ["#wmCatalogMenuToggle,#wmMobileCatalogToggle","inventory.view","locations.view"],
+  ["#wmTransferMenuToggle,#wmMobileTransferToggle","shipping.view","receiving.view"],
+  ["#wmMobileCopotanToggle","copotan.view","serviceReceived.view"]
+];
+function wmVisualAccessNavigation(next){
+  const item=id=>wmVisualAccessCatalog.find(entry=>entry.id===id);
+  for(const button of document.querySelectorAll(".sidebar [data-view],.mobile-nav [data-view]")){
+    const permission=item(WM_VIEW_PERMISSION_MAP[button.dataset.view]);
+    if(permission)next.set(button,[permission]);
+  }
+  for(const [selector,...permissions] of wmVisualNavigationGroups){
+    for(const button of document.querySelectorAll(selector))next.set(button,permissions.map(item).filter(Boolean));
+  }
+}
+
 function wmVisualAccessRefresh(){
   wmVisualFrame=0;
   const active=document.querySelector(".view.active");
@@ -4115,14 +4135,14 @@ function wmVisualAccessRefresh(){
     const backup=document.getElementById("backupBtn");
     if(backup)next.set(backup,[wmVisualAccessCatalog.find(item=>item.id==="reports.backup.export")]);
   }
+  if(wmVisualAccess)wmVisualAccessNavigation(next);
   for(const target of wmVisualTargets.keys()){
     if(next.has(target))continue;
     target.removeAttribute("data-wm-visual-access");
     target.removeAttribute("data-wm-access-hidden");
   }
   for(const [target,items] of next){
-    const key=items[0].id;
-    if(wmVisualAccess?.armed)target.dataset.wmVisualAccess=wmPermissionGranted(grants,key)?"ON":"OFF";
+    if(wmVisualAccess?.armed)target.dataset.wmVisualAccess=items.some(item=>wmPermissionGranted(grants,item.id))?"ON":"OFF";
     else target.removeAttribute("data-wm-visual-access");
     target.toggleAttribute("data-wm-access-hidden",Boolean(staff&&items.some(item=>wmPermissionDenied(grants,item.id))));
   }
@@ -4162,20 +4182,24 @@ function wmVisualAccessStop(){
   wmVisualAccessSchedule();
 }
 
-function wmVisualAccessToggle(id){
-  const item=wmVisualAccessCatalog.find(entry=>entry.id===id);
-  if(!wmVisualAccess||!item||window.wmIsSuperAdmin!==true||window.wmEmployeeSession)return;
-  const grants=wmAdminSelectedPermissions(),active=wmPermissionGranted(grants,id);
-  const denied="!"+id;
-  wmAdminPermissionDenials=wmAdminPermissionDenials.filter(entry=>entry!==denied);
-  if(active)wmAdminPermissionDenials.push(denied);
-  else{
-    const input=Array.from(wmAdminPermissionGrid.querySelectorAll("input[type=checkbox]")).find(entry=>entry.value===id);
-    if(input)input.checked=true;
+function wmVisualAccessToggle(id,group=null){
+  const ids=group?.map(item=>item.id)||[id];
+  const items=ids.map(id=>wmVisualAccessCatalog.find(entry=>entry.id===id)).filter(Boolean);
+  if(!wmVisualAccess||!items.length||window.wmIsSuperAdmin!==true||window.wmEmployeeSession)return;
+  const active=items.some(item=>wmPermissionGranted(wmAdminSelectedPermissions(),item.id));
+  const inputs=Array.from(wmAdminPermissionGrid.querySelectorAll("input[type=checkbox]"));
+  for(const item of items){
+    const denied="!"+item.id;
+    wmAdminPermissionDenials=wmAdminPermissionDenials.filter(entry=>entry!==denied);
+    if(active)wmAdminPermissionDenials.push(denied);
+    else{
+      const input=inputs.find(entry=>entry.value===item.id);
+      if(input)input.checked=true;
+    }
   }
-  if(Array.from(wmVisualAccess.select.options).some(option=>option.value===id))wmVisualAccess.select.value=id;
-  const enabled=wmPermissionGranted(wmAdminSelectedPermissions(),id);
-  wmVisualAccess.message.textContent=item.label+" · "+(enabled?"ON":"OFF")+
+  if(!group&&Array.from(wmVisualAccess.select.options).some(option=>option.value===id))wmVisualAccess.select.value=id;
+  const enabled=items.some(item=>wmPermissionGranted(wmAdminSelectedPermissions(),item.id));
+  wmVisualAccess.message.textContent=items.map(item=>item.label).join(" / ")+" · "+(enabled?"ON":"OFF")+
     (!active&&!enabled?" · Aktifkan akses modul atau izin induk terlebih dahulu.":" · Perubahan belum disimpan.");
   wmVisualAccessRefresh();
 }
@@ -4241,10 +4265,10 @@ document.addEventListener("click",event=>{
     event.preventDefault();event.stopImmediatePropagation();return;
   }
   if(!wmVisualAccess.armed||!target)return;
-  const item=wmVisualTargets.get(target)?.[0];
-  if(!item)return;
+  const items=wmVisualTargets.get(target);
+  if(!items?.length)return;
   event.preventDefault();event.stopImmediatePropagation();
-  wmVisualAccessToggle(item.id);
+  wmVisualAccessToggle(items[0].id,items.length>1?items:null);
 },true);
 document.addEventListener("submit",event=>{
   if(!wmVisualAccess)return;
