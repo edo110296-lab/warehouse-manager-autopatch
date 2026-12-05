@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.58",
-  "to_version": "1.4.10.61",
+  "from_version": "1.4.10.61",
+  "to_version": "1.4.10.62",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Editor izin grup langsung pada halaman gudang, izin pengecualian dan pengaturan tampilan karyawan.",
+  "patch_scope": "Persetujuan master menambahkan barang baru ke inventaris pengaju tanpa saldo atau transaksi masuk.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "fb24d970b66671b9b2ecacac7ba76ee1331d2a392673ca68585fd078667e8776",
-    "public/sw.js": "11e0d12ebf17b6897c088dbc7467323f8be64adee59e29ae9723e39526c3bc94"
+    "public/index.html": "63f8f22edfbe8470a48d134bb6c5f5e1ff2cd5be9794d7e0b2e65a77e7f1f49c",
+    "public/sw.js": "72eea81b4edee984f8f837d13ad8b3677e0a852a68de9a86a3a8ddb3de69728c"
   },
   "release_sha256": {
-    "public/index.html": "fb24d970b66671b9b2ecacac7ba76ee1331d2a392673ca68585fd078667e8776",
-    "public/sw.js": "11e0d12ebf17b6897c088dbc7467323f8be64adee59e29ae9723e39526c3bc94"
+    "public/index.html": "63f8f22edfbe8470a48d134bb6c5f5e1ff2cd5be9794d7e0b2e65a77e7f1f49c",
+    "public/sw.js": "72eea81b4edee984f8f837d13ad8b3677e0a852a68de9a86a3a8ddb3de69728c"
   },
   "validation_status": {
     "production": "Menunggu deploy."
