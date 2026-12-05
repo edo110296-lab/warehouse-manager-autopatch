@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.53",
-  "to_version": "1.4.10.54",
+  "from_version": "1.4.10.54",
+  "to_version": "1.4.10.55",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Ringkasan barang dan tombol View pada transaksi Barang Masuk dan Barang Keluar.",
+  "patch_scope": "Nama gudang otomatis saat membuat lokasi rak dan lemari, dengan kolom yang tetap dapat diedit.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "02c34498e5c8e8ba2aa97f980a25fb49c8a49ce7fbd6efb3890e3612c3319c54",
-    "public/sw.js": "6a49ffb597cf9ed5f46d5138c2e5db11d61ee754723f0e397059e1c30c72ec5b"
+    "public/index.html": "4912ec90050d38c01acd9dc3002fffa310a4c113041a5638b7c591d1dee4c655",
+    "public/sw.js": "82f925a750df5307020e1149a0776f08d2928113f38c9fe195cc6af3b2ec5361"
   },
   "release_sha256": {
-    "public/index.html": "02c34498e5c8e8ba2aa97f980a25fb49c8a49ce7fbd6efb3890e3612c3319c54",
-    "public/sw.js": "6a49ffb597cf9ed5f46d5138c2e5db11d61ee754723f0e397059e1c30c72ec5b"
+    "public/index.html": "4912ec90050d38c01acd9dc3002fffa310a4c113041a5638b7c591d1dee4c655",
+    "public/sw.js": "82f925a750df5307020e1149a0776f08d2928113f38c9fe195cc6af3b2ec5361"
   },
   "validation_status": {
     "production": "Menunggu deploy."
