@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.67",
-  "to_version": "1.4.10.68",
+  "from_version": "1.4.10.68",
+  "to_version": "1.4.10.69",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Formulir grup menggunakan editor izin visual tanpa daftar Modul / Aksi / Field.",
+  "patch_scope": "View barang dan pemindahan sebagian saldo antar kategori Copotan.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "0e289c0756144402159c6f18806edd2cb208ddfcfdbc3ed44328f61f8c034afa",
-    "public/sw.js": "d214966f9aaa3de8e27d0e403054703a3dba28e640e70b4f53f1edd016e505e5"
+    "public/index.html": "76d3549cfe16dbd3a67acffc6c004e4931f21ceee09de718bb2895e29eedb742",
+    "public/sw.js": "f69b76b627cd1922d11e38c781221a2978b0df60c7f37cd1a7de7566f6063f52"
   },
   "release_sha256": {
-    "public/index.html": "0e289c0756144402159c6f18806edd2cb208ddfcfdbc3ed44328f61f8c034afa",
-    "public/sw.js": "d214966f9aaa3de8e27d0e403054703a3dba28e640e70b4f53f1edd016e505e5"
+    "public/index.html": "76d3549cfe16dbd3a67acffc6c004e4931f21ceee09de718bb2895e29eedb742",
+    "public/sw.js": "f69b76b627cd1922d11e38c781221a2978b0df60c7f37cd1a7de7566f6063f52"
   },
   "validation_status": {
     "production": "Menunggu deploy."
