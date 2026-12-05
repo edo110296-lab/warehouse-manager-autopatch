@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.49",
-  "to_version": "1.4.10.50",
+  "from_version": "1.4.10.50",
+  "to_version": "1.4.10.51",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Status bulanan lemari, audit selisih, catatan wajib saat Adjust dan akses Adjust sesuai izin serta penugasan.",
+  "patch_scope": "Batasi tinggi panel status lemari dan jadwal Stock Opname serta aktifkan gulir panel audit.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "3b1de597c733677faa56f0a8787b04526d7315ea5ccab2630a1eb71f981e8c19",
-    "public/sw.js": "fdbc4ea39e4036e00d01a97f17f89da230edbc3e47a18d5b10895037e2d16559"
+    "public/index.html": "4fdda04d50bb739a6a9e886ac30d93dcd0605aaad1d6b2c1c6407ac31998ad12",
+    "public/sw.js": "f63dbfc4d08a7c38f6988ffc15c3eb615b48aa655e0046706fa02db6618398eb"
   },
   "release_sha256": {
-    "public/index.html": "3b1de597c733677faa56f0a8787b04526d7315ea5ccab2630a1eb71f981e8c19",
-    "public/sw.js": "fdbc4ea39e4036e00d01a97f17f89da230edbc3e47a18d5b10895037e2d16559"
+    "public/index.html": "4fdda04d50bb739a6a9e886ac30d93dcd0605aaad1d6b2c1c6407ac31998ad12",
+    "public/sw.js": "f63dbfc4d08a7c38f6988ffc15c3eb615b48aa655e0046706fa02db6618398eb"
   },
   "validation_status": {
     "production": "Menunggu deploy."
