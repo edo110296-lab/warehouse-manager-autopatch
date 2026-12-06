@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.70",
-  "to_version": "1.4.10.71",
+  "from_version": "1.4.10.71",
+  "to_version": "1.4.10.72",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Kategori Copotan per departemen dan kode barang tanpa syarat nama gudang.",
+  "patch_scope": "Pendaftaran NIK karyawan alfanumerik dan keyboard Android.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "599364a1d1fecc4c2f26c67c8ac91d6d3f99bbdc32e0a60031720dfb85c7f8b4",
-    "public/sw.js": "ac572596636b231727e9dc9dd8695552002ecb2b5a78b241d95f1e596aaae28f"
+    "public/index.html": "e331a0f9c6c9228f229c064721033729f2734ed6992be85d40db6bcd85a41d87",
+    "public/sw.js": "6c9a6b50dd479f42c5c655f2ea1d979d7b255216f9ddc353f12b93351d71f0b2"
   },
   "release_sha256": {
-    "public/index.html": "599364a1d1fecc4c2f26c67c8ac91d6d3f99bbdc32e0a60031720dfb85c7f8b4",
-    "public/sw.js": "ac572596636b231727e9dc9dd8695552002ecb2b5a78b241d95f1e596aaae28f"
+    "public/index.html": "e331a0f9c6c9228f229c064721033729f2734ed6992be85d40db6bcd85a41d87",
+    "public/sw.js": "6c9a6b50dd479f42c5c655f2ea1d979d7b255216f9ddc353f12b93351d71f0b2"
   },
   "validation_status": {
     "production": "Menunggu deploy."
