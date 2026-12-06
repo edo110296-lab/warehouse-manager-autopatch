@@ -856,7 +856,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <button class="nav-item" data-view="departments" id="wmDepartmentsNav"><span>▤</span> Kelola Departemen</button>
       <button class="nav-item" data-view="employeeApprovals" id="wmEmployeeApprovalsNav"><span>✓</span> Persetujuan Karyawan <b class="nav-tag" id="wmPendingEmployeeCount" hidden>0</b></button>
       <button class="nav-item" data-view="adminCenter" id="wmAdminCenterNav" style="display:none"><span>▣</span> Pusat Kendali Admin Utama</button>
-      <div class="sidebar-bottom"><div class="offline-card"><span class="offline-dot"></span><div><b>Mode perangkat</b><small>Siap digunakan offline</small></div></div><small class="version">PROTOTIPE · V2.2</small></div>
+      <div class="sidebar-bottom"><div class="offline-card"><span class="offline-dot"></span><div><b>Mode perangkat</b><small id="wmDeviceSyncLabel">Siap digunakan offline</small><button type="button" class="text-button" id="wmDeviceSyncSettings" hidden>Atur sinkron otomatis</button></div></div><small class="version">PROTOTIPE · V2.2</small></div>
     </aside>
     <main class="main-content">
       <section class="view active" id="dashboard">
@@ -1226,7 +1226,16 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 
   <nav class="mobile-nav"><button class="active" data-view="dashboard"><span>▦</span>Beranda</button><div class="mobile-nav-group"><button type="button" id="wmMobileCatalogToggle" aria-expanded="false" aria-controls="wmMobileCatalogMenu"><span aria-hidden="true">▤</span>Data</button><div id="wmMobileCatalogMenu" class="mobile-nav-menu" hidden><button type="button" data-view="inventory"><span aria-hidden="true">▤</span>Barang</button><button type="button" data-view="locations"><span aria-hidden="true">▥</span>Lokasi</button></div></div><button data-view="crossStock"><span>⌕</span>Cek Stok</button><button data-view="scan"><span class="scan-nav-icon">⌗</span>Scan</button><button data-view="transactions"><span>⇄</span>Stok</button><div class="mobile-nav-group"><button type="button" id="wmMobileTransferToggle" aria-expanded="false" aria-controls="wmMobileTransferMenu"><span aria-hidden="true">🚚</span>Mutasi</button><div id="wmMobileTransferMenu" class="mobile-nav-menu" hidden><button type="button" data-view="shipping"><span aria-hidden="true">➤</span>Pengiriman Barang</button><button type="button" data-view="receiving"><span aria-hidden="true">⬡</span>Penerimaan Barang</button></div></div><div class="mobile-nav-group" id="wmMobileCopotanNav" hidden><button type="button" id="wmMobileCopotanToggle" aria-expanded="false" aria-controls="wmMobileCopotanMenu"><span aria-hidden="true">▥</span>Copotan</button><div id="wmMobileCopotanMenu" class="mobile-nav-menu" hidden><button type="button" data-view="copotan"><span aria-hidden="true">▥</span>Copotan</button><button type="button" data-view="serviceReceived"><span aria-hidden="true">↩</span>Service Diterima</button></div></div><button data-view="stockOpname"><span>▣</span>Opname</button><div class="mobile-nav-group mobile-admin-nav" id="wmMobileAdminNav" hidden><button type="button" id="wmMobileAdminToggle" aria-expanded="false" aria-controls="wmMobileAdminMenu"><span aria-hidden="true">⚙</span>Admin</button><div id="wmMobileAdminMenu" class="mobile-nav-menu" hidden><button type="button" data-view="employeeApprovals"><span aria-hidden="true">✓</span>Persetujuan Karyawan</button><button type="button" data-view="adminCenter"><span aria-hidden="true">▣</span>Pusat Kendali Admin Utama</button></div></div></nav>
 
-  <dialog id="wmCopotanEditDialog" class="app-dialog">
+  <dialog id="wmDeviceSyncDialog" class="app-dialog" aria-labelledby="wmDeviceSyncTitle">
+  <form id="wmDeviceSyncForm">
+    <div class="dialog-title"><div><h2 id="wmDeviceSyncTitle">Sinkron otomatis Firebase</h2><p id="wmDeviceSyncWarehouse"></p></div><button type="button" class="close-dialog" data-close="wmDeviceSyncDialog" aria-label="Tutup">×</button></div>
+    <label><input id="wmDeviceSyncEnabled" type="checkbox"> Aktifkan sinkron otomatis</label>
+    <div class="form-grid"><label>Interval<input id="wmDeviceSyncValue" type="number" min="1" max="1440" step="1" required></label><label>Satuan<select id="wmDeviceSyncUnit"><option value="minutes">Menit</option><option value="hours">Jam</option></select></label></div>
+    <p id="wmDeviceSyncReport" role="status" aria-live="polite"></p>
+    <div class="dialog-actions"><button type="button" class="button button-secondary" id="wmDeviceSyncNow">Sinkronkan sekarang</button><button type="submit" class="button button-primary">Simpan pengaturan</button></div>
+  </form>
+</dialog>
+<dialog id="wmCopotanEditDialog" class="app-dialog">
     <form id="wmCopotanEditForm"><h2>Edit kategori Copotan</h2><p id="wmCopotanEditItem"></p>
       <label>Kategori tujuan<select id="wmCopotanEditCategory" required></select></label>
       <label>Jumlah dipindahkan<input id="wmCopotanEditQty" type="number" min="1" step="1" required></label>
@@ -3445,7 +3454,7 @@ wmRenderWarehouseChoices();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { initializeAuth, inMemoryPersistence, getIdTokenResult, signInWithEmailAndPassword, createUserWithEmailAndPassword, deleteUser, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, getDocs, query, where, addDoc, updateDoc, setDoc, deleteDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, getDocFromServer, collection, getDocs, query, where, addDoc, updateDoc, setDoc, deleteDoc, serverTimestamp, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBn-G_An15ZerUYmbzhKEBjHs0JqGyZmeM",
@@ -3456,7 +3465,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.80";
+const WM_APP_VERSION = "1.4.10.81";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4682,10 +4691,181 @@ function wmStockViewPayload(payload){
   }
   return view;
 }
+const wmDeviceSync = {
+  timer: null, generation: 0, key: "", preferences: null, requested: false, reading: false,
+  nextAt: 0, checkedAt: 0, remote: null, message: "", lastActivity: 0
+};
+const wmDeviceSyncUi = id => document.getElementById("wmDeviceSync"+id);
+const wmDeviceSyncRetryMs = 5000;
+const wmDeviceSyncWorkViews = new Set(["transactions","shipping","receiving","stockOpname","scan","copotan","serviceReceived","adminCenter","employeeApprovals","departments"]);
+const wmDeviceSyncDirtyViews = new WeakSet();
+
+function wmDeviceSyncAllowed(state=wmCloudSyncState){
+  return Boolean(auth.currentUser&&window.wmIsSuperAdmin===true&&!window.wmEmployeeSession&&state.ref&&state.departmentId&&state.active&&!state.conflict);
+}
+function wmDeviceSyncBusy(state=wmCloudSyncState){
+  if(state.pending||state.savingStock||document.hidden||document.querySelector("dialog[open]:not(#wmDeviceSyncDialog)")||document.body.classList.contains("wm-visual-access-open"))return true;
+  if(wmServiceReceiving||wmCopotanSaving||wmRestockDraft||Object.values(wmTransactionDrafts).some(lines=>lines.length))return true;
+  const view=document.querySelector("#wmAppShell .view.active");
+  return Boolean(view&&(wmDeviceSyncWorkViews.has(view.id)||wmDeviceSyncDirtyViews.has(view)||
+    view.contains(document.activeElement)&&document.activeElement.matches("input,select,textarea,[contenteditable]"))||
+    Date.now()-wmDeviceSync.lastActivity<1500);
+}
+function wmDeviceSyncFormatTime(ms){
+  return new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(ms);
+}
+function wmDeviceSyncRender(){
+  const available=wmDeviceSyncAllowed();
+  wmDeviceSyncUi("Settings").hidden=!available;
+  const label=wmDeviceSyncUi("Label");
+  const p=wmDeviceSync.preferences;
+  label.textContent=navigator.onLine?(wmCloudSyncState.active?"Online · Firebase tersambung":"Cloud belum tersambung"):"Offline";
+  if(available&&p?.enabled)label.textContent+=" · tiap "+p.value+" "+(p.unit==="hours"?"jam":"menit");
+  wmDeviceSyncUi("Now").disabled=!available||wmDeviceSync.reading;
+  const lines=[];
+  if(wmDeviceSync.message)lines.push(wmDeviceSync.message);
+  if(wmDeviceSync.checkedAt)lines.push("Terakhir dicek "+wmDeviceSyncFormatTime(wmDeviceSync.checkedAt)+".");
+  if(p?.enabled&&wmDeviceSync.nextAt)lines.push("Cek berikutnya "+wmDeviceSyncFormatTime(wmDeviceSync.nextAt)+".");
+  const report=wmDeviceSyncUi("Report"),message=lines.join(" ");
+  if(report.textContent!==message)report.textContent=message;
+}
+function wmStopDeviceSync(){
+  clearTimeout(wmDeviceSync.timer);
+  wmDeviceSync.generation++;
+  Object.assign(wmDeviceSync,{timer:null,key:"",preferences:null,requested:false,reading:false,nextAt:0,checkedAt:0,remote:null,message:""});
+  if(wmDeviceSyncUi("Dialog").open)wmDeviceSyncUi("Dialog").close();
+  wmDeviceSyncRender();
+}
+function wmScheduleDeviceSync(){
+  clearTimeout(wmDeviceSync.timer);
+  if(!wmDeviceSyncAllowed()||wmDeviceSync.reading)return;
+  if(!wmDeviceSync.requested&&!wmDeviceSync.preferences?.enabled&&!wmDeviceSync.remote)return;
+  const delay=wmDeviceSync.requested||wmDeviceSync.remote
+    ?wmDeviceSyncRetryMs:Math.max(0,wmDeviceSync.nextAt-Date.now());
+  wmDeviceSync.timer=setTimeout(wmRunDeviceSync,delay);
+}
+function wmStartDeviceSync(){
+  if(!wmDeviceSyncAllowed())return;
+  wmDeviceSync.key="wm-device-sync-v1:"+auth.currentUser.uid+":"+wmCloudSyncState.departmentId;
+  let stored=null;
+  try{stored=JSON.parse(localStorage.getItem(wmDeviceSync.key))}catch{}
+  const unit=stored?.unit==="hours"?"hours":"minutes";
+  const max=unit==="hours"?24:1440;
+  wmDeviceSync.preferences=stored&&Number.isInteger(stored.value)&&stored.value>=1&&stored.value<=max
+    ?{enabled:stored.enabled===true,value:stored.value,unit}:{enabled:false,value:5,unit:"minutes"};
+  wmDeviceSync.nextAt=Date.now()+wmDeviceSyncInterval();
+  wmDeviceSyncRender();
+  wmScheduleDeviceSync();
+}
+function wmDeviceSyncInterval(){
+  const p=wmDeviceSync.preferences;
+  return p.value*(p.unit==="hours"?3600000:60000);
+}
+function wmApplyDeviceSyncSnapshot(state,data){
+  const version=Number(data.version||0);
+  if(state!==wmCloudSyncState||!wmDeviceSyncAllowed(state)||version<=state.baseVersion)return false;
+  const next=window.wmDecodeCloudInventory(data.payload);
+  window.wmApplyCloudDb?.(next);
+  state.baseVersion=version;
+  wmCloudStatus("Tersinkron · data terbaru diterima");
+  return true;
+}
+async function wmRunDeviceSync(){
+  const task=wmDeviceSync,state=wmCloudSyncState,generation=task.generation;
+  if(!wmDeviceSyncAllowed(state)||task.reading||!task.preferences)return;
+  const due=task.requested||task.preferences.enabled&&Date.now()>=task.nextAt;
+  if(!due&&!task.remote){wmScheduleDeviceSync();return}
+  if(!navigator.onLine||state.pending||state.savingStock){
+    task.message=navigator.onLine?"Pengecekan menunggu penyimpanan selesai.":"Pengecekan menunggu koneksi internet.";
+    task.requested=task.requested||due;
+    wmDeviceSyncRender();wmScheduleDeviceSync();return;
+  }
+  if(!due&&wmDeviceSyncBusy(state)){wmScheduleDeviceSync();return}
+  task.reading=true;
+  task.requested=false;
+  task.message="Mengecek Firebase…";
+  wmDeviceSyncRender();
+  const current=()=>state===wmCloudSyncState&&task.generation===generation&&wmDeviceSyncAllowed(state);
+  try{
+    const snapshot=await getDocFromServer(state.ref);
+    if(!current())return;
+    if(!snapshot.exists())throw new Error("Data gudang tidak tersedia.");
+    const data=snapshot.data();
+    task.checkedAt=Date.now();
+    const remoteVersion=Number(task.remote?.version||0);
+    if(Number(data.version||0)>=remoteVersion)task.remote=null;
+    if(Number(data.version||0)<=state.baseVersion){
+      task.message="Data gudang sudah terbaru.";
+    }else if(wmDeviceSyncBusy(state)){
+      if(!task.remote)task.remote=data;
+      task.message="Data baru menunggu sampai aktivitas selesai.";
+    }else{
+      wmApplyDeviceSyncSnapshot(state,data);
+      task.message="Data terbaru diterapkan.";
+    }
+  }catch(error){
+    if(current())task.message="Belum dapat mengecek Firebase. Silakan coba lagi.";
+  }finally{
+    if(task.generation===generation){
+      task.reading=false;
+      if(due&&task.preferences)task.nextAt=Date.now()+wmDeviceSyncInterval();
+      wmDeviceSyncRender();wmScheduleDeviceSync();
+    }
+  }
+}
+document.addEventListener("input",event=>{
+  const field=event.target;
+  if(!field.matches?.("input,select,textarea,[contenteditable]"))return;
+  const view=field.closest("#wmAppShell .view");
+  if(view&&!field.matches("input[type=search]")&&(field.closest("form")||field.isContentEditable))wmDeviceSyncDirtyViews.add(view);
+},true);
+document.addEventListener("click",event=>{
+  if(!wmDeviceSync.preferences)return;
+  if(event.target.closest?.("#wmAppShell .main-content"))wmDeviceSync.lastActivity=Date.now();
+},true);
+document.addEventListener("reset",event=>{
+  const view=event.target.closest?.("#wmAppShell .view");
+  if(view&&!Array.from(view.querySelectorAll("form")).some(form=>form!==event.target))wmDeviceSyncDirtyViews.delete(view);
+},true);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wmDeviceSync.preferences)wmRunDeviceSync()});
+window.addEventListener("online",()=>{if(wmDeviceSync.preferences)wmRunDeviceSync()});
+wmDeviceSyncUi("Settings").addEventListener("click",()=>{
+  if(!wmDeviceSyncAllowed()||!wmDeviceSync.preferences)return;
+  const p=wmDeviceSync.preferences;
+  wmDeviceSyncUi("Enabled").checked=p.enabled;
+  wmDeviceSyncUi("Value").value=p.value;
+  wmDeviceSyncUi("Unit").value=p.unit;
+  wmDeviceSyncUi("Value").max=p.unit==="hours"?24:1440;
+  wmDeviceSyncUi("Warehouse").textContent=activeWarehouseName();
+  wmDeviceSyncUi("Dialog").showModal();
+  wmDeviceSyncRender();
+});
+wmDeviceSyncUi("Unit").addEventListener("change",()=>{wmDeviceSyncUi("Value").max=wmDeviceSyncUi("Unit").value==="hours"?24:1440});
+wmDeviceSyncUi("Form").addEventListener("submit",event=>{
+  event.preventDefault();
+  if(!wmDeviceSyncAllowed()||!wmDeviceSync.preferences)return;
+  const value=wmDeviceSyncUi("Value").valueAsNumber,unit=wmDeviceSyncUi("Unit").value;
+  if(!Number.isInteger(value)||value<1||value>(unit==="hours"?24:1440))return;
+  const preferences={enabled:wmDeviceSyncUi("Enabled").checked,value,unit};
+  try{localStorage.setItem(wmDeviceSync.key,JSON.stringify(preferences))}catch{
+    wmDeviceSync.message="Pengaturan tidak dapat disimpan di perangkat ini.";wmDeviceSyncRender();return;
+  }
+  wmDeviceSync.preferences=preferences;
+  wmDeviceSync.nextAt=Date.now()+wmDeviceSyncInterval();
+  wmDeviceSync.message="Pengaturan tersimpan untuk perangkat dan gudang ini.";
+  wmDeviceSyncRender();wmScheduleDeviceSync();
+});
+wmDeviceSyncUi("Now").addEventListener("click",()=>{
+  if(!wmDeviceSyncAllowed()||!wmDeviceSync.preferences)return;
+  wmDeviceSync.requested=true;
+  wmRunDeviceSync();
+});
+
 let wmCloudStatusError=false;
 function wmRenderCloudMode(){
   const label=!navigator.onLine?"Offline":!wmCloudSyncState.active?"Cloud belum tersambung":wmCloudStatusError?"Koneksi cloud bermasalah":"Online";
   document.querySelectorAll("[data-wm-cloud-mode] > span").forEach(el=>{el.textContent=label});
+  wmDeviceSyncRender();
 }
 function wmCloudStatus(message,isError=false){
   const el=document.getElementById("syncState");
@@ -4698,6 +4878,7 @@ window.addEventListener("online",wmRenderCloudMode);
 window.addEventListener("offline",wmRenderCloudMode);
 async function wmStartCloudSync(departmentId){
   if(!departmentId)throw new Error("ID gudang tidak tersedia untuk sinkronisasi.");
+  wmStopDeviceSync();
   if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();
   const ref=doc(firestore,"departments",departmentId,"cloudState","current");
   wmCloudSyncState={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false};
@@ -4729,10 +4910,16 @@ async function wmStartCloudSync(departmentId){
     const data=snap.data(),version=Number(data.version||0);
     if(data.writerId===wmCloudSyncState.writerId){wmCloudSyncState.baseVersion=version;return}
     if(version<=wmCloudSyncState.baseVersion)return;
+    if(wmDeviceSync.preferences?.enabled&&wmDeviceSyncAllowed()&&wmDeviceSyncBusy()){
+      if(version>Number(wmDeviceSync.remote?.version||0))wmDeviceSync.remote=data;
+      wmDeviceSync.message="Data baru menunggu sampai aktivitas selesai.";
+      wmDeviceSyncRender();wmScheduleDeviceSync();return;
+    }
     if(wmCloudSyncState.pending){wmCloudSyncState.conflict=true;wmCloudSyncState.active=false;wmCloudStatus("Konflik perubahan — muat ulang untuk mengambil data terbaru",true);return}
     try{const next=window.wmDecodeCloudInventory(data.payload);wmCloudSyncState.baseVersion=version;window.wmApplyCloudDb?.(next);wmCloudStatus("Tersinkron · data terbaru diterima")}catch(error){wmCloudStatus("Gagal membaca pembaruan cloud",true)}
   },error=>{wmCloudSyncState.active=false;wmCloudStatus("Koneksi cloud terputus",true);console.error(error)});
   wmCloudStatus("Cloud aktif · inventaris gudang tersambung");
+  wmStartDeviceSync();
 }
 function wmQueueCloudSync(snapshot){
   const state=wmCloudSyncState;
@@ -5459,7 +5646,7 @@ function wmStartCrossStockCloudReaders(departments){
   });
 }
 window.wmStartCrossStockCloudReaders=wmStartCrossStockCloudReaders;
-window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;wmRenderCloudMode();clearTimeout(wmCloudSyncState.timer)}};
+window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;wmStopDeviceSync();wmRenderCloudMode();clearTimeout(wmCloudSyncState.timer)}};
 window.wmOpenAdminWarehouse=async function(departmentId,departmentName){
  if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession||!auth.currentUser)throw new Error("Hanya Admin Utama yang dapat membuka gudang.");if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi gudang sebelumnya selesai sebelum berpindah.");
  const fresh=await getDoc(doc(firestore,"departments",departmentId));if(!fresh.exists()||fresh.data().status!=="ACTIVE")throw new Error("Departemen tidak aktif atau sudah dihapus.");const name=String(fresh.data().name||"").trim();if(!name||name!==String(departmentName||"").trim())throw new Error("Nama departemen berubah. Muat ulang daftar gudang.");
@@ -7163,7 +7350,13 @@ forgotForm.addEventListener("submit", async (event) => {
     padding-top: 8px;
   }
   .sidebar-bottom .version { margin-top: 8px; }
+  #wmDeviceSyncSettings { display: inline-block; min-height: 24px; margin-top: 2px; padding: 2px 0; text-align: left; }
+  #wmDeviceSyncSettings[hidden] { display: none; }
 }
+</style>
+<style id="wm-device-sync-dialog-style">
+#wmDeviceSyncEnabled { display: inline-block; width: auto; margin: 0 6px 0 0; vertical-align: middle; }
+#wmDeviceSyncReport { min-height: 2.6em; font-size: 12px; line-height: 1.45; }
 </style>
 </body>
 </html>
