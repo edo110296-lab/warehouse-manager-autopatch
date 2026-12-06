@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.71",
-  "to_version": "1.4.10.72",
+  "from_version": "1.4.10.72",
+  "to_version": "1.4.10.73",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Pendaftaran NIK karyawan alfanumerik dan keyboard Android.",
+  "patch_scope": "Navigasi editor izin grup dan akses submenu di layar sempit.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "e331a0f9c6c9228f229c064721033729f2734ed6992be85d40db6bcd85a41d87",
-    "public/sw.js": "6c9a6b50dd479f42c5c655f2ea1d979d7b255216f9ddc353f12b93351d71f0b2"
+    "public/index.html": "84187823a83312aea065a310f24561bf30a02c9037849a13fbd3602ce0d107da",
+    "public/sw.js": "328f9b6db34d58893cbeb912a9a4ccf0d0fa969ccf4ccb52573b8260ca335f15"
   },
   "release_sha256": {
-    "public/index.html": "e331a0f9c6c9228f229c064721033729f2734ed6992be85d40db6bcd85a41d87",
-    "public/sw.js": "6c9a6b50dd479f42c5c655f2ea1d979d7b255216f9ddc353f12b93351d71f0b2"
+    "public/index.html": "84187823a83312aea065a310f24561bf30a02c9037849a13fbd3602ce0d107da",
+    "public/sw.js": "328f9b6db34d58893cbeb912a9a4ccf0d0fa969ccf4ccb52573b8260ca335f15"
   },
   "validation_status": {
     "production": "Menunggu deploy."
