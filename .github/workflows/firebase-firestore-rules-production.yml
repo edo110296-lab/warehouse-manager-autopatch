@@ -1,0 +1,43 @@
+name: Deploy Warehouse Manager Firestore Rules
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: Confirm release version
+        required: true
+        type: choice
+        options:
+          - v1.4.10.0
+  push:
+    branches:
+      - release/v1.4.10.0
+    paths:
+      - firestore.rules
+      - firebase.json
+      - .github/workflows/firebase-firestore-rules-production.yml
+permissions:
+  contents: read
+concurrency:
+  group: wm-firestore-rules-production
+  cancel-in-progress: false
+jobs:
+  deploy-production-rules:
+    if: ${{ github.event_name == 'push' || inputs.release_version == 'v1.4.10.0' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Configure Firebase service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_WAREHOUSE_MANAGER_D5ED7 }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT" || { echo "Missing Firebase service-account secret"; exit 1; }
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+      - name: Deploy Firestore Rules only
+        run: firebase deploy --only firestore:rules --project warehouse-manager-d5ed7

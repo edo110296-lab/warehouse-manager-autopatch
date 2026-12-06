@@ -21,7 +21,9 @@ Preview dan Production menunjuk proyek Firebase yang sama (`warehouse-manager-d5
 
 ## Batas keamanan
 
-Pemeriksaan izin v1.4.10.0 berjalan di sisi aplikasi. Firestore Rules dan Custom Claims belum dimigrasikan untuk otorisasi backend. File Rules di root adalah fragmen historis dan tidak digunakan oleh Firebase Hosting workflow. Jangan deploy fragmen itu sebagai konfigurasi produksi.
+`firestore.rules` adalah sumber Firestore Rules yang dilacak untuk repo ini dan ditautkan dari `firebase.json`. Workflow Rules terpisah hanya menerbitkan Rules ke proyek `warehouse-manager-d5ed7` setelah environment `production` menyetujui deploy. Workflow preview dan Hosting tetap tidak mengubah Rules.
+
+Rules membatasi akses dokumen dan beberapa transisi status. Data `cloudState` dan `stockView` disimpan sebagai JSON dalam satu string, sehingga Rules tidak dapat memvalidasi izin per tindakan di dalam payload; aturan tingkat fitur tersebut masih bergantung pada aplikasi. Sebelum persetujuan deploy, tinjau perubahan Rules dan pastikan akun operasional memiliki `adminGroupStatus: "ACTIVE"` dan `adminPermissions` berupa array.
 
 ## Paket historis
 
