@@ -7173,16 +7173,16 @@ forgotForm.addEventListener("submit", async (event) => {
   }
   .sidebar > .nav-group { flex: 0 0 auto; margin-block: 0; }
   .sidebar .nav-submenu:not([hidden]) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px;
-    padding: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 2px 2px;
     margin-top: 0;
   }
   .sidebar .nav-submenu .nav-item {
     height: auto;
-    min-height: 30px;
-    padding: 3px 4px;
+    min-height: clamp(22px, 3.5dvh, 29px);
+    padding: 2px 4px 2px 20px;
     gap: 3px;
     line-height: 1.15;
   }
@@ -7237,10 +7237,10 @@ forgotForm.addEventListener("submit", async (event) => {
   #wmLoginView .wm-auth-divider { margin-block: 7px; }
 }
 @media (min-width: 961px) and (max-height: 590px) {
-  #wmAppShell .sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 3px; width: 300px; flex-basis: 300px; }
-  .sidebar .workspace-label, .sidebar .sidebar-bottom { grid-column: 1 / -1; }
-  .sidebar > .nav-group:has(.nav-group-toggle[aria-expanded="true"]) { grid-column: 1 / -1; }
-  .sidebar .nav-item { padding-inline: 5px; gap: 4px; line-height: 1.15; }
+  #wmAppShell .sidebar { padding-block: 5px; }
+  .sidebar > .nav-item, .sidebar > .nav-group > .nav-item { height: clamp(21px, 4.55dvh, 27px); }
+  .sidebar .workspace-label { margin-bottom: 4px; }
+  .sidebar .nav-item { line-height: 1.15; }
   .sidebar .nav-tag { display: none; }
   .sidebar .offline-card { display: none; }
   #dashboard .welcome-row, #dashboard .stats-grid { margin-bottom: 6px; }
