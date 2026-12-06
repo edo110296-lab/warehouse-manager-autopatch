@@ -3451,7 +3451,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.73";
+const WM_APP_VERSION = "1.4.10.74";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4024,7 +4024,7 @@ const wmPermissionPreviewTargets={
   "transactions.item.search":".tx-item-search-input", "transactions.item.scan":".tx-item-scan",
   "transactions.item.view":".tx-item-view, #transactionRows [data-transaction-view]",
   "transactions.export":"#exportTransactionExcel",
-  "shipping.create":"#shipping .ship-form", "shipping.dispatch":"#shipCreate,#shipConfirmApprove",
+  "shipping.create":"#shipping .ship-form,#shipRestockRequests [data-prepare-restock]", "shipping.dispatch":"#shipCreate,#shipConfirmApprove",
   "shipping.shortage":"[data-shortage-send]", "shipping.resolve":"[data-shortage-close]",
   "receiving.inspect":"#recvItems", "receiving.accept":"#recvConfirm",
   "receiving.reject":"#recvFollowup", "receiving.followup":"[data-recv-tab=follow]",
@@ -4267,7 +4267,7 @@ document.addEventListener("click",event=>{
   }
   if(!wmVisualAccess)return;
   const control=event.target.closest("button,a,input[type=submit]");
-  const mayNavigate=control?.matches("[data-view],[data-goto],[data-tx-mode],[data-recv-tab],[data-copotan-tab],[data-service-tab],[data-open],[data-close],[data-edititem],[data-edit-warehouse],[data-edit-cabinet],[data-edit-rack],[data-cabinet-group],[data-location-rack],[data-op-cabinet],[data-op-line],[data-item-id],#toggleLocationEditMenu,#stockInNewItem,#wmOpnameNewToggle,#wmOpnameCancelCreate,#wmMobileCatalogToggle,#wmMobileTransferToggle,#wmMobileCopotanToggle,#wmMobileAdminToggle,#wmCatalogMenuToggle,#wmTransferMenuToggle,#wmLogoutButton");
+  const mayNavigate=control?.matches("[data-view],[data-goto],[data-tx-mode],[data-recv-tab],[data-copotan-tab],[data-service-tab],[data-prepare-restock],#shipRestockCancel,[data-open],[data-close],[data-edititem],[data-edit-warehouse],[data-edit-cabinet],[data-edit-rack],[data-cabinet-group],[data-location-rack],[data-op-cabinet],[data-op-line],[data-item-id],#toggleLocationEditMenu,#stockInNewItem,#wmOpnameNewToggle,#wmOpnameCancelCreate,#wmMobileCatalogToggle,#wmMobileTransferToggle,#wmMobileCopotanToggle,#wmMobileAdminToggle,#wmCatalogMenuToggle,#wmTransferMenuToggle,#wmLogoutButton");
   if(control&&!mayNavigate&&(!target||!wmVisualAccess.armed)){
     event.preventDefault();event.stopImmediatePropagation();return;
   }
