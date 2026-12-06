@@ -3451,7 +3451,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.72";
+const WM_APP_VERSION = "1.4.10.73";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4267,7 +4267,7 @@ document.addEventListener("click",event=>{
   }
   if(!wmVisualAccess)return;
   const control=event.target.closest("button,a,input[type=submit]");
-  const mayNavigate=control?.matches("[data-view],[data-goto],[data-tx-mode],[data-recv-tab],[data-open],[data-close],[data-edititem],[data-edit-warehouse],[data-edit-cabinet],[data-edit-rack],[data-cabinet-group],[data-location-rack],[data-op-cabinet],[data-op-line],[data-item-id],#toggleLocationEditMenu,#wmOpnameNewToggle,#wmOpnameCancelCreate,#wmMobileCatalogToggle,#wmMobileTransferToggle,#wmMobileCopotanToggle,#wmMobileAdminToggle,#wmCatalogMenuToggle,#wmTransferMenuToggle,#wmLogoutButton");
+  const mayNavigate=control?.matches("[data-view],[data-goto],[data-tx-mode],[data-recv-tab],[data-copotan-tab],[data-service-tab],[data-open],[data-close],[data-edititem],[data-edit-warehouse],[data-edit-cabinet],[data-edit-rack],[data-cabinet-group],[data-location-rack],[data-op-cabinet],[data-op-line],[data-item-id],#toggleLocationEditMenu,#stockInNewItem,#wmOpnameNewToggle,#wmOpnameCancelCreate,#wmMobileCatalogToggle,#wmMobileTransferToggle,#wmMobileCopotanToggle,#wmMobileAdminToggle,#wmCatalogMenuToggle,#wmTransferMenuToggle,#wmLogoutButton");
   if(control&&!mayNavigate&&(!target||!wmVisualAccess.armed)){
     event.preventDefault();event.stopImmediatePropagation();return;
   }
@@ -6954,7 +6954,7 @@ forgotForm.addEventListener("submit", async (event) => {
 .wm-visual-access-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .wm-visual-access-controls select{flex:1 1 180px;width:auto;min-width:0}
 .wm-visual-access-open main{padding-bottom:170px}
-@media(max-width:960px){.wm-visual-access-bar{bottom:calc(72px + env(safe-area-inset-bottom))}.wm-visual-access-open main{padding-bottom:250px}}
+@media(max-width:960px){.wm-visual-access-bar{bottom:calc(72px + env(safe-area-inset-bottom))}.wm-visual-access-open .mobile-nav:has([aria-expanded="true"]){z-index:12001}.wm-visual-access-open main{padding-bottom:250px}}
 .wm-audit-filter{display:block;max-width:22rem;margin:0 0 10px}
 .wm-audit-scroll,#locationGrid,#wmAdminPermissionGrid,#wmOpnameCabinetList,#stockMinimumRequests,#shipItems,#shipNotifications,#shipRestockRequests,#recvResolutionList,#recvItems,.tx-draft-list{max-height:min(52vh,440px);max-height:min(52dvh,440px);overflow:auto;min-width:0;min-height:0}
 .wm-audit-scroll thead th{position:sticky;top:0;z-index:1;background:#fff}
