@@ -2525,7 +2525,7 @@ async function compressImageForStorage(file){
  if(bytes>60*1024)throw new Error('Foto tidak dapat dikompres hingga batas 60 KB tanpa terlalu menurunkan kualitas');
  return data;
 }
-itemForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission(editingItemId?'inventory.item.edit':wmItemFormAction))return;if(itemSubmitBtn.dataset.busy==='1')return;itemSubmitBtn.dataset.busy='1';itemSubmitBtn.disabled=true;const originalSubmitText=itemSubmitBtn.textContent;itemSubmitBtn.textContent='Menyimpan…';try{const name=itemName.value.trim(),code=itemCode.value.trim().toUpperCase(),activeLocation=itemLocation.value;if(!code){showToast('Kode barang wajib diisi secara manual.');itemCode.focus();return}if(codeIsUsed(code,editingItemId)){showToast('Kode barang sudah digunakan. Masukkan kode lain.');itemCode.focus();return}if(!activeLocation){showToast('Pilih lokasi penyimpanan.');return}const qty=!editingItemId&&!window.wmCanUsePermissionField(wmItemFormAction,"stockQty")?0:Math.max(0,Number(itemQty.value)||0),unit=itemUnit.value;let photo=editingItemId?itemById(editingItemId)?.photo||'':'';const f=itemPhoto.files[0];if(f){try{photo=await compressImageForStorage(f)}catch(err){showToast('Foto tidak dapat diproses. Coba gunakan foto JPG atau PNG lain.');return}}
+itemForm.addEventListener('submit',async e=>{e.preventDefault();if(!window.wmRequirePermission(editingItemId?'inventory.item.edit':wmItemFormAction))return;if(!editingItemId&&wmItemFormAction==='scan.item.create'&&!window.wmRequirePermission('scan.item.create.field.save'))return;if(itemSubmitBtn.dataset.busy==='1')return;itemSubmitBtn.dataset.busy='1';itemSubmitBtn.disabled=true;const originalSubmitText=itemSubmitBtn.textContent;itemSubmitBtn.textContent='Menyimpan…';try{const name=itemName.value.trim(),code=itemCode.value.trim().toUpperCase(),activeLocation=itemLocation.value;if(!code){showToast('Kode barang wajib diisi secara manual.');itemCode.focus();return}if(codeIsUsed(code,editingItemId)){showToast('Kode barang sudah digunakan. Masukkan kode lain.');itemCode.focus();return}if(!activeLocation){showToast('Pilih lokasi penyimpanan.');return}const qty=!editingItemId&&!window.wmCanUsePermissionField(wmItemFormAction,"stockQty")?0:Math.max(0,Number(itemQty.value)||0),unit=itemUnit.value;let photo=editingItemId?itemById(editingItemId)?.photo||'':'';const f=itemPhoto.files[0];if(f){try{photo=await compressImageForStorage(f)}catch(err){showToast('Foto tidak dapat diproses. Coba gunakan foto JPG atau PNG lain.');return}}
  if(editingItemId){const item=itemById(editingItemId);if(!item)return;const source=editingSourceLocationId||activeLocation;const available=locationStock(item.id,source);if(source!==activeLocation&&qty!==available){showToast('Pindahkan seluruh stok pada rak asal agar barcode tidak terbagi.');return}if(f){/* Foto terkompresi disimpan di Master Barang Pusat agar tersedia lintas perangkat. */}const oldCode=item.code||'',oldName=item.name;item.code=code;item.name=name;item.category=itemCategory.value.trim();item.unit=unit;item.photo=photo;if(item.masterId){try{await window.wmMasterItems.update(oldCode||code,{name,category:itemCategory.value.trim(),unit,photo:photo&&String(photo).startsWith('data:image/')?photo:undefined});}catch(err){showToast(err.message||'Perubahan Master Barang Pusat gagal.');return}}wmSaveSharedCatalogItem(item);const sourceLocationId=editingSourceLocationId||activeLocation;const sourceBalance=db.balances.find(x=>x.itemId===item.id&&x.locationId===sourceLocationId);const oldQty=sourceBalance?.qty||0;if(sourceLocationId!==activeLocation){if(qty>oldQty){showToast(`Jumlah yang dipindahkan melebihi stok asal (${oldQty}).`);itemQty.focus();return;}if(qty>0){if(sourceBalance)sourceBalance.qty-=qty;const targetBalance=db.balances.find(x=>x.itemId===item.id&&x.locationId===activeLocation);if(targetBalance)targetBalance.qty+=qty;else db.balances.push({itemId:item.id,locationId:activeLocation,qty});db.transactions.push({...wmTransactionActor(),id:uid(),type:'move',itemId:item.id,qty,stockAfter:totalItemStock(item.id),from:locLabel(db.locations.find(l=>l.id===sourceLocationId)),to:locLabel(db.locations.find(l=>l.id===activeLocation)),date:new Date().toISOString(),note:'Pemindahan lokasi melalui edit barang'});}}else{const balance=sourceBalance;const delta=qty-oldQty;if(balance)balance.qty=qty;else db.balances.push({itemId:item.id,locationId:activeLocation,qty});if(delta!==0)db.transactions.push({...wmTransactionActor(),id:uid(),type:'adjust',itemId:item.id,qty:Math.abs(delta),stockAfter:totalItemStock(item.id),from:delta<0?locLabel(db.locations.find(l=>l.id===activeLocation)):'',to:delta>0?locLabel(db.locations.find(l=>l.id===activeLocation)):'',date:new Date().toISOString(),note:`Koreksi stok (${delta>0?'+':''}${delta}) saat edit barang`});}if(oldCode!==code&&item.masterId){showToast('Kode barang Master Pusat tidak boleh diubah karena menjadi identitas global.');item.code=oldCode;return}if(oldCode!==code)db.transactions.push({...wmTransactionActor(),id:uid(),type:'adjust',itemId:item.id,qty:0,stockAfter:totalItemStock(item.id),from:'',to:'',date:new Date().toISOString(),note:`Kode barang diubah dari ${oldCode||'(kosong)'} menjadi ${code}`});itemDialog.close();editingItemId=null;editingSourceLocationId=null;persist();showToast(sourceLocationId!==activeLocation?'Lokasi barang berhasil dipindahkan.':'Perubahan barang berhasil disimpan.');return;}
  const sharedId=document.getElementById('sharedCatalogPick').value;const sharedItem=sharedId?wmReadSharedCatalog().find(x=>x.id===sharedId):null;const newItemId=sharedItem?sharedItem.id:uid();if(sharedItem){photo=sharedItem.photo||'';}else if(!f){showToast('Tambahkan foto barang untuk mendaftarkan Master Barang Pusat.');return}let item;if(sharedItem){item={...sharedItem,createdAt:new Date().toISOString()};}else{try{const rackError=wmStockRackError({code},activeLocation);if(rackError){showToast(rackError);return}const master=await window.wmMasterItems.create({code,name,category:itemCategory.value.trim(),unit,locationId:activeLocation,photo:photo&&photo.startsWith('data:image/')?photo:''});if(master.status==='PENDING'){itemDialog.close();showToast('Barang berhasil diajukan ke Master Barang Pusat. Stok belum dicatat sampai disetujui Admin Utama.');return;}item={id:master.id,code:master.code,name:master.name,category:master.category||'',unit:master.unit||unit,photo:master.photo||photo,masterId:master.id,createdAt:new Date().toISOString()};}catch(err){showToast(err.message||'Pendaftaran Master Barang Pusat gagal.');return}}const rackError=wmStockRackError(item,activeLocation);if(rackError){showToast(rackError);return}if(!db.items.some(x=>x.id===item.id))db.items.push(item);if(!sharedItem)wmSaveSharedCatalogItem(item);{const b=db.balances.find(x=>x.itemId===item.id&&x.locationId===activeLocation);if(b)b.qty+=qty;else db.balances.push({itemId:item.id,locationId:activeLocation,qty})}if(qty>0)db.transactions.push({...wmTransactionActor(),id:uid(),type:'in',itemId:item.id,qty,from:'',to:locLabel(db.locations.find(l=>l.id===activeLocation)),date:new Date().toISOString(),note:'Pendataan awal'});sessionItems.add(item.id);sessionUnitCount+=qty;itemDialog.close();document.getElementById('sharedCatalogPick').value='';persist();showQr(item.id);showToast(sharedItem?'Barang katalog bersama ditambahkan ke gudang ini.':'Barang tersimpan dan masuk katalog bersama.');}catch(err){console.error(err);showToast('Gagal menyimpan perubahan. Periksa foto dan ruang penyimpanan.')}finally{itemSubmitBtn.dataset.busy='0';itemSubmitBtn.disabled=false;itemSubmitBtn.textContent=originalSubmitText}});
 let editingLocationNameTarget=null;
@@ -2573,6 +2573,7 @@ locationForm.addEventListener('submit',e=>{e.preventDefault();if(!window.wmRequi
 scanLocation.addEventListener('change',()=>{const l=db.locations.find(x=>x.id===scanLocation.value);activeLocationLabel.textContent=l?locLabel(l):'Belum ada lokasi dipilih';sessionItems.clear();sessionUnitCount=0;renderSession()});
 function renderSession(){scanCount.textContent=sessionItems.size;document.getElementById('sessionUnits').textContent=`${sessionUnitCount} unit`;const current=scanLocation.value;const list=db.items.filter(i=>sessionItems.has(i.id));scanSessionList.innerHTML=list.map(i=>`<div class="scan-result"><span class="scan-result-icon">▤</span><span><b>${esc(i.name)}</b><small>${esc(i.code)}</small></span><strong>${locationStock(i.id,current)} ${esc(i.unit||'pcs')}</strong></div>`).join('')||'<div class="mini-empty">Barang yang didaftarkan pada rak ini akan tampil di sini.</div>'}
 manualScanBtn.addEventListener('click',()=>{
+ if(!window.wmRequirePermission("scan.item.create"))return;
  if(!db.locations.length){showToast('Lokasi belum dibuat. Tambahkan gudang, lemari, dan rak terlebih dahulu.');showView('locations');setTimeout(openLocationDialog,120);return}
  if(!scanLocation.value){scanLocation.value=db.locations[0].id;activeLocationLabel.textContent=locLabel(db.locations[0]);}
  openItemDialog();
@@ -3451,7 +3452,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.76";
+const WM_APP_VERSION = "1.4.10.77";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3520,7 +3521,7 @@ const wmPageControls = {
     ["stopScan","Tutup kamera lintas gudang","#crossStockStopCamera",true]
   ],
   scan: [
-    ["location","Pilih lokasi scan","#scanLocation"],["openManual","Buka pilihan input barcode","#manualScanBtn",true],
+    ["location","Pilih lokasi scan","#scanLocation"],
     ["barcode","Ketik barcode","#manualBarcodeInput"],["finish","Tombol selesai scan","#finishScanBtn"]
   ],
   transactions: [
@@ -3596,7 +3597,7 @@ const WM_PERMISSION_MODULES = [
   {id:"inventory",label:"Barang & Lokasi · Inventaris",view:"inventory",actions:[["view","Lihat daftar barang",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Edit barang",WM_PERMISSION_FIELDS],["item.delete","Hapus barang",[]],["item.view","Lihat foto, barcode & detail barang",[]],["catalog.select","Pilih dari katalog bersama",[]]]},
   {id:"stockMinimum",label:"Stok Minimum",view:"dashboard",actions:[["view","Lihat peringatan stok minimum",[]],["request","Ajukan penambahan stok",[]],["manage","Kelola permintaan gudang sendiri (Admin Gudang)",[]],["configure","Atur Batas Minimum",[]]]},
   {id:"crossStock",label:"Cek stok antar-gudang",view:"crossStock",actions:[["view","Lihat stok gudang lain",[]],["item.view","View foto dan barcode antar-gudang",[]],["filter","Cari dan filter gudang/barang",[]],["scan","Scan barcode barang",[]],["export","Ekspor stok lintas gudang",[]]]},
-  {id:"scan",label:"Scan Inventaris",view:"scan",actions:[["view","Buka pemindai inventaris",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Ubah data barang",WM_PERMISSION_FIELDS],["scan.camera","Aktifkan kamera dan scan kode",[]],["scan.upload","Unggah foto barcode",[]],["item.search","Cari kode / barcode",[]],["item.view","Lihat foto, barcode & detail",[]]]},
+  {id:"scan",label:"Scan Inventaris",view:"scan",actions:[["view","Buka pemindai inventaris",[]],["item.create","Daftarkan barang baru",[...WM_PERMISSION_FIELDS,["save","Simpan & buat QR"]]],["item.edit","Ubah data barang",WM_PERMISSION_FIELDS],["scan.camera","Aktifkan kamera dan scan kode",[]],["scan.upload","Unggah foto barcode",[]],["item.search","Cari kode / barcode",[]],["item.view","Lihat foto, barcode & detail",[]]]},
   {id:"locations",label:"Lokasi gudang",view:"locations",actions:[["view","Lihat lokasi gudang",[]],["location.create","Tambah gudang / lemari / rak",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.edit","Ubah lokasi",[["warehouse","Gudang"],["cabinet","Lemari"],["rack","Rak"]]],["location.delete","Hapus lokasi",[]],["stock.view","Lihat stok per lokasi",[]]]},
   {id:"transactions",label:"Transaksi stok",view:"transactions",actions:[["view","Lihat transaksi stok",[]],["in.create","Catat barang masuk",[...WM_PERMISSION_FIELDS,["document","Nomor dokumen"],["source","Asal barang"],["note","Catatan sumber"]]], ["out.create","Catat barang keluar",[...WM_PERMISSION_FIELDS,["document","Nomor dokumen"],["department","Departemen pengguna"],["note","Keperluan dan catatan"]]], ["move.create","Pindah lokasi",[...WM_PERMISSION_FIELDS,["note","Catatan pindah lokasi"]]], ["item.search","Cari kode / nama barang",[]],["item.scan","Scan barcode / QR",[]],["item.view","Lihat foto, barcode & detail",[]],["edit","Ubah transaksi",[]],["delete","Hapus transaksi",[]],["export","Ekspor transaksi",[]]]},
   {id:"shipping",label:"Pengiriman Barang",view:"shipping",actions:[["view","Lihat pengiriman",[]],["create","Buat pengiriman",[["destination","Gudang tujuan"],["reference","Nomor referensi"],["items","Daftar barang"],["qty","Jumlah kirim"],["photo","Foto barang"]]],["edit","Ubah pengiriman",[]],["cancel","Batalkan pengiriman",[]],["dispatch","Kirim / konfirmasi keluar",[]],["shortage","Buat pengiriman susulan",[]],["resolve","Ajukan penyelesaian selisih",[]]]},
@@ -3619,6 +3620,7 @@ const WM_ADMIN_PERMISSION_CATALOG = WM_PERMISSION_MODULES.flatMap(module=>[
 ]);
 // Retain permission IDs used by previously saved groups so they remain editable.
 WM_ADMIN_PERMISSION_CATALOG.push(
+  {id:"scan.control.openManual",label:"Daftarkan barang dari Scan (izin lama)",detail:"Kompatibilitas izin grup lama",module:"scan",kind:"legacy",view:"scan"},
   {id:"inventory.delete",label:"Hapus barang (izin lama)",detail:"Kompatibilitas izin grup lama",module:"inventory",kind:"legacy",view:"inventory"},
   {id:"locations.delete",label:"Hapus lokasi (izin lama)",detail:"Kompatibilitas izin grup lama",module:"locations",kind:"legacy",view:"locations"},
   {id:"backup.export",label:"Cadangkan data (izin lama)",detail:"Kompatibilitas izin grup lama",module:"reports",kind:"legacy",view:"reports"}
@@ -3729,6 +3731,7 @@ function wmWatchAccessContext(uid,departmentId,groupId,departmentName,groupStatu
 }
 const wmPermissionAliases={"inventory.item.delete":"inventory.delete","inventory.delete":"inventory.item.delete","locations.location.delete":"locations.delete","locations.delete":"locations.location.delete","backup.export":"reports.backup.export","reports.backup.export":"backup.export"};
 const wmPermissionDefaultViews={
+  "scan.item.create.field.save":"scan.item.create",
   "dashboard.stat.items":"dashboard.view","dashboard.stat.units":"dashboard.view",
   "dashboard.stat.locations":"dashboard.view","dashboard.stat.activity":"dashboard.view",
   "dashboard.recent":"dashboard.view","dashboard.recent.media":"dashboard.recent",
@@ -3749,6 +3752,7 @@ const wmPermissionDefaultViews={
 function wmPermissionDenied(grants,id){
   const moduleId=id.split(".")[0];
   if(grants.includes("!"+moduleId+".view"))return true;
+  if((id==="scan.item.create"||id.startsWith("scan.item.create.field."))&&grants.includes("!scan.control.openManual"))return true;
   for(const candidate of [id,wmPermissionAliases[id],wmPermissionDefaultViews[id]]){
     if(!candidate)continue;
     const parts=candidate.split(".");
@@ -4131,7 +4135,7 @@ const wmPermissionPreviewTargets={
   "stockMinimum.manage":"#stockMinimumInbox",
   "crossStock.filter":"#crossStockSearch,#crossStockWarehouse", "crossStock.scan":"#crossStockScanButton",
   "scan.scan.camera":"#cameraBtn", "scan.scan.upload":"#barcodeEntryBtn,#barcodeImageInput",
-  "scan.item.search":"#manualBarcodeLookupBtn", "scan.item.create":"#scan [data-open=item]",
+  "scan.item.search":"#manualBarcodeLookupBtn", "scan.item.create":"#manualScanBtn",
   "scan.item.view":"#barcodeLookupResult",
   "locations.location.edit":"#toggleLocationEditMenu",
   "locations.delete":"#locationGrid [data-delete-rack-location]",
@@ -4218,7 +4222,7 @@ function wmVisualAccessScope(item,view){
 function wmVisualAccessSelector(item){
   const [action,field]=item.id.split(".field.");
   if(wmPageControlCatalog[item.id])return wmPageControlCatalog[item.id].selector;
-  if(field)return wmVisualAccessItemForms.has(action)?wmPreviewItemFields[field]:wmPermissionPreviewFields[action]?.[field];
+  if(field)return wmVisualAccessItemForms.has(action)?(action==="scan.item.create"&&field==="save"?"#itemSubmitBtn":wmPreviewItemFields[field]):wmPermissionPreviewFields[action]?.[field];
   if(item.kind==="module")return null;
   if(wmPermissionPreviewTargets[action])return wmPermissionPreviewTargets[action];
   if(action===item.module+".view")return ".page-heading h1";
@@ -4332,6 +4336,7 @@ function wmVisualAccessToggle(id,group=null){
     else{
       const input=inputs.find(entry=>entry.value===item.id);
       if(input)input.checked=true;
+      if(item.id==="scan.item.create")wmAdminPermissionDenials=wmAdminPermissionDenials.filter(entry=>entry!=="!scan.control.openManual");
     }
   }
   if(!group&&Array.from(wmVisualAccess.select.options).some(option=>option.value===id))wmVisualAccess.select.value=id;
@@ -4397,7 +4402,7 @@ document.addEventListener("click",event=>{
   }
   if(!wmVisualAccess)return;
   const control=event.target.closest("button,a,summary,input[type=submit]");
-  const mayNavigate=control?.matches("[data-view],[data-goto],[data-tx-mode],[data-recv-tab],[data-copotan-tab],[data-service-tab],[data-prepare-restock],#shipRestockCancel,[data-open],[data-close],[data-edititem],[data-edit-warehouse],[data-edit-cabinet],[data-edit-rack],[data-cabinet-group],[data-location-rack],[data-op-cabinet],[data-op-line],[data-op-view],[data-op-recheck],#wmOpnameWork details > summary,[data-showqr],[data-recent-view],[data-cross-view],[data-report-view],[data-transaction-view],.tx-item-view,.ship-item-view,[data-shortage-send],#shipConfirmCancel,[data-item-id],#toggleLocationEditMenu,#stockInNewItem,#wmOpnameNewToggle,#wmOpnameCancelCreate,#wmMobileCatalogToggle,#wmMobileTransferToggle,#wmMobileCopotanToggle,#wmMobileAdminToggle,#wmCatalogMenuToggle,#wmTransferMenuToggle,#wmLogoutButton");
+  const mayNavigate=control?.matches("[data-view],[data-goto],[data-tx-mode],[data-recv-tab],[data-copotan-tab],[data-service-tab],[data-prepare-restock],#shipRestockCancel,[data-open],[data-close],[data-edititem],[data-edit-warehouse],[data-edit-cabinet],[data-edit-rack],[data-cabinet-group],[data-location-rack],#manualScanBtn,[data-op-cabinet],[data-op-line],[data-op-view],[data-op-recheck],#wmOpnameWork details > summary,[data-showqr],[data-recent-view],[data-cross-view],[data-report-view],[data-transaction-view],.tx-item-view,.ship-item-view,[data-shortage-send],#shipConfirmCancel,[data-item-id],#toggleLocationEditMenu,#stockInNewItem,#wmOpnameNewToggle,#wmOpnameCancelCreate,#wmMobileCatalogToggle,#wmMobileTransferToggle,#wmMobileCopotanToggle,#wmMobileAdminToggle,#wmCatalogMenuToggle,#wmTransferMenuToggle,#wmLogoutButton");
   const navigationControl=control&&wmVisualTargets.get(target)?.some(item=>wmPageControlCatalog[item.id]?.navigate);
   if(control&&!mayNavigate&&!navigationControl&&(!target||!wmVisualAccess.armed)){
     event.preventDefault();event.stopImmediatePropagation();return;
