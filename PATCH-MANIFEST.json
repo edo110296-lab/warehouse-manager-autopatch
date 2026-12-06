@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.75",
-  "to_version": "1.4.10.76",
+  "from_version": "1.4.10.76",
+  "to_version": "1.4.10.77",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Izin terperinci lintas modul, dialog barang dan tahap Stock Opname.",
+  "patch_scope": "Akses Daftarkan barang dan tombol simpan dari Scan Inventaris.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "c6bb69ea4df777d900d2a2651551f35cf0b44c420385edee10d8df67df1a3994",
-    "public/sw.js": "b50dc4660d0de10341aa29c82680ab4f913a94da31a053dcf01538d65051ebb8"
+    "public/index.html": "8877be6b6c8ce410fe7e9916cf38ed86aecaf28eb9df86b111d02ea390aa832a",
+    "public/sw.js": "7bc26f355f89a8bb7ef11c170f40805e52778840ead1096a28029d6ec1acfeaf"
   },
   "release_sha256": {
-    "public/index.html": "c6bb69ea4df777d900d2a2651551f35cf0b44c420385edee10d8df67df1a3994",
-    "public/sw.js": "b50dc4660d0de10341aa29c82680ab4f913a94da31a053dcf01538d65051ebb8"
+    "public/index.html": "8877be6b6c8ce410fe7e9916cf38ed86aecaf28eb9df86b111d02ea390aa832a",
+    "public/sw.js": "7bc26f355f89a8bb7ef11c170f40805e52778840ead1096a28029d6ec1acfeaf"
   },
   "validation_status": {
     "production": "Menunggu deploy."
