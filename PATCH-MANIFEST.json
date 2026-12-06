@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.74",
-  "to_version": "1.4.10.75",
+  "from_version": "1.4.10.75",
+  "to_version": "1.4.10.76",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Tombol View pada draf pengiriman memakai izin Foto barang di modul Pengiriman Barang.",
+  "patch_scope": "Izin terperinci lintas modul, dialog barang dan tahap Stock Opname.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "d15cb18505c77c572ce65e940fd373df4b5099b66733636d31af65f8bd38f3b7",
-    "public/sw.js": "c28c5e9ae38bb57e9edcdb5d90da708ddc492211a28b45c37640726a2139b501"
+    "public/index.html": "c6bb69ea4df777d900d2a2651551f35cf0b44c420385edee10d8df67df1a3994",
+    "public/sw.js": "b50dc4660d0de10341aa29c82680ab4f913a94da31a053dcf01538d65051ebb8"
   },
   "release_sha256": {
-    "public/index.html": "d15cb18505c77c572ce65e940fd373df4b5099b66733636d31af65f8bd38f3b7",
-    "public/sw.js": "c28c5e9ae38bb57e9edcdb5d90da708ddc492211a28b45c37640726a2139b501"
+    "public/index.html": "c6bb69ea4df777d900d2a2651551f35cf0b44c420385edee10d8df67df1a3994",
+    "public/sw.js": "b50dc4660d0de10341aa29c82680ab4f913a94da31a053dcf01538d65051ebb8"
   },
   "validation_status": {
     "production": "Menunggu deploy."
