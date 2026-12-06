@@ -3456,7 +3456,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.78";
+const WM_APP_VERSION = "1.4.10.80";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -7146,6 +7146,24 @@ forgotForm.addEventListener("submit", async (event) => {
 .cross-stock-camera button{margin-top:8px}
 .cross-stock-camera p{margin:7px 0 0;font-size:11px}
 @media(max-width:600px){.transaction-mode-nav{top:60px;gap:5px;padding:6px}.transaction-mode-nav button{min-height:42px;padding:7px 4px;font-size:10px}.tx-draft-actions{flex-direction:column;align-items:stretch}.tx-draft-actions button{width:100%}.cross-stock-search-tools{grid-template-columns:minmax(0,1fr) auto}.cross-stock-search-tools #crossStockCount{grid-column:1/-1;justify-self:end}.cross-stock-search-tools #crossStockScanButton{font-size:10px;padding:8px 9px}}
+</style>
+<style id="wm-desktop-sidebar-footer">
+@media (min-width: 961px) {
+  .app-shell > .sidebar {
+    align-self: flex-start;
+    position: sticky;
+    top: 72px;
+    min-height: calc(100vh - 72px);
+    min-height: calc(100dvh - 72px);
+    overflow: visible;
+  }
+  .app-shell > .sidebar > * { flex-shrink: 0; }
+  .app-shell > .sidebar > .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  .sidebar-bottom .version { margin-top: 8px; }
+}
 </style>
 </body>
 </html>
