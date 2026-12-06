@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.78",
-  "to_version": "1.4.10.80",
+  "from_version": "1.4.10.80",
+  "to_version": "1.4.10.81",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Posisi Mode perangkat dan versi di bagian bawah sidebar desktop.",
+  "patch_scope": "Pengecekan Firebase berkala untuk Admin Utama dengan penundaan saat aktivitas gudang berjalan.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "f084d61fb2356092bc6618d6871c782127e50094014a302591c60ea3cf674625",
-    "public/sw.js": "e71f207441d8480eca629030534a54ac076c717c787b1666139a6efeefc46a88"
+    "public/index.html": "41af32a6262d4be03f53cfcf02c919714734efc96ddd1f99b21c12de3ba2d449",
+    "public/sw.js": "c6f0d37a159d6b3d9ae1c77a1e826c1a473f42eec232ef993d2ae2cf440b2fe2"
   },
   "release_sha256": {
-    "public/index.html": "f084d61fb2356092bc6618d6871c782127e50094014a302591c60ea3cf674625",
-    "public/sw.js": "e71f207441d8480eca629030534a54ac076c717c787b1666139a6efeefc46a88"
+    "public/index.html": "41af32a6262d4be03f53cfcf02c919714734efc96ddd1f99b21c12de3ba2d449",
+    "public/sw.js": "c6f0d37a159d6b3d9ae1c77a1e826c1a473f42eec232ef993d2ae2cf440b2fe2"
   },
   "validation_status": {
     "production": "Menunggu deploy."
