@@ -20,11 +20,11 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "905e615c2f4a6d1f91666a2ade733d2b0b287f1a5ef62fab07f25711a87ff863",
+    "public/index.html": "41767dadb98005adfce2d215399ec995961632e8c27e2faa88d37b9920b524ed",
     "public/sw.js": "993ee28361f0cd628ec5df064b8637fc5584a3f5fb506d598c710d758da3fd3c"
   },
   "release_sha256": {
-    "public/index.html": "905e615c2f4a6d1f91666a2ade733d2b0b287f1a5ef62fab07f25711a87ff863",
+    "public/index.html": "41767dadb98005adfce2d215399ec995961632e8c27e2faa88d37b9920b524ed",
     "public/sw.js": "993ee28361f0cd628ec5df064b8637fc5584a3f5fb506d598c710d758da3fd3c"
   },
   "validation_status": {
