@@ -729,7 +729,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <form id="wmRegisterForm" novalidate>
         <div class="wm-auth-grid">
           <div class="wm-auth-field full"><label for="wmRegName">Nama Lengkap</label><input id="wmRegName" autocomplete="name" placeholder="Masukkan nama lengkap"></div>
-          <div class="wm-auth-field"><label for="wmRegNik">NIK Karyawan</label><input id="wmRegNik" inputmode="numeric" placeholder="Nomor induk karyawan"></div>
+          <div class="wm-auth-field"><label for="wmRegNik">NIK Karyawan</label><input id="wmRegNik" type="text" inputmode="text" maxlength="30" autocapitalize="characters" spellcheck="false" placeholder="Nomor induk karyawan"></div>
           <div class="wm-auth-field"><label for="wmRegDepartment">Departemen Gudang</label><select id="wmRegDepartment" disabled><option value="">Belum ada departemen tersedia</option></select></div>
           <div class="wm-auth-field full"><label for="wmRegEmail">Email</label><input id="wmRegEmail" type="email" autocomplete="email" placeholder="nama@email.com"></div>
           <div class="wm-auth-field"><label for="wmRegPassword">Password</label><input id="wmRegPassword" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter"></div>
@@ -3451,7 +3451,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.71";
+const WM_APP_VERSION = "1.4.10.72";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -5739,8 +5739,8 @@ registerForm.addEventListener("submit", async event => {
 
   if (!fullName || !nik || !departmentId || !email || !password || !passwordConfirm)
     return setRegisterMessage("Semua kolom wajib diisi.",true);
-  if (!/^\d{4,30}$/.test(nik))
-    return setRegisterMessage("NIK harus berupa angka dengan panjang minimal 4 digit.",true);
+  if (!/^[A-Za-z0-9]{4,30}$/.test(nik))
+    return setRegisterMessage("NIK harus berisi 4–30 karakter berupa huruf dan/atau angka.",true);
   if (!wmCheckPassword(true))
     return setRegisterMessage("Password belum memenuhi semua persyaratan. Periksa tanda silang pada daftar persyaratan.",true);
   if (password !== passwordConfirm)
