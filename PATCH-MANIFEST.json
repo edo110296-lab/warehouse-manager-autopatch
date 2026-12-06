@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.77",
-  "to_version": "1.4.10.78",
+  "from_version": "1.4.10.78",
+  "to_version": "1.4.10.79",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Izin stok rak, Edit dan QR lokasi, serta hasil pencarian Scan Inventaris.",
+  "patch_scope": "Tampilan PC untuk login, navigasi modul, Beranda, dan ruang kerja setinggi layar.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "0fc513516dfae14c97968a9d5b0c0b26d34635523f8415e4041bdf247a39a310",
-    "public/sw.js": "267abf556b57e2002ff7ce76f82632c4fd8b1762b6f8a5b876085738762cac63"
+    "public/index.html": "905e615c2f4a6d1f91666a2ade733d2b0b287f1a5ef62fab07f25711a87ff863",
+    "public/sw.js": "993ee28361f0cd628ec5df064b8637fc5584a3f5fb506d598c710d758da3fd3c"
   },
   "release_sha256": {
-    "public/index.html": "0fc513516dfae14c97968a9d5b0c0b26d34635523f8415e4041bdf247a39a310",
-    "public/sw.js": "267abf556b57e2002ff7ce76f82632c4fd8b1762b6f8a5b876085738762cac63"
+    "public/index.html": "905e615c2f4a6d1f91666a2ade733d2b0b287f1a5ef62fab07f25711a87ff863",
+    "public/sw.js": "993ee28361f0cd628ec5df064b8637fc5584a3f5fb506d598c710d758da3fd3c"
   },
   "validation_status": {
     "production": "Menunggu deploy."
