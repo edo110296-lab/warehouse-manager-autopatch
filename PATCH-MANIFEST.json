@@ -7,15 +7,16 @@
     "public/sw.js"
   ],
   "release_sha256": {
-    "public/index.html": "6c3fff6086fa56cc212aa53c1eb86c604e4e55f013af426b2e3b4da71f642d43",
-    "public/sw.js": "52949ac181fc8d4f75616b96ceaab0d2aaa0afd403869918a9e081018f363765"
+    "public/index.html": "005bfe66bd294cb7537b45407836c5a4a7d1ba595874e41192dd2d2edb371ce4",
+    "public/sw.js": "f8b5dcc688dcc27118f612fd07c0dfb9a4fe036b94bc03769a6781cf37d37375"
   },
   "android": {
-    "path": "public/downloads/warehouse-manager-v1.4.10.85.apk",
-    "sha256": "50eb04902bb142c8dd443fa1365399316509ba1c446f3f4013926a7e07a8e259",
+    "sha256": "d1353cf0b4fe67a3f26fd0ca8881d2dbd3d6f6edb0cdcef9f4aca1b91b02ff80",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.85/warehouse-manager-v1.4.10.85.apk"
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.86/warehouse-manager-v1.4.10.86.apk",
+    "filename": "warehouse-manager-v1.4.10.86.apk",
+    "version_code": 2
   },
   "patch_scope": "Pemulihan tampilan pemilihan gudang dan penghentian sesi sinkronisasi saat logout"
 }
