@@ -1,9 +1,9 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.80",
-  "to_version": "1.4.10.81",
+  "from_version": "1.4.10.81",
+  "to_version": "1.4.10.82",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Pengecekan Firebase berkala untuk Admin Utama dengan penundaan saat aktivitas gudang berjalan.",
+  "patch_scope": "Rujukan foto Master yang identik saat transaksi melampaui kapasitas dokumen stok.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
@@ -20,12 +20,12 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "41af32a6262d4be03f53cfcf02c919714734efc96ddd1f99b21c12de3ba2d449",
-    "public/sw.js": "c6f0d37a159d6b3d9ae1c77a1e826c1a473f42eec232ef993d2ae2cf440b2fe2"
+    "public/index.html": "8a3b3f818442678e46217b08c11d1dfef324b82763b2ea8e1dd74c7ca28bba3d",
+    "public/sw.js": "877b7fc32acfbb008a3064d3d2f550b2a63ef76b2760a2831a97dc5df64535a7"
   },
   "release_sha256": {
-    "public/index.html": "41af32a6262d4be03f53cfcf02c919714734efc96ddd1f99b21c12de3ba2d449",
-    "public/sw.js": "c6f0d37a159d6b3d9ae1c77a1e826c1a473f42eec232ef993d2ae2cf440b2fe2"
+    "public/index.html": "8a3b3f818442678e46217b08c11d1dfef324b82763b2ea8e1dd74c7ca28bba3d",
+    "public/sw.js": "877b7fc32acfbb008a3064d3d2f550b2a63ef76b2760a2831a97dc5df64535a7"
   },
   "validation_status": {
     "production": "Menunggu deploy."
