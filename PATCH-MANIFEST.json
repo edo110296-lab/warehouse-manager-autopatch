@@ -7,13 +7,14 @@
     "public/sw.js"
   ],
   "release_sha256": {
-    "public/index.html": "cb5e3fbf98b72089c9a7927c7f6757c906728e68cb5b5ca07f5c58625daf47ab",
+    "public/index.html": "1de05f767b7b99ce5eaf233b5d098c09dc11c44f3dbb14b672ec1b8b3052e005",
     "public/sw.js": "f73b4cc0312b9fd24d2ac7e301e4ae4fa31fcddbea8326d7ab2cef7f7fa5dfd9"
   },
   "android": {
     "path": "public/downloads/warehouse-manager-v1.4.10.85.apk",
     "sha256": "50eb04902bb142c8dd443fa1365399316509ba1c446f3f4013926a7e07a8e259",
     "application_id": "id.warehousemanager.app",
-    "min_android": "8.0"
+    "min_android": "8.0",
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.85/warehouse-manager-v1.4.10.85.apk"
   }
 }

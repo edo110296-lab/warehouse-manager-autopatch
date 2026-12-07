@@ -4,7 +4,8 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "**/*.apk"
     ],
     "cleanUrls": false,
     "trailingSlash": false,
@@ -24,23 +25,6 @@
           {
             "key": "Content-Type",
             "value": "application/manifest+json"
-          }
-        ]
-      },
-      {
-        "source": "/downloads/*.apk",
-        "headers": [
-          {
-            "key": "Content-Type",
-            "value": "application/vnd.android.package-archive"
-          },
-          {
-            "key": "Content-Disposition",
-            "value": "attachment"
-          },
-          {
-            "key": "X-Content-Type-Options",
-            "value": "nosniff"
           }
         ]
       }
