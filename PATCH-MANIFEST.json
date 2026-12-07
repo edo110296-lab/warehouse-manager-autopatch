@@ -1,24 +1,19 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.83",
-  "to_version": "1.4.10.84",
-  "release_status": "DRAFT_REQUIRES_CONFIGURATION",
+  "from_version": "1.4.10.84",
+  "to_version": "1.4.10.85",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
-  "support_files": [
-    ".github/workflows/firebase-hosting-production.yml",
-    ".github/workflows/firestore-backup.yml",
-    "tools/firestore_snapshot.py",
-    "tools/prepare_maintenance_rules.py"
-  ],
   "release_sha256": {
-    "public/index.html": "cb19f9492244b8d8e89e0b418b84a0ff09ad626725bd4443ce0ba9e0652a415d",
-    "public/sw.js": "1795bbd0737194802dce95c12af062a20f2cfab0c31b2caa9a596a6cadbd1621",
-    ".github/workflows/firebase-hosting-production.yml": "f957abd0548f6c565a714923d94faef1ade81fd7cc3b4a3288a3530037e1258c",
-    ".github/workflows/firestore-backup.yml": "b9d027af2db4206b55dda7b6a8b27e4fbc427d46b3ae49fb0530cc6c24e23d92",
-    "tools/firestore_snapshot.py": "fd2dae4e67b92f37dd4cfa87062961bb4c0afbd8ce0deded95c3de0f3ebdc4b7",
-    "tools/prepare_maintenance_rules.py": "898a9e78af5d92ee03ef191c2fb0c751ace54a0e4cc95143f49ffa75ce8c1ef6"
+    "public/index.html": "cb5e3fbf98b72089c9a7927c7f6757c906728e68cb5b5ca07f5c58625daf47ab",
+    "public/sw.js": "f73b4cc0312b9fd24d2ac7e301e4ae4fa31fcddbea8326d7ab2cef7f7fa5dfd9"
+  },
+  "android": {
+    "path": "public/downloads/warehouse-manager-v1.4.10.85.apk",
+    "sha256": "50eb04902bb142c8dd443fa1365399316509ba1c446f3f4013926a7e07a8e259",
+    "application_id": "id.warehousemanager.app",
+    "min_android": "8.0"
   }
 }
