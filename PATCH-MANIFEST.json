@@ -1,14 +1,14 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.84",
-  "to_version": "1.4.10.85",
+  "from_version": "1.4.10.85",
+  "to_version": "1.4.10.86",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "release_sha256": {
-    "public/index.html": "1de05f767b7b99ce5eaf233b5d098c09dc11c44f3dbb14b672ec1b8b3052e005",
-    "public/sw.js": "f73b4cc0312b9fd24d2ac7e301e4ae4fa31fcddbea8326d7ab2cef7f7fa5dfd9"
+    "public/index.html": "6c3fff6086fa56cc212aa53c1eb86c604e4e55f013af426b2e3b4da71f642d43",
+    "public/sw.js": "52949ac181fc8d4f75616b96ceaab0d2aaa0afd403869918a9e081018f363765"
   },
   "android": {
     "path": "public/downloads/warehouse-manager-v1.4.10.85.apk",
@@ -16,5 +16,6 @@
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
     "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.85/warehouse-manager-v1.4.10.85.apk"
-  }
+  },
+  "patch_scope": "Pemulihan tampilan pemilihan gudang dan penghentian sesi sinkronisasi saat logout"
 }
