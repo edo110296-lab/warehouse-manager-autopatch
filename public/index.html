@@ -3458,7 +3458,9 @@ wmRenderWarehouseChoices();
   }
   document.querySelectorAll('[data-auth-view]').forEach(btn=>btn.addEventListener('click',()=>showAuthView(btn.dataset.authView)));
   document.getElementById('wmOpenOfflinePreview').addEventListener('click',()=>{
-    authGate.style.display='none';offlineGate.classList.add('active');
+    offlineGate.style.removeProperty('display');
+    offlineGate.classList.add('active');
+    authGate.style.display='none';
   });
   document.getElementById('wmBackToLogin').addEventListener('click',()=>{
     offlineGate.classList.remove('active');authGate.style.display='flex';showAuthView('login');
@@ -3494,7 +3496,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.85";
+const WM_APP_VERSION = "1.4.10.86";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4742,7 +4744,8 @@ async function wmStartCloudSync(departmentId){
   if(!departmentId)throw new Error("ID gudang tidak tersedia untuk sinkronisasi.");
   if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();
   const ref=doc(firestore,"departments",departmentId,"cloudState","current");
-  wmCloudSyncState={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false,remote:null,savingStock:false};
+  const session={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false,remote:null,savingStock:false,timer:null,unsubscribe:null};
+  wmCloudSyncState=session;
   wmRenderCloudMode();
   const stockViewRef=doc(firestore,"departments",departmentId,"stockView","current");
   const writerId=wmCloudSyncState.writerId;
@@ -4761,13 +4764,13 @@ async function wmStartCloudSync(departmentId){
     }
     return {inventory,version};
   });
-  const remote=initial.inventory;
-  wmCloudSyncState.baseVersion=initial.version;
-  window.wmApplyCloudDb?.(remote);
-  wmCloudSyncState.active=true;
+  if(wmCloudSyncState!==session)return;
+  session.baseVersion=initial.version;
+  window.wmApplyCloudDb?.(initial.inventory);
+  session.active=true;
   wmStartTransferListener(departmentId);
-  wmCloudSyncState.unsubscribe=onSnapshot(ref,snap=>{
-    if(!snap.exists())return;
+  session.unsubscribe=onSnapshot(ref,snap=>{
+    if(wmCloudSyncState!==session||!snap.exists())return;
     const data=snap.data(),version=Number(data.version||0);
     if(data.writerId===wmCloudSyncState.writerId){wmCloudSyncState.baseVersion=version;return}
     if(version<=wmCloudSyncState.baseVersion)return;
@@ -4776,7 +4779,7 @@ async function wmStartCloudSync(departmentId){
       return;
     }
     wmReceiveCloudInventory(wmCloudSyncState,data);
-  },error=>{wmCloudSyncState.active=false;wmCloudStatus("Koneksi cloud terputus",true);console.error(error)});
+  },error=>{if(wmCloudSyncState!==session)return;session.active=false;wmCloudStatus("Koneksi cloud terputus",true);console.error(error)});
   wmCloudStatus("Cloud aktif · inventaris gudang tersambung");
 }
 function wmReceiveCloudInventory(state,data){
@@ -5575,7 +5578,24 @@ window.wmWatchCrossStockView=view=>{
     wmCrossStockUnsubs=[];
   }
 };
-window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;wmRenderCloudMode();clearTimeout(wmCloudSyncState.timer)}};
+window.wmCloudSync={
+ get active(){return wmCloudSyncState.active},
+ get savingStock(){return wmCloudSyncState.savingStock===true},
+ get pending(){return Boolean(wmCloudSyncState.pending||wmCloudSyncState.savingStock)},
+ start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,
+ stop(){
+  const session=wmCloudSyncState;
+  wmCloudSyncState={...session,active:false,departmentId:null,ref:null,baseVersion:0,pending:false,conflict:false,remote:null,savingStock:false,timer:null,unsubscribe:null};
+  clearTimeout(session.timer);
+  session.unsubscribe?.();
+  wmTransferUnsubs.forEach(unsubscribe=>unsubscribe());
+  wmTransferUnsubs=[];
+  wmCrossStockUnsubs.forEach(unsubscribe=>unsubscribe());
+  wmCrossStockUnsubs=[];
+  window.wmCrossStockCloudData={};
+  wmRenderCloudMode();
+ }
+};
 window.wmOpenAdminWarehouse=async function(departmentId,departmentName){
  if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession||!auth.currentUser)throw new Error("Hanya Admin Utama yang dapat membuka gudang.");if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi gudang sebelumnya selesai sebelum berpindah.");
  const fresh=await getDoc(doc(firestore,"departments",departmentId));if(!fresh.exists()||fresh.data().status!=="ACTIVE")throw new Error("Departemen tidak aktif atau sudah dihapus.");const name=String(fresh.data().name||"").trim();if(!name||name!==String(departmentName||"").trim())throw new Error("Nama departemen berubah. Muat ulang daftar gudang.");
@@ -5972,7 +5992,7 @@ function setMessage(el, text, error = true) {
 function enterAdminWorkspace() {
   // Gate pemilihan gudang dipakai sebagai langkah masuk workspace Admin,
   // bukan sebagai halaman Pratinjau Offline.
-  authGate.style.display = "none";
+  offlineGate.style.removeProperty("display");
   offlineGate.classList.add("active");
   offlineGate.setAttribute("aria-label", "Pemilihan gudang Admin");
   const back = offlineGate.querySelector(".wm-offline-back");
@@ -5999,6 +6019,7 @@ function enterAdminWorkspace() {
   const centerNav=document.getElementById("wmAdminCenterNav");if(centerNav)centerNav.style.display="flex";
   const monitor=document.getElementById("wmAdminMonitor");if(monitor)monitor.classList.remove("active");
   const card=document.querySelector("#wmOfflinePreviewGate .wm-gate-card");if(card)card.style.display="";
+  authGate.style.display = "none";
 }
 
 // Admin Utama dapat masuk ke administrasi departemen tanpa harus memilih gudang.
@@ -7096,12 +7117,18 @@ loginForm.addEventListener("submit", async (event) => {
 
 const logoutButton = document.getElementById("wmLogoutButton");
 logoutButton?.addEventListener("click", async () => {
+  if (window.wmCloudSync.pending) {
+    showToast("Tunggu penyimpanan ke Firebase selesai sebelum logout.");
+    return;
+  }
   const confirmed = window.confirm("Apakah Anda yakin ingin logout dari Warehouse Manager?");
   if (!confirmed) return;
   logoutButton.disabled = true;
   logoutButton.style.opacity = "0.65";
   try {
     await signOut(auth);
+    window.wmCloudSync.stop();
+    window.wmSetCloudDepartment(null);
     wmDepartmentAdminReady = false;
     wmEmployeeApprovalReady = false;
     window.wmEmployeeSession = null;
@@ -7113,7 +7140,7 @@ logoutButton?.addEventListener("click", async () => {
     // Kembalikan tampilan ke halaman Login tanpa menghapus data gudang lokal.
     document.getElementById("wmAppShell").style.setProperty("display", "none", "important");
     document.getElementById("wmOfflinePreviewGate").classList.remove("active");
-    document.getElementById("wmOfflinePreviewGate").style.display = "none";
+    offlineGate.style.removeProperty("display");
     document.getElementById("wmAuthGate").style.display = "flex";
     document.querySelectorAll(".wm-auth-view").forEach(view => {
       view.classList.toggle("active", view.id === "wmLoginView");
