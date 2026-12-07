@@ -215,8 +215,8 @@
 
 .wm-auth-brand .wm-login-release-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
 .wm-auth-brand .wm-login-version{margin-top:0}
-.wm-auth-brand .wm-login-apk{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:3px 9px!important;border:1px solid #1769aa!important;border-radius:999px!important;background:#fff!important;color:#1769aa!important;box-shadow:none!important;font:700 10px/1.4 'DM Sans',system-ui,sans-serif!important;cursor:not-allowed!important;opacity:.58}
-.wm-auth-brand .wm-login-apk:disabled{background:#f5f8fb!important;color:#6e8498!important;border-color:#cbd8e3!important;opacity:1}
+.wm-auth-brand .wm-login-apk{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:3px 9px!important;border:1px solid #1769aa!important;border-radius:999px!important;background:#fff!important;color:#1769aa!important;box-shadow:none!important;font:700 10px/1.4 'DM Sans',system-ui,sans-serif!important;cursor:pointer!important;text-decoration:none}
+.wm-auth-brand .wm-login-apk:hover,.wm-auth-brand .wm-login-apk:focus-visible{background:#eaf4ff!important}
 .tx-item-tools[data-tx-lookup="in"] .tx-item-preview,.tx-item-tools[data-tx-lookup="out"] .tx-item-preview{grid-template-columns:minmax(0,1fr) auto}
 .tx-item-tools[data-tx-lookup="in"] .tx-item-view,.tx-item-tools[data-tx-lookup="out"] .tx-item-view{grid-column:auto;width:auto}
 </style>
@@ -699,7 +699,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <button type="button" class="wm-login-apk" id="wmAndroidApkButton" disabled aria-disabled="true" title="File APK Android belum tersedia">Unduh APK Android</button>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="/downloads/warehouse-manager-v1.4.10.85.apk" download>Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -3494,7 +3494,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.84";
+const WM_APP_VERSION = "1.4.10.85";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
