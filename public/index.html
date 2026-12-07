@@ -776,7 +776,15 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     <div class="wm-offline-title">Pratinjau Offline</div>
     <p>Gunakan ruang kerja lokal yang tersimpan pada perangkat ini. Pratinjau offline dapat digunakan tanpa login.</p>
   </div><div class="wm-gate-card"><h1>Pilih gudang</h1><p>Pilih ruang kerja lokal yang ingin dibuka.</p><div class="wm-gate-picker"><button type="button" class="wm-gate-toggle" id="wmGateToggle" aria-expanded="false">Pilih gudang yang tersedia</button><div class="wm-gate-options" id="wmGateOptions"></div></div><div class="wm-gate-add"><b>GUDANG TIDAK ADA DI PILIHAN? TAMBAHKAN MANUAL</b><div class="wm-gate-add-row"><input id="wmGateNewName" placeholder="Contoh: GUDANG PROYEK" maxlength="50"><button type="button" id="wmGateAdd">Tambah</button></div><div id="wmGateMessage" class="wm-gate-status" role="status" aria-live="polite"></div></div><div class="wm-gate-foot">Mode pratinjau offline · Data tetap tersimpan lokal</div><div id="wmAdminMonitorLaunch" style="display:none;margin-top:14px"><button type="button" class="button button-primary" id="wmOpenAdminMonitor" style="width:100%">▦ Pantau Stok & Aktivitas Semua Gudang</button></div><div id="wmAdminDepartmentLaunch" style="display:none;margin-top:10px"><button type="button" class="button button-secondary" id="wmOpenAdminDepartments" style="width:100%">⚙ Kelola Departemen & Hak Admin</button></div></div>
-  <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table wm-audit-scroll" tabindex="0" role="region" aria-label="Ringkasan seluruh gudang"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div class="wm-monitor-section-title"><h3>Aktivitas Transaksi Terbaru</h3><button class="button button-secondary" type="button" id="wmMonitorActivityExcel">Unduh Excel</button></div><div class="wm-account-toolbar"><label>Gudang <select id="wmMonitorActivityWarehouse"></select></label><label>Dari tanggal (WIB) <input id="wmMonitorActivityFrom" type="date"></label><label>Sampai tanggal (WIB) <input id="wmMonitorActivityTo" type="date"></label><label>Jenis <select id="wmMonitorActivityType"><option value="">Semua jenis</option><option value="in">Barang masuk</option><option value="out">Barang keluar</option><option value="move">Pindah stok</option><option value="adjust">Penyesuaian</option></select></label></div><div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Daftar aktivitas transaksi"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th>STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>VIEW</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="13" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><section class="surface" style="margin-top:16px">
+  <div class="wm-admin-monitor" id="wmAdminMonitor" aria-live="polite"><div class="wm-admin-monitor-head"><div><h2>Pemantauan Seluruh Gudang</h2><p>Data cloud realtime dari gudang yang aktif</p></div><div class="wm-admin-monitor-actions"><button type="button" id="wmAdminMonitorRefresh">↻ Muat ulang</button><button type="button" class="primary" id="wmAdminMonitorBack">Pilih Gudang</button></div></div><div class="wm-admin-monitor-stats"><div class="wm-admin-monitor-stat"><small>Gudang aktif</small><b id="wmMonitorWarehouseCount">0</b></div><div class="wm-admin-monitor-stat"><small>Jenis barang terdaftar</small><b id="wmMonitorItemCount">0</b></div><div class="wm-admin-monitor-stat"><small>Total stok seluruh gudang</small><b id="wmMonitorStockCount">0</b></div></div><div class="wm-admin-monitor-table wm-audit-scroll" tabindex="0" role="region" aria-label="Ringkasan seluruh gudang"><table><thead><tr><th>GUDANG</th><th>JENIS BARANG</th><th>TOTAL STOK</th><th>TRANSAKSI TERCATAT</th><th>STATUS DATA</th></tr></thead><tbody id="wmAdminMonitorWarehouseRows"><tr><td colspan="5" class="wm-admin-monitor-empty">Tekan Pantau untuk memuat data.</td></tr></tbody></table></div><div class="wm-monitor-section-title"><h3>Aktivitas Transaksi Terbaru</h3><button class="button button-secondary" type="button" id="wmMonitorActivityExcel">Unduh Excel</button></div><div class="wm-account-toolbar"><label>Gudang <select id="wmMonitorActivityWarehouse"></select></label><details class="transaction-filter" id="wmMonitorActivityDateFilter">
+  <summary>◷ Waktu <span id="wmMonitorActivityDateSummary">Semua tanggal</span></summary>
+  <div class="transaction-filter-panel">
+    <label>Dari tanggal (WIB)<input id="wmMonitorActivityFrom" type="date"></label>
+    <label>Sampai tanggal (WIB)<input id="wmMonitorActivityTo" type="date"></label>
+    <div class="filter-actions"><button type="button" class="button button-secondary" id="wmMonitorActivityDateClear">Hapus tanggal</button><button type="button" class="button button-primary" id="wmMonitorActivityDateApply">Proses</button></div>
+    <p id="wmMonitorActivityDateError" class="field-hint" role="status" hidden></p>
+  </div>
+</details><label>Jenis <select id="wmMonitorActivityType"><option value="">Semua jenis</option><option value="in">Barang masuk</option><option value="out">Barang keluar</option><option value="move">Pindah stok</option><option value="adjust">Penyesuaian</option></select></label></div><div class="wm-admin-monitor-table wm-monitor-scroll" tabindex="0" aria-label="Daftar aktivitas transaksi"><table><thead><tr><th>WAKTU</th><th>GUDANG</th><th>JENIS</th><th>KODE BARANG</th><th>NAMA BARANG</th><th>JUMLAH</th><th>STOK SEBELUMNYA</th><th>STOK SAAT INI</th><th>LOKASI</th><th>DEPARTEMEN / ASAL</th><th>UNIT</th><th>DILAKUKAN OLEH</th><th>VIEW</th></tr></thead><tbody id="wmAdminMonitorActivityRows"><tr><td colspan="13" class="wm-admin-monitor-empty">Belum ada data transaksi.</td></tr></tbody></table></div><section class="surface" style="margin-top:16px">
   <div class="wm-monitor-section-title"><h3>Stok Minimum Admin Utama</h3><button class="button button-secondary" type="button" id="wmMonitorMinimumExcel">Unduh Excel</button></div>
   <form id="wmMonitorMinimumForm" class="wm-account-toolbar">
     <label>Gudang <select id="wmMonitorMinimumWarehouse" required></select></label>
@@ -1149,7 +1157,11 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 <section class="view" id="adminCenter">
   <div class="wm-admin-center-hero"><div><div class="eyebrow">AREA EKSKLUSIF ADMINISTRATOR</div><h1>Pusat Kendali Admin Utama</h1><p>Fondasi pengelolaan grup dan definisi hak akses. Hanya Admin Utama yang dapat membuka dan mengelola konfigurasi ini.</p></div><button class="button button-secondary" type="button" id="wmAdminCenterBack">Kembali ke ruang kerja</button></div>
   <section class="surface wm-master-approval" style="margin-bottom:16px">
-    <div class="section-heading"><div><h2>Persetujuan Master Barang Pusat</h2><p>Periksa barang baru yang diajukan karyawan atau Admin Gudang sebelum masuk katalog pusat.</p></div><button class="button button-secondary" type="button" id="wmMasterPendingRefresh">↻ Muat pengajuan</button></div>
+    <div class="section-heading"><div><h2>Persetujuan Master Barang Pusat</h2><p>Periksa barang baru yang diajukan karyawan atau Admin Gudang sebelum masuk katalog pusat.</p></div><button class="button button-secondary" type="button" id="wmMasterPendingRefresh">↻ Muat pengajuan</button></div><form id="wmMasterApprovalPolicyForm" class="wm-account-toolbar">
+  <label><input id="wmMasterApprovalRequired" type="checkbox" checked disabled> Wajibkan persetujuan Admin Utama untuk Master Barang baru</label>
+  <button class="button button-primary" id="wmMasterApprovalPolicySave" type="submit" disabled>Simpan pengaturan</button>
+  <p id="wmMasterApprovalPolicyMessage" class="field-hint" role="status"></p>
+</form>
     <div class="wm-admin-center-stat"><span class="stat-icon amber">✓</span><div><b id="wmMasterPendingCount">—</b><small>Pengajuan menunggu persetujuan</small></div></div>
     <div class="table-scroll wm-audit-scroll" style="margin-top:14px" tabindex="0" role="region" aria-label="Persetujuan Master Barang Pusat"><table><thead><tr><th>KODE</th><th>NAMA BARANG</th><th>KATEGORI</th><th>SATUAN</th><th>PENGAJU</th><th>DEPARTEMEN</th><th>DIAJUKAN</th><th>AKSI</th></tr></thead><tbody id="wmMasterPendingRows"><tr><td colspan="8" class="empty-cell">Tekan “Muat pengajuan” untuk membaca daftar pending.</td></tr></tbody></table></div>
     <p class="wm-admin-center-message" id="wmMasterPendingMessage" role="status"></p>
@@ -1508,6 +1520,10 @@ async function loadPhoto(photoRef){
 
 function uid(){return crypto.randomUUID?crypto.randomUUID():'wm-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const wmRackOrder=new Intl.Collator("id-ID",{numeric:true,sensitivity:"base"});
+function wmSortedRackLocations(){
+ return [...db.locations].sort((a,b)=>wmRackOrder.compare(a.warehouse,b.warehouse)||wmRackOrder.compare(a.cabinet,b.cabinet)||wmRackOrder.compare(a.rack,b.rack));
+}
 function locLabel(l){return l?`${l.warehouse} / ${l.cabinet} / ${l.rack}`:'—'}
 function itemById(id){return db.items.find(x=>x.id===id)}
 function totalStock(itemId){return db.balances.filter(x=>x.itemId===itemId).reduce((a,b)=>a+b.qty,0)}
@@ -1554,7 +1570,7 @@ function savedStockInSources(){try{const v=JSON.parse(localStorage.getItem('wm-s
 function saveStockInSource(value){const v=String(value||'').trim();if(!v)return;const a=savedStockInSources();if(!a.some(x=>x.toLowerCase()===v.toLowerCase())){a.unshift(v);localStorage.setItem('wm-stockin-sources',JSON.stringify(a.slice(0,100)))}}
 
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove('show'),2600)}
-function fillDedicatedStockSelects(){const itemOptions='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockInItem.innerHTML='<option value="">Pilih barang terdaftar (opsional)</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockOutItem.innerHTML=itemOptions;const locOptions='<option value="">Pilih lokasi / rak</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');stockInLocation.innerHTML=locOptions;wmFillTransactionSource(stockOutLocation,stockOutItem.value,'Pilih lokasi');stockInCodeList.innerHTML=db.items.map(i=>`<option value="${esc(i.code)}">${esc(i.name)}</option>`).join('');let notes=[];try{notes=JSON.parse(localStorage.getItem('wm-stockin-notes')||'[]')}catch(e){}stockInNotePreset.innerHTML='<option value="">Pilih catatan tersimpan (opsional)</option>'+notes.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');stockInSourceList.innerHTML=savedStockInSources().map(n=>`<option value="${esc(n)}"></option>`).join('')}
+function fillDedicatedStockSelects(){const itemOptions='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockInItem.innerHTML='<option value="">Pilih barang terdaftar (opsional)</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');stockOutItem.innerHTML=itemOptions;const locOptions='<option value="">Pilih lokasi / rak</option>'+wmSortedRackLocations().map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');stockInLocation.innerHTML=locOptions;wmFillTransactionSource(stockOutLocation,stockOutItem.value,'Pilih lokasi');stockInCodeList.innerHTML=db.items.map(i=>`<option value="${esc(i.code)}">${esc(i.name)}</option>`).join('');let notes=[];try{notes=JSON.parse(localStorage.getItem('wm-stockin-notes')||'[]')}catch(e){}stockInNotePreset.innerHTML='<option value="">Pilih catatan tersimpan (opsional)</option>'+notes.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');stockInSourceList.innerHTML=savedStockInSources().map(n=>`<option value="${esc(n)}"></option>`).join('')}
 function wmWarehouseKey(name){return 'wm-prototype-v02::'+String(name||'').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-')}
 function wmAllWarehouseNames(){return [...new Set([...WM_DEFAULT_WAREHOUSES,...wmCustomWarehouses(),localStorage.getItem('wm-selected-warehouse-v1')||''])].filter(Boolean)}
 function wmDepartmentNamesForCrossStock(){
@@ -2243,7 +2259,7 @@ initInterwarehouse();
  document.querySelectorAll('[data-open="location"]').forEach(button=>button.addEventListener('click',openLocationDialog));
 document.querySelectorAll('[data-open="item"]').forEach(b=>b.addEventListener('click',openItemDialog));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.close);d.close();if(d.id==='itemDialog'){editingItemId=null;editingSourceLocationId=null;}}));
-function makeOptions(select,placeholder){select.innerHTML=`<option value="">${placeholder}</option>`+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('')}
+function makeOptions(select,placeholder,locations=db.locations){select.innerHTML=`<option value="">${placeholder}</option>`+locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('')}
 
 let expandedCabinetKey='',selectedLocationId='',locationEditMode=false;
 // Urutkan teks berisi angka secara natural: Lemari 2 sebelum Lemari 10, Rak A sebelum Rak B.
@@ -3005,7 +3021,7 @@ mediaPreviewDownload.addEventListener('click',()=>{
 qrItemPhoto.addEventListener('click',openPhotoPreview);
 qrLarge.addEventListener('click',openQrPreview);
 printQrBtn.addEventListener('click',()=>window.print());
-function fillTransactionSelects(){txItem.innerHTML='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');wmFillTransactionSource(txFrom,txItem.value,'Pilih lokasi asal');makeOptions(txTo,'Pilih lokasi tujuan')}
+function fillTransactionSelects(){txItem.innerHTML='<option value="">Pilih barang</option>'+db.items.map(i=>`<option value="${i.id}">${esc(i.code)} — ${esc(i.name)}</option>`).join('');wmFillTransactionSource(txFrom,txItem.value,'Pilih lokasi asal');makeOptions(txTo,'Pilih lokasi tujuan',wmSortedRackLocations())}
 function switchTransactionMode(){
   const modes=["in","out","move"];
   const allowed=window.wmEmployeeSession?modes.filter(mode=>window.wmHasPermission("transactions."+mode+".create")):modes;
@@ -3037,14 +3053,14 @@ function stockInSetItem(item){
   stockInItemState.textContent='Barang terdaftar ditemukan.';stockInItemState.className='stockin-state known';
   const activeRacks=wmActiveBarcodeRacks(item);
   const balances=wmRackBalances().filter(b=>b.itemId===item.id);
-  stockInLocation.innerHTML='<option value="">Pilih lokasi / rak</option>'+db.locations.map(l=>{const b=balances.find(x=>x.locationId===l.id);return `<option value="${l.id}">${esc(locLabel(l))}${b?' · stok '+b.qty:''}</option>`}).join('');
+  stockInLocation.innerHTML='<option value="">Pilih lokasi / rak</option>'+wmSortedRackLocations().map(l=>{const b=balances.find(x=>x.locationId===l.id);return `<option value="${l.id}">${esc(locLabel(l))}${b?' · stok '+b.qty:''}</option>`}).join('');
   stockInLocation.disabled=activeRacks.length>0;
   stockInLocation.value=activeRacks.length===1?activeRacks[0]:'';
   stockInLocationHint.textContent=activeRacks.length?wmRackMessage(item,activeRacks):'Barang belum memiliki rak aktif di departemen ini. Pilih rak untuk stok pertama.';
  }else{
   stockInMatchedItemId='';stockInItem.value='';stockInName.readOnly=false;stockInName.value='';
   stockInItemState.textContent='Kode belum terdaftar. Isi nama dan foto barang, lalu pilih lokasi rak secara manual.';stockInItemState.className='stockin-state new';
-  stockInLocation.innerHTML='<option value="">Pilih lokasi / rak</option>'+db.locations.map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');stockInLocation.value='';stockInLocation.disabled=false;stockInLocationHint.textContent='Pilih lokasi rak secara manual untuk barang baru.';
+  stockInLocation.innerHTML='<option value="">Pilih lokasi / rak</option>'+wmSortedRackLocations().map(l=>`<option value="${l.id}">${esc(locLabel(l))}</option>`).join('');stockInLocation.value='';stockInLocation.disabled=false;stockInLocationHint.textContent='Pilih lokasi rak secara manual untuk barang baru.';
   stockInPhotoPreview.removeAttribute('src');stockInPhotoPreview.classList.add('hidden');stockInPhotoEmpty.classList.remove('hidden');stockInPhotoEmpty.innerHTML='▧<small>Tambahkan foto barang</small>';
   stockInQrPreview.textContent='QR baru';stockInQrHint.textContent='QR unik dibuat otomatis setelah data barang baru disimpan.';
  }
@@ -3467,7 +3483,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.82";
+const WM_APP_VERSION = "1.4.10.83";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -5752,6 +5768,56 @@ function wmCommitMasterRackMetadata(tx,ref,state,inventory){
   if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error("Data gudang melewati batas aman cloud 850 KB.");
   tx.set(ref,{version:Number(state.version||0)+1,payload,writerId:wmCloudSyncState.writerId+":master-request",updatedAt:serverTimestamp()});
 }
+const wmMasterApprovalPolicyRef=doc(firestore,"appSettings","masterApproval");
+function wmMasterApprovalRequired(snapshot){
+  return !snapshot.exists()||snapshot.data().requireApproval!==false;
+}
+async function wmMasterCreationStatus(tx,profile){
+  if(profile.role==="SUPER_ADMIN")return "APPROVED";
+  return wmMasterApprovalRequired(await tx.get(wmMasterApprovalPolicyRef))?"PENDING":"APPROVED";
+}
+const wmMasterApprovalCheckbox=document.getElementById("wmMasterApprovalRequired");
+const wmMasterApprovalSave=document.getElementById("wmMasterApprovalPolicySave");
+const wmMasterApprovalMessage=document.getElementById("wmMasterApprovalPolicyMessage");
+let wmMasterApprovalSaved=true;
+function wmCanConfigureMasterApproval(){
+  return Boolean(auth.currentUser&&window.wmIsSuperAdmin===true&&!window.wmEmployeeSession);
+}
+function wmShowMasterApprovalPolicy(required){
+  wmMasterApprovalSaved=wmMasterApprovalCheckbox.checked=required;
+  wmMasterApprovalMessage.textContent=required?"ON · Pengajuan baru menunggu persetujuan.":"OFF · Master baru otomatis disetujui.";
+}
+async function wmLoadMasterApprovalPolicy(){
+  if(!wmCanConfigureMasterApproval())return;
+  wmMasterApprovalCheckbox.disabled=wmMasterApprovalSave.disabled=true;
+  try{
+    const required=wmMasterApprovalRequired(await getDocFromServer(wmMasterApprovalPolicyRef));
+    if(!wmCanConfigureMasterApproval())return;
+    wmShowMasterApprovalPolicy(required);
+    wmMasterApprovalCheckbox.disabled=wmMasterApprovalSave.disabled=false;
+  }catch{
+    wmMasterApprovalCheckbox.checked=wmMasterApprovalSaved;
+    wmMasterApprovalMessage.textContent="Pengaturan belum dapat dibaca.";
+  }
+}
+document.getElementById("wmMasterApprovalPolicyForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!wmCanConfigureMasterApproval()||wmMasterApprovalSave.disabled)return;
+  const required=wmMasterApprovalCheckbox.checked;
+  if(!required&&wmMasterApprovalSaved&&!confirm("Nonaktifkan persetujuan Master Barang baru dari karyawan di semua gudang? Pengajuan yang sudah menunggu tetap harus ditinjau.")){
+    wmMasterApprovalCheckbox.checked=wmMasterApprovalSaved;return;
+  }
+  wmMasterApprovalCheckbox.disabled=wmMasterApprovalSave.disabled=true;
+  try{
+    await setDoc(wmMasterApprovalPolicyRef,{requireApproval:required,updatedBy:auth.currentUser.uid,updatedAt:serverTimestamp()});
+    wmShowMasterApprovalPolicy(required);
+  }catch(error){
+    wmMasterApprovalCheckbox.checked=wmMasterApprovalSaved;
+    wmMasterApprovalMessage.textContent="Pengaturan gagal disimpan ("+(error?.code||"error")+").";
+  }finally{
+    if(wmCanConfigureMasterApproval())wmMasterApprovalCheckbox.disabled=wmMasterApprovalSave.disabled=false;
+  }
+});
 async function wmCreateMasterItem(payload,permission="transactions.in.create"){
   const profile=await wmCurrentApprovedProfile(permission);
   const code=String(payload.code||"").trim().toUpperCase();
@@ -5762,14 +5828,15 @@ async function wmCreateMasterItem(payload,permission="transactions.in.create"){
   if(!code||!name) throw new Error("Kode dan nama barang wajib diisi.");
   if(photo && (!photo.startsWith("data:image/jpeg;base64,") || photo.length>90000)) throw new Error("Foto master harus JPEG dan maksimal sekitar 60 KB.");
   const ref=doc(firestore,"masterItems",wmMasterDocId(code));
-  const record={code,name,category,unit,photo,status:profile.role==="SUPER_ADMIN"?"APPROVED":"PENDING",createdBy:profile.uid,createdByRole:profile.role,departmentId:profile.departmentId,departmentName:profile.departmentName,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
-  await runTransaction(firestore,async tx=>{
-    const existing=await tx.get(ref);
+  const record={code,name,category,unit,photo,createdBy:profile.uid,createdByRole:profile.role,departmentId:profile.departmentId,departmentName:profile.departmentName,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+  const status=await runTransaction(firestore,async tx=>{
+    const [existing,status]=await Promise.all([tx.get(ref),wmMasterCreationStatus(tx,profile)]);
     if(existing.exists())throw new Error("Kode barang sudah terdaftar di Master Barang Pusat. Gunakan barang yang sudah ada.");
-    await wmSaveRequestedMasterRacks(tx,profile,[{id:ref.id,locationId:payload.locationId}]);
-    tx.set(ref,record);
+    if(status==="PENDING")await wmSaveRequestedMasterRacks(tx,profile,[{id:ref.id,locationId:payload.locationId}]);
+    tx.set(ref,{...record,status});
+    return status;
   });
-  return {id:ref.id,code,name,category,unit,photo,status:record.status};
+  return {id:ref.id,code,name,category,unit,photo,status};
 }
 async function wmUpdateMasterItem(code,payload){
   const profile=await wmCurrentApprovedProfile();
@@ -5855,23 +5922,24 @@ async function wmCreateMasterItemsMany(payloads){
  const profile=await wmCurrentApprovedProfile();if(!Array.isArray(payloads)||!payloads.length)throw new Error("Daftar barang baru kosong.");if(payloads.length>80)throw new Error("Simpan maksimal 80 barang baru dalam satu transaksi.");
  const records=payloads.map(payload=>{const code=String(payload.code||"").trim().toUpperCase(),name=String(payload.name||"").trim(),category=String(payload.category||"").trim(),unit=String(payload.unit||"pcs").trim()||"pcs",photo=String(payload.photo||"");if(!code||!name)throw new Error("Kode dan nama barang wajib diisi.");if(photo&&(!photo.startsWith("data:image/jpeg;base64,")||photo.length>90000))throw new Error("Foto master harus JPEG dan maksimal sekitar 60 KB.");return {code,name,category,unit,photo,locationId:payload.locationId,ref:doc(firestore,"masterItems",wmMasterDocId(code))}});
  if(new Set(records.map(record=>record.ref.id)).size!==records.length)throw new Error("Ada kode barang ganda dalam daftar.");
- const status=profile.role==="SUPER_ADMIN"?"APPROVED":"PENDING";
- await runTransaction(firestore,async tx=>{
-   const snapshots=await Promise.all(records.map(record=>tx.get(record.ref)));
+ const status=await runTransaction(firestore,async tx=>{
+   const [snapshots,status]=await Promise.all([Promise.all(records.map(record=>tx.get(record.ref))),wmMasterCreationStatus(tx,profile)]);
    if(snapshots.some(snapshot=>snapshot.exists()))throw new Error("Salah satu kode barang sudah terdaftar di Master Barang Pusat. Muat ulang katalog sebelum menyimpan.");
-   await wmSaveRequestedMasterRacks(tx,profile,records.map(record=>({id:record.ref.id,locationId:record.locationId})));
+   if(status==="PENDING")await wmSaveRequestedMasterRacks(tx,profile,records.map(record=>({id:record.ref.id,locationId:record.locationId})));
    records.forEach(record=>{
      const timestamp=serverTimestamp();
      tx.set(record.ref,{code:record.code,name:record.name,category:record.category,unit:record.unit,photo:record.photo,status,
        createdBy:profile.uid,createdByRole:profile.role,departmentId:profile.departmentId,departmentName:profile.departmentName,
        createdAt:timestamp,updatedAt:timestamp});
    });
+   return status;
  });
- return records.map(record=>({id:record.ref.id,code:record.code,name:record.name,category:record.category,unit:record.unit,photo:record.photo,status:profile.role==="SUPER_ADMIN"?"APPROVED":"PENDING"}));
+ return records.map(record=>({id:record.ref.id,code:record.code,name:record.name,category:record.category,unit:record.unit,photo:record.photo,status}));
 }
 window.wmMasterItems={get:wmGetMasterItem,photoById:wmReadMasterPhotoById,create:wmCreateMasterItem,createMany:wmCreateMasterItemsMany,update:wmUpdateMasterItem,approve:wmApproveMasterItem,delete:wmDeleteMasterItem};
 
 async function wmLoadPendingMasterItems(){
+  void wmLoadMasterApprovalPolicy();
   const rows=document.getElementById("wmMasterPendingRows"),count=document.getElementById("wmMasterPendingCount"),message=document.getElementById("wmMasterPendingMessage");
   if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession){if(message)message.textContent="Akses ditolak. Hanya Admin Utama yang dapat meninjau pengajuan.";return}
   if(rows)rows.innerHTML='<tr><td colspan="8" class="empty-cell">Memuat pengajuan…</td></tr>';
@@ -6728,7 +6796,23 @@ wmMon('wmMonitorMinimumSearch').addEventListener('input',()=>{wmMonitorFilterMin
 wmMon('wmMonitorMinimumItem').addEventListener('change',()=>{wmMonitorMinimumInput();wmMonitorPreviewItem()});
 wmMon('wmMonitorScheduleWarehouse').addEventListener('change',wmMonitorCabinetOptions);
 wmMon('wmMonitorScheduleCabinets').addEventListener('change',wmMonitorCabinetSummary);
-for(const id of ['wmMonitorActivityWarehouse','wmMonitorActivityFrom','wmMonitorActivityTo','wmMonitorActivityType'])wmMon(id).addEventListener('change',wmRenderAdminMonitor);
+let wmMonitorActivityDates={from:"",to:""};
+function wmApplyMonitorActivityDates(clear=false){
+ const from=wmMon("wmMonitorActivityFrom"),to=wmMon("wmMonitorActivityTo"),error=wmMon("wmMonitorActivityDateError");
+ if(clear)from.value=to.value="";
+ if(from.value&&to.value&&from.value>to.value){
+  error.textContent="Tanggal awal harus sama dengan atau sebelum tanggal akhir.";error.hidden=false;return;
+ }
+ error.hidden=true;
+ wmMonitorActivityDates={from:from.value,to:to.value};
+ const label=value=>value.split("-").reverse().join("/");
+ wmMon("wmMonitorActivityDateSummary").textContent=from.value&&to.value?label(from.value)+" – "+label(to.value):
+   from.value?"Mulai "+label(from.value):to.value?"Sampai "+label(to.value):"Semua tanggal";
+ wmMon("wmMonitorActivityDateFilter").open=false;wmRenderAdminMonitor();
+}
+wmMon("wmMonitorActivityDateApply").addEventListener("click",()=>wmApplyMonitorActivityDates());
+wmMon("wmMonitorActivityDateClear").addEventListener("click",()=>wmApplyMonitorActivityDates(true));
+for(const id of ['wmMonitorActivityWarehouse','wmMonitorActivityType'])wmMon(id).addEventListener('change',wmRenderAdminMonitor);
 function wmMonitorViewItem(event){
  const button=event.target.closest('[data-monitor-item]');
  if(!button||!window.wmIsSuperAdmin||window.wmEmployeeSession)return;
@@ -6894,7 +6978,8 @@ function wmRenderAdminMonitor(){
  document.getElementById("wmMonitorWarehouseCount").textContent=depts.length.toLocaleString("id-ID");document.getElementById("wmMonitorItemCount").textContent=itemCount.toLocaleString("id-ID");document.getElementById("wmMonitorStockCount").textContent=stockCount.toLocaleString("id-ID");
  rows.innerHTML=warehouseRows||'<tr><td colspan="5" class="wm-admin-monitor-empty">Belum ada departemen aktif.</td></tr>';
  allActivity.sort((a,b)=>new Date(b.date||b.createdAt||0)-new Date(a.date||a.createdAt||0));
- const warehouse=wmMon("wmMonitorActivityWarehouse").value,from=wmMon("wmMonitorActivityFrom").value,to=wmMon("wmMonitorActivityTo").value,type=wmMon("wmMonitorActivityType").value;
+ const warehouse=wmMon("wmMonitorActivityWarehouse").value,type=wmMon("wmMonitorActivityType").value;
+ const {from,to}=wmMonitorActivityDates;
  const filtered=allActivity.filter(t=>{
   const day=t.date||t.createdAt?wmWarehouseDay(t.date||t.createdAt):"";
   return (!warehouse||t._warehouse===warehouse)&&(!(from||to)||day&&(!from||day>=from)&&(!to||day<=to))&&(!type||t.type===type);
