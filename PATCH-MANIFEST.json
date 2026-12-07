@@ -1,15 +1,16 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.81",
-  "to_version": "1.4.10.82",
+  "from_version": "1.4.10.82",
+  "to_version": "1.4.10.83",
   "release_status": "READY_FOR_DEPLOY",
-  "patch_scope": "Rujukan foto Master yang identik saat transaksi melampaui kapasitas dokumen stok.",
+  "patch_scope": "Filter waktu pemantauan, urutan rak transaksi, dan pengaturan persetujuan Master Barang.",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "support_files": [
-    ".github/workflows/firebase-hosting-production.yml"
+    ".github/workflows/firebase-hosting-production.yml",
+    "patches/partial-updates/1.4.10.83.firestore.rules.patch"
   ],
   "unchanged_or_not_included": [
     "firebase.json",
@@ -20,15 +21,15 @@
   ],
   "checksum_normalization": "SHA-256 calculated over UTF-8 file bytes after CRLF and CR line endings are normalized to LF.",
   "sha256": {
-    "public/index.html": "8a3b3f818442678e46217b08c11d1dfef324b82763b2ea8e1dd74c7ca28bba3d",
-    "public/sw.js": "877b7fc32acfbb008a3064d3d2f550b2a63ef76b2760a2831a97dc5df64535a7"
+    "public/index.html": "6ff6c2d29c516e8642e74befe3dacbf6cbdcf7d6db2e35064ddb3140ee6fee5f",
+    "public/sw.js": "8ad5286bdcda7792518523485714b24386c71c543f059a4dceffa435a68d473b"
   },
   "release_sha256": {
-    "public/index.html": "8a3b3f818442678e46217b08c11d1dfef324b82763b2ea8e1dd74c7ca28bba3d",
-    "public/sw.js": "877b7fc32acfbb008a3064d3d2f550b2a63ef76b2760a2831a97dc5df64535a7"
+    "public/index.html": "6ff6c2d29c516e8642e74befe3dacbf6cbdcf7d6db2e35064ddb3140ee6fee5f",
+    "public/sw.js": "8ad5286bdcda7792518523485714b24386c71c543f059a4dceffa435a68d473b"
   },
   "validation_status": {
-    "production": "Menunggu deploy."
+    "production": "Belum diterapkan. Terapkan patch Rules ke versi aktif sebelum deploy Hosting."
   },
   "guardrails": {
     "firestore_rules_changed": false,
@@ -36,5 +37,5 @@
     "git_push": false,
     "production_deployment": false
   },
-  "security_note": "Menggunakan otorisasi cloud gudang dan pengelolaan departemen yang berlaku."
+  "security_note": "Pengaturan awal wajib persetujuan. Firestore membatasi perubahan pengaturan kepada Admin Utama."
 }
