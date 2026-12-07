@@ -1,0 +1,30 @@
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -67,4 +67,17 @@
+     // Admin Utama dan karyawan APPROVED boleh membuat master baru.
+     // Hanya Admin Utama boleh mengubah/menghapus master yang sudah ada.
++    function employeeMasterAutoApprovalEnabled() {
++      let policy = /databases/$(database)/documents/appSettings/masterApproval;
++      return exists(policy) && get(policy).data.requireApproval == false;
++    }
++    match /appSettings/masterApproval {
++      allow get: if isSuperAdmin() || isApprovedEmployee();
++      allow create, update: if isSuperAdmin()
++        && request.resource.data.keys().hasOnly(["requireApproval", "updatedBy", "updatedAt"])
++        && request.resource.data.requireApproval is bool
++        && request.resource.data.updatedBy == request.auth.uid
++        && request.resource.data.updatedAt == request.time;
++    }
++
+     match /masterItems/{code} {
+       allow get, list: if isSuperAdmin() || isApprovedEmployee();
+@@ -90,5 +103,8 @@
+         && (
+           (isSuperAdmin() && request.resource.data.status == "APPROVED")
+-          || (!isSuperAdmin() && request.resource.data.status == "PENDING")
++          || (isApprovedEmployee() && (
++            request.resource.data.status == "PENDING"
++            || (request.resource.data.status == "APPROVED" && employeeMasterAutoApprovalEnabled())
++          ))
+         )
+         && (
