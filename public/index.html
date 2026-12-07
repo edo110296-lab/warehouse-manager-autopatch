@@ -864,7 +864,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <button class="nav-item" data-view="departments" id="wmDepartmentsNav"><span>▤</span> Kelola Departemen</button>
       <button class="nav-item" data-view="employeeApprovals" id="wmEmployeeApprovalsNav"><span>✓</span> Persetujuan Karyawan <b class="nav-tag" id="wmPendingEmployeeCount" hidden>0</b></button>
       <button class="nav-item" data-view="adminCenter" id="wmAdminCenterNav" style="display:none"><span>▣</span> Pusat Kendali Admin Utama</button>
-      <div class="sidebar-bottom"><div class="offline-card"><span class="offline-dot"></span><div><b>Mode perangkat</b><small id="wmDeviceSyncLabel">Siap digunakan offline</small><button type="button" class="text-button" id="wmDeviceSyncSettings" hidden>Atur sinkron otomatis</button></div></div><small class="version">PROTOTIPE · V2.2</small></div>
+      <div class="sidebar-bottom"><div class="offline-card"><span class="offline-dot"></span><div><b>Mode perangkat</b><small id="wmDeviceSyncLabel">Memeriksa koneksi</small></div></div><small class="version">PROTOTIPE · V2.2</small></div>
     </aside>
     <main class="main-content">
       <section class="view active" id="dashboard">
@@ -1157,6 +1157,14 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 <section class="view" id="adminCenter">
   <div class="wm-admin-center-hero"><div><div class="eyebrow">AREA EKSKLUSIF ADMINISTRATOR</div><h1>Pusat Kendali Admin Utama</h1><p>Fondasi pengelolaan grup dan definisi hak akses. Hanya Admin Utama yang dapat membuka dan mengelola konfigurasi ini.</p></div><button class="button button-secondary" type="button" id="wmAdminCenterBack">Kembali ke ruang kerja</button></div>
   <section class="surface wm-master-approval" style="margin-bottom:16px">
+    <form id="wmMaintenanceSchedule" class="wm-account-toolbar">
+      <h2>Jadwal maintenance</h2>
+      <label><input type="checkbox" id="wmMaintenanceEnabled" disabled> Aktifkan jadwal harian</label>
+      <label>Mulai (WIB)<input id="wmMaintenanceStart" type="time" value="02:00" required disabled></label>
+      <label>Durasi (menit)<input id="wmMaintenanceDuration" type="number" min="5" max="180" value="15" required disabled></label>
+      <button type="submit" class="button button-primary" disabled>Simpan jadwal</button>
+      <p id="wmMaintenanceStatus" role="status"></p>
+    </form>
     <div class="section-heading"><div><h2>Persetujuan Master Barang Pusat</h2><p>Periksa barang baru yang diajukan karyawan atau Admin Gudang sebelum masuk katalog pusat.</p></div><button class="button button-secondary" type="button" id="wmMasterPendingRefresh">↻ Muat pengajuan</button></div><form id="wmMasterApprovalPolicyForm" class="wm-account-toolbar">
   <label><input id="wmMasterApprovalRequired" type="checkbox" checked disabled> Wajibkan persetujuan Admin Utama untuk Master Barang baru</label>
   <button class="button button-primary" id="wmMasterApprovalPolicySave" type="submit" disabled>Simpan pengaturan</button>
@@ -1238,15 +1246,10 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 
   <nav class="mobile-nav"><button class="active" data-view="dashboard"><span>▦</span>Beranda</button><div class="mobile-nav-group"><button type="button" id="wmMobileCatalogToggle" aria-expanded="false" aria-controls="wmMobileCatalogMenu"><span aria-hidden="true">▤</span>Data</button><div id="wmMobileCatalogMenu" class="mobile-nav-menu" hidden><button type="button" data-view="inventory"><span aria-hidden="true">▤</span>Barang</button><button type="button" data-view="locations"><span aria-hidden="true">▥</span>Lokasi</button></div></div><button data-view="crossStock"><span>⌕</span>Cek Stok</button><button data-view="scan"><span class="scan-nav-icon">⌗</span>Scan</button><button data-view="transactions"><span>⇄</span>Stok</button><div class="mobile-nav-group"><button type="button" id="wmMobileTransferToggle" aria-expanded="false" aria-controls="wmMobileTransferMenu"><span aria-hidden="true">🚚</span>Mutasi</button><div id="wmMobileTransferMenu" class="mobile-nav-menu" hidden><button type="button" data-view="shipping"><span aria-hidden="true">➤</span>Pengiriman Barang</button><button type="button" data-view="receiving"><span aria-hidden="true">⬡</span>Penerimaan Barang</button></div></div><div class="mobile-nav-group" id="wmMobileCopotanNav" hidden><button type="button" id="wmMobileCopotanToggle" aria-expanded="false" aria-controls="wmMobileCopotanMenu"><span aria-hidden="true">▥</span>Copotan</button><div id="wmMobileCopotanMenu" class="mobile-nav-menu" hidden><button type="button" data-view="copotan"><span aria-hidden="true">▥</span>Copotan</button><button type="button" data-view="serviceReceived"><span aria-hidden="true">↩</span>Service Diterima</button></div></div><button data-view="stockOpname"><span>▣</span>Opname</button><div class="mobile-nav-group mobile-admin-nav" id="wmMobileAdminNav" hidden><button type="button" id="wmMobileAdminToggle" aria-expanded="false" aria-controls="wmMobileAdminMenu"><span aria-hidden="true">⚙</span>Admin</button><div id="wmMobileAdminMenu" class="mobile-nav-menu" hidden><button type="button" data-view="employeeApprovals"><span aria-hidden="true">✓</span>Persetujuan Karyawan</button><button type="button" data-view="adminCenter"><span aria-hidden="true">▣</span>Pusat Kendali Admin Utama</button></div></div></nav>
 
-  <dialog id="wmDeviceSyncDialog" class="app-dialog" aria-labelledby="wmDeviceSyncTitle">
-  <form id="wmDeviceSyncForm">
-    <div class="dialog-title"><div><h2 id="wmDeviceSyncTitle">Sinkron otomatis Firebase</h2><p id="wmDeviceSyncWarehouse"></p></div><button type="button" class="close-dialog" data-close="wmDeviceSyncDialog" aria-label="Tutup">×</button></div>
-    <label><input id="wmDeviceSyncEnabled" type="checkbox"> Aktifkan sinkron otomatis</label>
-    <div class="form-grid"><label>Interval<input id="wmDeviceSyncValue" type="number" min="1" max="1440" step="1" required></label><label>Satuan<select id="wmDeviceSyncUnit"><option value="minutes">Menit</option><option value="hours">Jam</option></select></label></div>
-    <p id="wmDeviceSyncReport" role="status" aria-live="polite"></p>
-    <div class="dialog-actions"><button type="button" class="button button-secondary" id="wmDeviceSyncNow">Sinkronkan sekarang</button><button type="submit" class="button button-primary">Simpan pengaturan</button></div>
-  </form>
-</dialog>
+  <dialog id="wmMaintenanceNotice" class="app-dialog" aria-labelledby="wmMaintenanceNoticeTitle">
+    <h2 id="wmMaintenanceNoticeTitle">Warehouse Manager sedang maintenance</h2>
+    <p>Silakan tunggu sampai maintenance selesai. Formulir yang terbuka akan tetap tersedia pada perangkat ini.</p>
+  </dialog>
 <dialog id="wmCopotanEditDialog" class="app-dialog">
     <form id="wmCopotanEditForm"><h2>Edit kategori Copotan</h2><p id="wmCopotanEditItem"></p>
       <label>Kategori tujuan<select id="wmCopotanEditCategory" required></select></label>
@@ -1882,7 +1885,7 @@ function showView(view){window.wmClearPermissionPreview?.();
  wmSetOpenMobileMenu();
  wmMobileAdminToggle?.classList.toggle('active', view === 'adminCenter' || view === 'employeeApprovals');
  wmSyncWorkspaceNavigation();
- document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const catalogView=view==='inventory'||view==='locations';wmCatalogMenuToggle?.classList.toggle('active',catalogView);wmSetCatalogMenuExpanded(false);wmMobileCatalogToggle?.classList.toggle('active',catalogView);const transferView=['shipping','receiving'].includes(view);wmMobileCopotanToggle?.classList.toggle('active',['copotan','serviceReceived'].includes(view));wmTransferMenuToggle?.classList.toggle('active',transferView);wmSetTransferMenuExpanded(false);wmMobileTransferToggle?.classList.toggle('active',transferView);if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto',barcode:'#stockInQrPreview'});if(txType.value==='out')window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});if(txType.value==='move')window.wmApplyPermissionFields(transactionForm,'transactions.move.create',{sharedCatalog:'#txItem',location:'#txFrom,#txTo',moveQty:'#txQty'});if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();if(view==='stockIn')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto'});else window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});return}render();if(view==='stockOpname')window.wmRenderStockOpname?.();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}if(view==='departments')wmPrepareDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter'){window.wmLoadAdminGroups?.();window.wmLoadPendingMasterItems?.();}if(view==="copotan"||view==="serviceReceived")window.wmRenderCopotan?.();window.scrollTo({top:0,behavior:'smooth'})}
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const catalogView=view==='inventory'||view==='locations';wmCatalogMenuToggle?.classList.toggle('active',catalogView);wmSetCatalogMenuExpanded(false);wmMobileCatalogToggle?.classList.toggle('active',catalogView);const transferView=['shipping','receiving'].includes(view);wmMobileCopotanToggle?.classList.toggle('active',['copotan','serviceReceived'].includes(view));wmTransferMenuToggle?.classList.toggle('active',transferView);wmSetTransferMenuExpanded(false);wmMobileTransferToggle?.classList.toggle('active',transferView);if(view==='transactions'){if(txType.value==='move')fillTransactionSelects();else fillDedicatedStockSelects();switchTransactionMode();if(txType.value==='in')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto',barcode:'#stockInQrPreview'});if(txType.value==='out')window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});if(txType.value==='move')window.wmApplyPermissionFields(transactionForm,'transactions.move.create',{sharedCatalog:'#txItem',location:'#txFrom,#txTo',moveQty:'#txQty'});if(txType.value==='in'&&stockInCode.value.trim())stockInResolveCurrentCode();requestAnimationFrame(()=>{if(transactionHistoryScroll)transactionHistoryScroll.scrollLeft=0})}if(view==='stockIn'||view==='stockOut'){showView('transactions');txType.value=view==='stockIn'?'in':'out';switchTransactionMode();if(view==='stockIn')window.wmApplyPermissionFields(stockInForm,'transactions.in.create',{code:'#stockInCode',name:'#stockInName',location:'#stockInLocation',stockQty:'#stockInQty',photo:'#stockInPhoto'});else window.wmApplyPermissionFields(stockOutForm,'transactions.out.create',{sharedCatalog:'#stockOutItem',location:'#stockOutLocation',stockQty:'#stockOutQty'});return}render();if(view==='stockOpname')window.wmRenderStockOpname?.();if(view==='crossStock'){wmInitCrossStockWarehouseFilter();wmRenderCrossStock();}window.wmWatchCrossStockView?.(view);if(view==='departments')wmPrepareDepartments();if(view==='employeeApprovals')wmLoadEmployeeApprovals();if(view==='adminCenter'){window.wmLoadAdminGroups?.();window.wmLoadPendingMasterItems?.();}if(view==="copotan"||view==="serviceReceived")window.wmRenderCopotan?.();window.scrollTo({top:0,behavior:'smooth'})}
 
 let appliedTransactionDateFrom='',appliedTransactionDateTo='',appliedTransactionType='',appliedTransactionWarehouse='';
 timeFilterDetails.addEventListener('toggle',()=>{if(timeFilterDetails.open){transactionDateFrom.value=appliedTransactionDateFrom;transactionDateTo.value=appliedTransactionDateTo}});
@@ -2443,7 +2446,7 @@ function render(){
  }
  transactionRows.querySelectorAll('[data-transaction-view]').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.transactionView)));
 
-document.getElementById('exportTransactionExcel').addEventListener('click',(event)=>{
+document.getElementById('exportTransactionExcel').onclick=(event)=>{
  event.preventDefault();
  if(!window.wmRequirePermission('transactions.export'))return;
  // Pengaman global: mencegah unduhan ganda meskipun listener terpasang lebih dari sekali.
@@ -2468,7 +2471,7 @@ document.getElementById('exportTransactionExcel').addEventListener('click',(even
  else if(appliedTransactionType==='out')reportTitle='BARANG KELUAR';
  else if(appliedTransactionType==='in')reportTitle='BARANG MASUK';
  wmDownloadWarehouseExcel(reportTitle,null,headers,records);
-});
+};
 
  renderSession();
 }
@@ -3407,7 +3410,15 @@ function wmEnterWarehouse(name){const clean=String(name||'').trim();if(!clean)re
  showView(allowed||'wmNoModules');
 }else if(typeof render==='function')render();if(typeof initInterwarehouse==='function')initInterwarehouse();else throw new Error('Fungsi tampilan aplikasi tidak ditemukan');}catch(err){console.error('Gagal membuka gudang:',err);const app=document.getElementById('wmAppShell');app.style.setProperty('display','block','important');document.getElementById('wmOfflinePreviewGate').classList.remove('active');document.getElementById('wmAuthGate').style.display='none';alert('Gudang dipilih, tetapi tampilan belum berhasil dimuat. Silakan tutup lalu buka kembali aplikasi. Detail: '+(err&&err.message?err.message:'kesalahan tidak diketahui'));}}
 window.wmSetCloudDepartment=function(id){window.wmCloudDepartmentId=id||null;DB_KEY=id?'wm-cloud-cache-v1::'+id:'wm-prototype-v02::'+String(localStorage.getItem('wm-selected-warehouse-v1')||'').toLowerCase().replace(/[^a-z0-9]+/g,'-');db=loadDb()};
-window.wmApplyCloudDb = function(next){if(!next||typeof next!=='object')return;db={locations:Array.isArray(next.locations)?next.locations:[],items:Array.isArray(next.items)?next.items:[],balances:Array.isArray(next.balances)?next.balances:[],transactions:Array.isArray(next.transactions)?next.transactions:[],stockOpnames:Array.isArray(next.stockOpnames)?next.stockOpnames:[]};try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}if(typeof render==='function')render();window.wmRenderStockOpname?.();if(typeof initInterwarehouse==='function')initInterwarehouse();};
+window.wmApplyCloudDb = function(next,realtime=false){if(!next||typeof next!=='object')return;db={locations:Array.isArray(next.locations)?next.locations:[],items:Array.isArray(next.items)?next.items:[],balances:Array.isArray(next.balances)?next.balances:[],transactions:Array.isArray(next.transactions)?next.transactions:[],stockOpnames:Array.isArray(next.stockOpnames)?next.stockOpnames:[]};try{localStorage.setItem(DB_KEY,JSON.stringify(db))}catch(e){}if(realtime){
+  const view=document.querySelector(".view.active")?.id;
+  if(["transactions","stockOpname","shipping","receiving","scan","copotan","serviceReceived"].includes(view)||document.querySelector("dialog[open]")){
+    const selected=scanLocation.value;
+    render();
+    if([...scanLocation.options].some(option=>option.value===selected))scanLocation.value=selected;
+    return;
+  }
+}if(typeof render==='function')render();window.wmRenderStockOpname?.();if(typeof initInterwarehouse==='function')initInterwarehouse();};
 window.wmEnterWarehouse = wmEnterWarehouse;
 document.getElementById('wmGateToggle').addEventListener('click',()=>{const box=document.getElementById('wmGateOptions'),open=!box.classList.contains('open');box.classList.toggle('open',open);document.getElementById('wmGateToggle').setAttribute('aria-expanded',String(open));document.getElementById('wmGateToggle').firstChild.textContent=open?'Pilih gudang yang tersedia':'Tekan untuk melihat gudang'});
 document.getElementById('wmGateOptions').addEventListener('click',async e=>{const b=e.target.closest('button[data-wm-warehouse]');if(!b)return;e.preventDefault();const name=b.getAttribute('data-wm-warehouse'),departmentId=b.getAttribute('data-wm-department-id');if(window.wmIsSuperAdmin===true&&!window.wmEmployeeSession){if(!departmentId||typeof window.wmOpenAdminWarehouse!=='function'){document.getElementById('wmGateMessage').textContent='Data departemen tidak tersedia. Muat ulang daftar gudang.';return}b.disabled=true;try{await window.wmOpenAdminWarehouse(departmentId,name)}catch(error){console.error('Admin warehouse open failed:',error);document.getElementById('wmGateMessage').textContent=error?.message||'Gudang tidak dapat dibuka dari Firebase.'}finally{b.disabled=false}return}wmEnterWarehouse(name)});
@@ -3483,7 +3494,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.83";
+const WM_APP_VERSION = "1.4.10.84";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4709,181 +4720,14 @@ function wmStockViewPayload(payload){
   }
   return view;
 }
-const wmDeviceSync = {
-  timer: null, generation: 0, key: "", preferences: null, requested: false, reading: false,
-  nextAt: 0, checkedAt: 0, remote: null, message: "", lastActivity: 0
-};
-const wmDeviceSyncUi = id => document.getElementById("wmDeviceSync"+id);
-const wmDeviceSyncRetryMs = 5000;
-const wmDeviceSyncWorkViews = new Set(["transactions","shipping","receiving","stockOpname","scan","copotan","serviceReceived","adminCenter","employeeApprovals","departments"]);
-const wmDeviceSyncDirtyViews = new WeakSet();
-
-function wmDeviceSyncAllowed(state=wmCloudSyncState){
-  return Boolean(auth.currentUser&&window.wmIsSuperAdmin===true&&!window.wmEmployeeSession&&state.ref&&state.departmentId&&state.active&&!state.conflict);
+function wmApplyRealtimeInventory(inventory){
+  window.wmApplyCloudDb?.(inventory, true);
 }
-function wmDeviceSyncBusy(state=wmCloudSyncState){
-  if(state.pending||state.savingStock||document.hidden||document.querySelector("dialog[open]:not(#wmDeviceSyncDialog)")||document.body.classList.contains("wm-visual-access-open"))return true;
-  if(wmServiceReceiving||wmCopotanSaving||wmRestockDraft||Object.values(wmTransactionDrafts).some(lines=>lines.length))return true;
-  const view=document.querySelector("#wmAppShell .view.active");
-  return Boolean(view&&(wmDeviceSyncWorkViews.has(view.id)||wmDeviceSyncDirtyViews.has(view)||
-    view.contains(document.activeElement)&&document.activeElement.matches("input,select,textarea,[contenteditable]"))||
-    Date.now()-wmDeviceSync.lastActivity<1500);
-}
-function wmDeviceSyncFormatTime(ms){
-  return new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(ms);
-}
-function wmDeviceSyncRender(){
-  const available=wmDeviceSyncAllowed();
-  wmDeviceSyncUi("Settings").hidden=!available;
-  const label=wmDeviceSyncUi("Label");
-  const p=wmDeviceSync.preferences;
-  label.textContent=navigator.onLine?(wmCloudSyncState.active?"Online · Firebase tersambung":"Cloud belum tersambung"):"Offline";
-  if(available&&p?.enabled)label.textContent+=" · tiap "+p.value+" "+(p.unit==="hours"?"jam":"menit");
-  wmDeviceSyncUi("Now").disabled=!available||wmDeviceSync.reading;
-  const lines=[];
-  if(wmDeviceSync.message)lines.push(wmDeviceSync.message);
-  if(wmDeviceSync.checkedAt)lines.push("Terakhir dicek "+wmDeviceSyncFormatTime(wmDeviceSync.checkedAt)+".");
-  if(p?.enabled&&wmDeviceSync.nextAt)lines.push("Cek berikutnya "+wmDeviceSyncFormatTime(wmDeviceSync.nextAt)+".");
-  const report=wmDeviceSyncUi("Report"),message=lines.join(" ");
-  if(report.textContent!==message)report.textContent=message;
-}
-function wmStopDeviceSync(){
-  clearTimeout(wmDeviceSync.timer);
-  wmDeviceSync.generation++;
-  Object.assign(wmDeviceSync,{timer:null,key:"",preferences:null,requested:false,reading:false,nextAt:0,checkedAt:0,remote:null,message:""});
-  if(wmDeviceSyncUi("Dialog").open)wmDeviceSyncUi("Dialog").close();
-  wmDeviceSyncRender();
-}
-function wmScheduleDeviceSync(){
-  clearTimeout(wmDeviceSync.timer);
-  if(!wmDeviceSyncAllowed()||wmDeviceSync.reading)return;
-  if(!wmDeviceSync.requested&&!wmDeviceSync.preferences?.enabled&&!wmDeviceSync.remote)return;
-  const delay=wmDeviceSync.requested||wmDeviceSync.remote
-    ?wmDeviceSyncRetryMs:Math.max(0,wmDeviceSync.nextAt-Date.now());
-  wmDeviceSync.timer=setTimeout(wmRunDeviceSync,delay);
-}
-function wmStartDeviceSync(){
-  if(!wmDeviceSyncAllowed())return;
-  wmDeviceSync.key="wm-device-sync-v1:"+auth.currentUser.uid+":"+wmCloudSyncState.departmentId;
-  let stored=null;
-  try{stored=JSON.parse(localStorage.getItem(wmDeviceSync.key))}catch{}
-  const unit=stored?.unit==="hours"?"hours":"minutes";
-  const max=unit==="hours"?24:1440;
-  wmDeviceSync.preferences=stored&&Number.isInteger(stored.value)&&stored.value>=1&&stored.value<=max
-    ?{enabled:stored.enabled===true,value:stored.value,unit}:{enabled:false,value:5,unit:"minutes"};
-  wmDeviceSync.nextAt=Date.now()+wmDeviceSyncInterval();
-  wmDeviceSyncRender();
-  wmScheduleDeviceSync();
-}
-function wmDeviceSyncInterval(){
-  const p=wmDeviceSync.preferences;
-  return p.value*(p.unit==="hours"?3600000:60000);
-}
-function wmApplyDeviceSyncSnapshot(state,data){
-  const version=Number(data.version||0);
-  if(state!==wmCloudSyncState||!wmDeviceSyncAllowed(state)||version<=state.baseVersion)return false;
-  const next=window.wmDecodeCloudInventory(data.payload);
-  window.wmApplyCloudDb?.(next);
-  state.baseVersion=version;
-  wmCloudStatus("Tersinkron · data terbaru diterima");
-  return true;
-}
-async function wmRunDeviceSync(){
-  const task=wmDeviceSync,state=wmCloudSyncState,generation=task.generation;
-  if(!wmDeviceSyncAllowed(state)||task.reading||!task.preferences)return;
-  const due=task.requested||task.preferences.enabled&&Date.now()>=task.nextAt;
-  if(!due&&!task.remote){wmScheduleDeviceSync();return}
-  if(!navigator.onLine||state.pending||state.savingStock){
-    task.message=navigator.onLine?"Pengecekan menunggu penyimpanan selesai.":"Pengecekan menunggu koneksi internet.";
-    task.requested=task.requested||due;
-    wmDeviceSyncRender();wmScheduleDeviceSync();return;
-  }
-  if(!due&&wmDeviceSyncBusy(state)){wmScheduleDeviceSync();return}
-  task.reading=true;
-  task.requested=false;
-  task.message="Mengecek Firebase…";
-  wmDeviceSyncRender();
-  const current=()=>state===wmCloudSyncState&&task.generation===generation&&wmDeviceSyncAllowed(state);
-  try{
-    const snapshot=await getDocFromServer(state.ref);
-    if(!current())return;
-    if(!snapshot.exists())throw new Error("Data gudang tidak tersedia.");
-    const data=snapshot.data();
-    task.checkedAt=Date.now();
-    const remoteVersion=Number(task.remote?.version||0);
-    if(Number(data.version||0)>=remoteVersion)task.remote=null;
-    if(Number(data.version||0)<=state.baseVersion){
-      task.message="Data gudang sudah terbaru.";
-    }else if(wmDeviceSyncBusy(state)){
-      if(!task.remote)task.remote=data;
-      task.message="Data baru menunggu sampai aktivitas selesai.";
-    }else{
-      wmApplyDeviceSyncSnapshot(state,data);
-      task.message="Data terbaru diterapkan.";
-    }
-  }catch(error){
-    if(current())task.message="Belum dapat mengecek Firebase. Silakan coba lagi.";
-  }finally{
-    if(task.generation===generation){
-      task.reading=false;
-      if(due&&task.preferences)task.nextAt=Date.now()+wmDeviceSyncInterval();
-      wmDeviceSyncRender();wmScheduleDeviceSync();
-    }
-  }
-}
-document.addEventListener("input",event=>{
-  const field=event.target;
-  if(!field.matches?.("input,select,textarea,[contenteditable]"))return;
-  const view=field.closest("#wmAppShell .view");
-  if(view&&!field.matches("input[type=search]")&&(field.closest("form")||field.isContentEditable))wmDeviceSyncDirtyViews.add(view);
-},true);
-document.addEventListener("click",event=>{
-  if(!wmDeviceSync.preferences)return;
-  if(event.target.closest?.("#wmAppShell .main-content"))wmDeviceSync.lastActivity=Date.now();
-},true);
-document.addEventListener("reset",event=>{
-  const view=event.target.closest?.("#wmAppShell .view");
-  if(view&&!Array.from(view.querySelectorAll("form")).some(form=>form!==event.target))wmDeviceSyncDirtyViews.delete(view);
-},true);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&wmDeviceSync.preferences)wmRunDeviceSync()});
-window.addEventListener("online",()=>{if(wmDeviceSync.preferences)wmRunDeviceSync()});
-wmDeviceSyncUi("Settings").addEventListener("click",()=>{
-  if(!wmDeviceSyncAllowed()||!wmDeviceSync.preferences)return;
-  const p=wmDeviceSync.preferences;
-  wmDeviceSyncUi("Enabled").checked=p.enabled;
-  wmDeviceSyncUi("Value").value=p.value;
-  wmDeviceSyncUi("Unit").value=p.unit;
-  wmDeviceSyncUi("Value").max=p.unit==="hours"?24:1440;
-  wmDeviceSyncUi("Warehouse").textContent=activeWarehouseName();
-  wmDeviceSyncUi("Dialog").showModal();
-  wmDeviceSyncRender();
-});
-wmDeviceSyncUi("Unit").addEventListener("change",()=>{wmDeviceSyncUi("Value").max=wmDeviceSyncUi("Unit").value==="hours"?24:1440});
-wmDeviceSyncUi("Form").addEventListener("submit",event=>{
-  event.preventDefault();
-  if(!wmDeviceSyncAllowed()||!wmDeviceSync.preferences)return;
-  const value=wmDeviceSyncUi("Value").valueAsNumber,unit=wmDeviceSyncUi("Unit").value;
-  if(!Number.isInteger(value)||value<1||value>(unit==="hours"?24:1440))return;
-  const preferences={enabled:wmDeviceSyncUi("Enabled").checked,value,unit};
-  try{localStorage.setItem(wmDeviceSync.key,JSON.stringify(preferences))}catch{
-    wmDeviceSync.message="Pengaturan tidak dapat disimpan di perangkat ini.";wmDeviceSyncRender();return;
-  }
-  wmDeviceSync.preferences=preferences;
-  wmDeviceSync.nextAt=Date.now()+wmDeviceSyncInterval();
-  wmDeviceSync.message="Pengaturan tersimpan untuk perangkat dan gudang ini.";
-  wmDeviceSyncRender();wmScheduleDeviceSync();
-});
-wmDeviceSyncUi("Now").addEventListener("click",()=>{
-  if(!wmDeviceSyncAllowed()||!wmDeviceSync.preferences)return;
-  wmDeviceSync.requested=true;
-  wmRunDeviceSync();
-});
-
 let wmCloudStatusError=false;
 function wmRenderCloudMode(){
   const label=!navigator.onLine?"Offline":!wmCloudSyncState.active?"Cloud belum tersambung":wmCloudStatusError?"Koneksi cloud bermasalah":"Online";
   document.querySelectorAll("[data-wm-cloud-mode] > span").forEach(el=>{el.textContent=label});
-  wmDeviceSyncRender();
+  document.getElementById("wmDeviceSyncLabel").textContent=label;
 }
 function wmCloudStatus(message,isError=false){
   const el=document.getElementById("syncState");
@@ -4896,10 +4740,9 @@ window.addEventListener("online",wmRenderCloudMode);
 window.addEventListener("offline",wmRenderCloudMode);
 async function wmStartCloudSync(departmentId){
   if(!departmentId)throw new Error("ID gudang tidak tersedia untuk sinkronisasi.");
-  wmStopDeviceSync();
   if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();
   const ref=doc(firestore,"departments",departmentId,"cloudState","current");
-  wmCloudSyncState={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false};
+  wmCloudSyncState={...wmCloudSyncState,active:false,departmentId,ref,baseVersion:0,pending:false,conflict:false,remote:null,savingStock:false};
   wmRenderCloudMode();
   const stockViewRef=doc(firestore,"departments",departmentId,"stockView","current");
   const writerId=wmCloudSyncState.writerId;
@@ -4928,16 +4771,27 @@ async function wmStartCloudSync(departmentId){
     const data=snap.data(),version=Number(data.version||0);
     if(data.writerId===wmCloudSyncState.writerId){wmCloudSyncState.baseVersion=version;return}
     if(version<=wmCloudSyncState.baseVersion)return;
-    if(wmDeviceSync.preferences?.enabled&&wmDeviceSyncAllowed()&&wmDeviceSyncBusy()){
-      if(version>Number(wmDeviceSync.remote?.version||0))wmDeviceSync.remote=data;
-      wmDeviceSync.message="Data baru menunggu sampai aktivitas selesai.";
-      wmDeviceSyncRender();wmScheduleDeviceSync();return;
+    if(wmCloudSyncState.pending||wmCloudSyncState.savingStock){
+      if(version>Number(wmCloudSyncState.remote?.version||0))wmCloudSyncState.remote=data;
+      return;
     }
-    if(wmCloudSyncState.pending){wmCloudSyncState.conflict=true;wmCloudSyncState.active=false;wmCloudStatus("Konflik perubahan — muat ulang untuk mengambil data terbaru",true);return}
-    try{const next=window.wmDecodeCloudInventory(data.payload);wmCloudSyncState.baseVersion=version;window.wmApplyCloudDb?.(next);wmCloudStatus("Tersinkron · data terbaru diterima")}catch(error){wmCloudStatus("Gagal membaca pembaruan cloud",true)}
+    wmReceiveCloudInventory(wmCloudSyncState,data);
   },error=>{wmCloudSyncState.active=false;wmCloudStatus("Koneksi cloud terputus",true);console.error(error)});
   wmCloudStatus("Cloud aktif · inventaris gudang tersambung");
-  wmStartDeviceSync();
+}
+function wmReceiveCloudInventory(state,data){
+  const version=Number(data.version||0);
+  if(state!==wmCloudSyncState||!state.active||version<=state.baseVersion)return;
+  try{
+    wmApplyRealtimeInventory(window.wmDecodeCloudInventory(data.payload));
+    state.baseVersion=version;
+    wmCloudStatus("Online · data terbaru diterima");
+  }catch(error){wmCloudStatus("Gagal membaca pembaruan cloud",true)}
+}
+function wmFlushCloudInventory(state){
+  const data=state.remote;
+  state.remote=null;
+  if(data)wmReceiveCloudInventory(state,data);
 }
 function wmQueueCloudSync(snapshot){
   const state=wmCloudSyncState;
@@ -5033,6 +4887,7 @@ async function wmSaveCloudInventory(snapshot,state){
     return saved.inventory;
   }finally{
     state.pending=false;
+    wmFlushCloudInventory(state);
   }
 }
 function wmRequireStockConnection(){
@@ -5058,6 +4913,7 @@ async function wmSaveCloudStock(snapshot){
     state.savingStock=false;
   }
   if(wmCloudSyncState===state&&state.active)window.wmApplyCloudDb(saved);
+  wmFlushCloudInventory(state);
 }
 
 // Interwarehouse Cloud Transfer v1.4.1.
@@ -5710,13 +5566,21 @@ function wmStartCrossStockCloudReaders(departments){
     wmCrossStockUnsubs.push(unsub);
   });
 }
-window.wmStartCrossStockCloudReaders=wmStartCrossStockCloudReaders;
-window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;wmStopDeviceSync();wmRenderCloudMode();clearTimeout(wmCloudSyncState.timer)}};
+window.wmWatchCrossStockView=view=>{
+  if(["dashboard","crossStock","copotan","serviceReceived","shipping","receiving"].includes(view)){
+    if(wmCrossStockUnsubs.length)return;
+    wmStartCrossStockCloudReaders(window.wmActiveDepartments||[]);
+  }else{
+    wmCrossStockUnsubs.forEach(unsubscribe=>unsubscribe());
+    wmCrossStockUnsubs=[];
+  }
+};
+window.wmCloudSync={get active(){return wmCloudSyncState.active},get savingStock(){return wmCloudSyncState.savingStock===true},start:wmStartCloudSync,queue:wmQueueCloudSync,requireStockConnection:wmRequireStockConnection,saveStock:wmSaveCloudStock,stop(){if(wmCloudSyncState.unsubscribe)wmCloudSyncState.unsubscribe();wmTransferUnsubs.forEach(fn=>fn());wmTransferUnsubs=[];wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];window.wmCrossStockCloudData={};wmCloudSyncState.active=false;wmRenderCloudMode();clearTimeout(wmCloudSyncState.timer)}};
 window.wmOpenAdminWarehouse=async function(departmentId,departmentName){
  if(window.wmIsSuperAdmin!==true||window.wmEmployeeSession||!auth.currentUser)throw new Error("Hanya Admin Utama yang dapat membuka gudang.");if(wmCloudSyncState.pending)throw new Error("Tunggu sinkronisasi gudang sebelumnya selesai sebelum berpindah.");
  const fresh=await getDoc(doc(firestore,"departments",departmentId));if(!fresh.exists()||fresh.data().status!=="ACTIVE")throw new Error("Departemen tidak aktif atau sudah dihapus.");const name=String(fresh.data().name||"").trim();if(!name||name!==String(departmentName||"").trim())throw new Error("Nama departemen berubah. Muat ulang daftar gudang.");
  const gate=document.getElementById("wmOfflinePreviewGate"),app=document.getElementById("wmAppShell"),message=document.getElementById("wmGateMessage");if(message)message.textContent="Menghubungkan ruang kerja…";window.wmCloudSync.stop();window.wmSetCloudDepartment(departmentId);
- try{await wmStartCloudSync(departmentId);window.wmCloudDepartmentId=departmentId;window.wmStartCrossStockCloudReaders?.(window.wmActiveDepartments||[]);wmEnterWarehouse(name);if(message)message.textContent=""}
+ try{await wmStartCloudSync(departmentId);window.wmCloudDepartmentId=departmentId;wmEnterWarehouse(name);if(message)message.textContent=""}
  catch(error){window.wmCloudSync.stop();window.wmSetCloudDepartment(null);if(gate){gate.style.removeProperty("display");gate.classList.add("active")}if(app){app.style.setProperty("display","none","important");app.style.visibility="hidden"}throw new Error("Gudang gagal dibuka: "+(error?.message||"koneksi tidak tersedia"));}
 };
 
@@ -5768,6 +5632,64 @@ function wmCommitMasterRackMetadata(tx,ref,state,inventory){
   if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error("Data gudang melewati batas aman cloud 850 KB.");
   tx.set(ref,{version:Number(state.version||0)+1,payload,writerId:wmCloudSyncState.writerId+":master-request",updatedAt:serverTimestamp()});
 }
+const wmMaintenanceRef=doc(firestore,"appSettings","maintenance");
+const wmMaintenanceForm=document.getElementById("wmMaintenanceSchedule");
+const wmMaintenanceNotice=document.getElementById("wmMaintenanceNotice");
+let wmMaintenancePolicy=null;
+let wmMaintenanceTimer;
+let wmMaintenanceUnsubscribe;
+
+function wmMaintenanceActive(now=new Date()){
+  const {enabled,startMinute,duration}=wmMaintenancePolicy||{};
+  if(enabled!==true)return false;
+  const minute=(now.getUTCHours()*60+now.getUTCMinutes()+420)%1440;
+  return (minute-startMinute+1440)%1440<duration;
+}
+function wmRenderMaintenance(){
+  clearTimeout(wmMaintenanceTimer);
+  if(wmMaintenanceActive()){
+    if(!wmMaintenanceNotice.open)wmMaintenanceNotice.showModal();
+  }else if(wmMaintenanceNotice.open){
+    wmMaintenanceNotice.close();
+  }
+  if(wmMaintenancePolicy?.enabled)wmMaintenanceTimer=setTimeout(wmRenderMaintenance,60000-Date.now()%60000);
+}
+wmMaintenanceNotice.addEventListener("cancel",event=>event.preventDefault());
+
+function wmReadMaintenanceFields(){
+  const policy=wmMaintenancePolicy||{};
+  const start=policy.startMinute??120;
+  document.getElementById("wmMaintenanceEnabled").checked=policy.enabled===true;
+  document.getElementById("wmMaintenanceStart").value=
+    String(Math.floor(start/60)).padStart(2,"0")+":"+String(start%60).padStart(2,"0");
+  document.getElementById("wmMaintenanceDuration").value=policy.duration??15;
+  for(const field of wmMaintenanceForm.elements)field.disabled=false;
+}
+
+function wmWatchMaintenance(){
+  wmMaintenanceUnsubscribe?.();
+  wmMaintenanceUnsubscribe=onSnapshot(wmMaintenanceRef,snapshot=>{
+    if(snapshot.metadata.fromCache)return;
+    wmMaintenancePolicy=snapshot.exists()?snapshot.data():null;
+    wmRenderMaintenance();
+    if(wmCanConfigureMasterApproval())wmReadMaintenanceFields();
+  },error=>console.error("Jadwal maintenance tidak dapat dibaca",error));
+}
+wmMaintenanceForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!wmCanConfigureMasterApproval()||!wmMaintenanceForm.reportValidity())return;
+  const [hour,minute]=document.getElementById("wmMaintenanceStart").value.split(":").map(Number);
+  const enabled=document.getElementById("wmMaintenanceEnabled").checked;
+  const duration=document.getElementById("wmMaintenanceDuration").valueAsNumber;
+  const startMinute=hour*60+minute;
+  const status=document.getElementById("wmMaintenanceStatus");
+  try{
+    await setDoc(wmMaintenanceRef,{enabled,startMinute,duration,updatedAt:serverTimestamp()});
+    status.textContent="Jadwal harian tersimpan dalam WIB.";
+  }catch{
+    status.textContent="Jadwal gagal disimpan. Periksa koneksi atau izin akses.";
+  }
+});
 const wmMasterApprovalPolicyRef=doc(firestore,"appSettings","masterApproval");
 function wmMasterApprovalRequired(snapshot){
   return !snapshot.exists()||snapshot.data().requireApproval!==false;
@@ -7038,7 +6960,15 @@ loginForm.addEventListener("submit", async (event) => {
   button.textContent = "MEMERIKSA...";
   setMessage(loginMessage, "Menghubungkan akun…", false);
   try {
+    const maintenance=await getDocFromServer(wmMaintenanceRef);
+    wmMaintenancePolicy=maintenance.exists()?maintenance.data():null;
+    if(wmMaintenanceActive()){
+      wmRenderMaintenance();
+      setMessage(loginMessage,"Silakan masuk kembali setelah maintenance selesai.");
+      return;
+    }
     const result = await signInWithEmailAndPassword(auth, email, password);
+    wmWatchMaintenance();
     const snap = await getDoc(doc(firestore, "users", result.user.uid));
     if (!snap.exists()) {
       await signOut(auth);
@@ -7055,6 +6985,7 @@ loginForm.addEventListener("submit", async (event) => {
       }
       window.wmEmployeeSession = null;
       window.wmIsSuperAdmin = true;
+      wmReadMaintenanceFields();
       wmResetAccessContext();
       window.wmAccessContext = wmBuildAccessContext({uid:result.user.uid,role:"SUPER_ADMIN",status:"APPROVED"});
       document.body.classList.remove("wm-employee-mode");
@@ -7064,7 +6995,7 @@ loginForm.addEventListener("submit", async (event) => {
         const activeDepartmentSnapshot = await getDocs(query(collection(firestore, "departments"), where("status", "==", "ACTIVE")));
         window.wmActiveDepartments = activeDepartmentSnapshot.docs.map(item => ({id:item.id,name:String(item.data().name||"").trim()})).filter(item=>item.id&&item.name);
         window.wmActiveDepartmentNames = window.wmActiveDepartments.map(item=>item.name);
-        window.wmStartCrossStockCloudReaders?.(window.wmActiveDepartments);
+        
         window.dispatchEvent(new CustomEvent("wm-active-departments-updated"));
       } catch (departmentLoadError) {
         console.error("Load active departments for cross-stock failed:", departmentLoadError);
@@ -7124,7 +7055,7 @@ loginForm.addEventListener("submit", async (event) => {
     }
     window.wmCloudDepartmentId = profile.departmentId;
     window.wmActiveDepartmentNames = (window.wmActiveDepartments||[]).map(item=>item.name);
-    window.wmStartCrossStockCloudReaders?.(window.wmActiveDepartments);
+    
     window.dispatchEvent(new CustomEvent("wm-active-departments-updated"));
     document.body.classList.add("wm-employee-mode");
     window.wmEmployeeSession = {
@@ -7484,13 +7415,9 @@ forgotForm.addEventListener("submit", async (event) => {
     padding-top: 8px;
   }
   .sidebar-bottom .version { margin-top: 8px; }
-  #wmDeviceSyncSettings { display: inline-block; min-height: 24px; margin-top: 2px; padding: 2px 0; text-align: left; }
-  #wmDeviceSyncSettings[hidden] { display: none; }
 }
 </style>
 <style id="wm-device-sync-dialog-style">
-#wmDeviceSyncEnabled { display: inline-block; width: auto; margin: 0 6px 0 0; vertical-align: middle; }
-#wmDeviceSyncReport { min-height: 2.6em; font-size: 12px; line-height: 1.45; }
 </style>
 </body>
 </html>
