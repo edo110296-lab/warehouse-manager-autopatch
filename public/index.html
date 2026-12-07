@@ -1424,6 +1424,7 @@ function wmValidateBarcodePlacement(previous,next){
 window.wmStockRackError=wmStockRackError;
 window.wmValidateBarcodePlacement=wmValidateBarcodePlacement;
 // Wire format v2 stores active stock once per normalized barcode in each department.
+const wmMasterPhotoPrefix="master-photo:";
 function wmEncodeCloudInventory(inventory){
   const {balances=[],...metadata}=inventory;
   const items=new Map((metadata.items||[]).map(item=>[item.id,item]));
@@ -1499,6 +1500,7 @@ async function savePhoto(id,dataUrl){
 }
 async function loadPhoto(photoRef){
  if(!photoRef)return '';
+ if(photoRef.startsWith(wmMasterPhotoPrefix))return await window.wmMasterItems?.photoById(photoRef.slice(wmMasterPhotoPrefix.length))||'';
  if(photoRef.startsWith('idb:')){try{return await readPhotoFromDb(photoRef.slice(4))}catch(e){return localStorage.getItem('wm-photo-'+photoRef.slice(4))||''}}
  if(photoRef.startsWith('local:'))return localStorage.getItem('wm-photo-'+photoRef.slice(6))||'';
  return photoRef;
@@ -3465,7 +3467,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.81";
+const WM_APP_VERSION = "1.4.10.82";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4938,6 +4940,44 @@ function wmQueueCloudSync(snapshot){
     }
   },650);
 }
+const wmCloudInventoryByteLimit=850000;
+function wmCloudInventoryBytes(payload){
+  return new Blob([JSON.stringify(payload)]).size;
+}
+function wmCanReferenceMasterPhoto(item){
+  return typeof item?.masterId==="string"&&item.masterId.length>0&&
+    !item.masterId.includes("/")&&item.masterId!=="."&&item.masterId!==".."&&
+    typeof item.photo==="string"&&item.photo.startsWith("data:image/");
+}
+async function wmCompactCloudMasterPhotos(inventory,readMaster){
+  const candidates=(inventory.items||[]).filter(wmCanReferenceMasterPhoto)
+    .sort((a,b)=>b.photo.length-a.photo.length);
+  if(!candidates.length)return inventory;
+  // Read the largest candidates first and share a lookup for duplicate Master IDs.
+  const largest=candidates.slice(0,30);
+  const ids=[...new Set(largest.map(item=>item.masterId))];
+  const masters=new Map(await Promise.all(ids.map(async id=>[id,await readMaster(id)])));
+  let replaced=false;
+  const items=inventory.items.map(item=>{
+    const master=masters.get(item.masterId);
+    if(!wmCanReferenceMasterPhoto(item)||master?.status!=="APPROVED"||master.photo!==item.photo)return item;
+    replaced=true;
+    return {...item,photo:wmMasterPhotoPrefix+item.masterId};
+  });
+  return replaced?{...inventory,items}:inventory;
+}
+const wmMasterPhotoRequests=new Map();
+async function wmReadMasterPhotoById(id){
+  if(!auth.currentUser||!id||id.includes("/")||id==="."||id==="..")return "";
+  const key=auth.currentUser.uid+":"+id;
+  if(wmMasterPhotoRequests.has(key))return wmMasterPhotoRequests.get(key);
+  const request=getDoc(doc(firestore,"masterItems",id)).then(snap=>{
+    const photo=snap.exists()&&snap.data().status==="APPROVED"?snap.data().photo:null;
+    return typeof photo==="string"?photo:"";
+  }).finally(()=>wmMasterPhotoRequests.delete(key));
+  wmMasterPhotoRequests.set(key,request);
+  return request;
+}
 async function wmWriteCloudInventory(snapshot,state){
   const {baseVersion:expected,ref,writerId,departmentId}=state;
   return runTransaction(firestore,async tx=>{
@@ -4946,27 +4986,35 @@ async function wmWriteCloudInventory(snapshot,state){
     const current=Number(snap.data().version||0);
     if(current!==expected)throw new Error("Stok berubah dari perangkat lain. Muat ulang sebelum mencoba lagi.");
     const previous=window.wmDecodeCloudInventory(snap.data().payload);
-    const next={...snapshot,pendingMasterRacks:previous.pendingMasterRacks||[]};
+    let next={...snapshot,pendingMasterRacks:previous.pendingMasterRacks||[]};
     if(previous.copotanSettings)next.copotanSettings=previous.copotanSettings;
     if(previous.copotanDepartmentSettings)next.copotanDepartmentSettings=previous.copotanDepartmentSettings;
     wmRecordCopotanOutgoing(previous,next);
-    const payload=window.wmEncodeCloudInventory(next);
-    if(new Blob([JSON.stringify(payload)]).size>850000)throw new Error("Data gudang melewati batas aman cloud 850 KB.");
+    let payload=window.wmEncodeCloudInventory(next);
+    if(wmCloudInventoryBytes(payload)>wmCloudInventoryByteLimit){
+      next=await wmCompactCloudMasterPhotos(next,async id=>{
+        const master=await tx.get(doc(firestore,"masterItems",id));
+        return master.exists()?master.data():null;
+      });
+      payload=window.wmEncodeCloudInventory(next);
+    }
+    if(wmCloudInventoryBytes(payload)>wmCloudInventoryByteLimit)throw new Error("Data gudang masih melewati batas aman cloud 850 KB setelah foto Master diringkas.");
     window.wmValidateBarcodePlacement(previous,window.wmDecodeCloudInventory(payload));
     const version=current+1;
     tx.set(ref,{version,payload,writerId,updatedAt:serverTimestamp()});
     const viewRef=doc(firestore,"departments",departmentId,"stockView","current");
     tx.set(viewRef,{payload:window.wmEncodeCloudInventory(wmStockViewPayload(next)),writerId,updatedAt:serverTimestamp()});
-    return version;
+    return {version,inventory:next};
   });
 }
 async function wmSaveCloudInventory(snapshot,state){
   try{
-    const version=await wmWriteCloudInventory(snapshot,state);
+    const saved=await wmWriteCloudInventory(snapshot,state);
     if(wmCloudSyncState===state&&state.active){
-      state.baseVersion=version;
+      state.baseVersion=saved.version;
       wmCloudStatus("Tersinkron ke cloud");
     }
+    return saved.inventory;
   }finally{
     state.pending=false;
   }
@@ -4984,15 +5032,16 @@ async function wmSaveCloudStock(snapshot){
   state.pending=true;
   state.savingStock=true;
   wmCloudStatus("Menyimpan transaksi ke cloud…");
+  let saved;
   try{
-    await wmSaveCloudInventory(snapshot,state);
+    saved=await wmSaveCloudInventory(snapshot,state);
   }catch(error){
     if(wmCloudSyncState===state)wmCloudStatus("Transaksi belum tersimpan di cloud",true);
     throw error;
   }finally{
     state.savingStock=false;
   }
-  if(wmCloudSyncState===state&&state.active)window.wmApplyCloudDb(snapshot);
+  if(wmCloudSyncState===state&&state.active)window.wmApplyCloudDb(saved);
 }
 
 // Interwarehouse Cloud Transfer v1.4.1.
@@ -5820,7 +5869,7 @@ async function wmCreateMasterItemsMany(payloads){
  });
  return records.map(record=>({id:record.ref.id,code:record.code,name:record.name,category:record.category,unit:record.unit,photo:record.photo,status:profile.role==="SUPER_ADMIN"?"APPROVED":"PENDING"}));
 }
-window.wmMasterItems={get:wmGetMasterItem,create:wmCreateMasterItem,createMany:wmCreateMasterItemsMany,update:wmUpdateMasterItem,approve:wmApproveMasterItem,delete:wmDeleteMasterItem};
+window.wmMasterItems={get:wmGetMasterItem,photoById:wmReadMasterPhotoById,create:wmCreateMasterItem,createMany:wmCreateMasterItemsMany,update:wmUpdateMasterItem,approve:wmApproveMasterItem,delete:wmDeleteMasterItem};
 
 async function wmLoadPendingMasterItems(){
   const rows=document.getElementById("wmMasterPendingRows"),count=document.getElementById("wmMasterPendingCount"),message=document.getElementById("wmMasterPendingMessage");
