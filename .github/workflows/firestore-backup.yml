@@ -1,0 +1,59 @@
+name: Warehouse Manager Firestore backup
+on:
+  schedule:
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+  actions: write
+concurrency:
+  group: wm-firestore-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: vars.WM_FIRESTORE_BACKUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      WM_FIREBASE_PROJECT: warehouse-manager-d5ed7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WM_BACKUP_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.WM_BACKUP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Export one consistent snapshot of Firestore
+        run: python3 tools/firestore_snapshot.py export "$RUNNER_TEMP/wm-firestore.json"
+      - name: Restore and verify against a clean emulator database
+        run: |
+          echo '{"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > "$RUNNER_TEMP/backup-emulator.json"
+          npx --yes firebase-tools emulators:exec --only firestore --project demo-wm-restore --config "$RUNNER_TEMP/backup-emulator.json" 'python3 tools/firestore_snapshot.py verify "$RUNNER_TEMP/wm-firestore.json"'
+      - name: Encrypt verified backup
+        env:
+          WM_BACKUP_PASSPHRASE: ${{ secrets.WM_BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$WM_BACKUP_PASSPHRASE"
+          printf "%s" "$WM_BACKUP_PASSPHRASE" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$RUNNER_TEMP/wm-firestore.json.gpg" "$RUNNER_TEMP/wm-firestore.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wm-firestore-verified-${{ github.run_id }}
+          path: ${{ runner.temp }}/wm-firestore.json.gpg
+          if-no-files-found: error
+      - name: Keep seven completed backups
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" |
+            jq -sr '[.[].artifacts[] | select((.name | startswith("wm-firestore-verified-")) and (.expired | not))] | sort_by(.created_at) | reverse | .[7:][] | .id' |
+            while read -r id; do
+              gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            done
