@@ -700,7 +700,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.89/warehouse-manager-v1.4.10.89.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.90/warehouse-manager-v1.4.10.90.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -835,36 +835,34 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
   <div class="app-shell">
     <aside class="sidebar">
       <div class="workspace-label">WORKSPACE</div>
-      <button class="nav-item active" data-view="dashboard"><span>▦</span> Ringkasan</button>
+      <button class="nav-item active" data-view="dashboard"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.4 12 3l9 7.4M5 9v12h5v-6h4v6h5V9"/></svg></span> Ringkasan</button>
       <div class="nav-group" id="wmCatalogNavGroup">
-        <button class="nav-item nav-group-toggle" id="wmCatalogMenuToggle" type="button" aria-expanded="false" aria-controls="wmCatalogSubmenu">
-          <span aria-hidden="true">▤</span><span class="nav-group-label">Barang &amp; Lokasi</span><span class="nav-chevron" aria-hidden="true">⌄</span>
+        <button class="nav-item nav-group-toggle" id="wmCatalogMenuToggle" type="button" aria-expanded="false" aria-controls="wmCatalogSubmenu"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2"/></svg></span><span class="nav-group-label">Barang &amp; Lokasi</span><span class="nav-chevron" aria-hidden="true">⌄</span>
         </button>
         <div class="nav-submenu" id="wmCatalogSubmenu" hidden>
-          <button class="nav-item" data-view="inventory"><span aria-hidden="true">▤</span> Barang</button>
-          <button class="nav-item" data-view="locations"><span aria-hidden="true">▥</span> Lokasi</button>
+          <button class="nav-item" data-view="inventory"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 12h6"/></svg></span> Barang</button>
+          <button class="nav-item" data-view="locations"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5 6-11a6 6 0 1 0-12 0c0 6 6 11 6 11zM12 8h.01"/></svg></span> Lokasi</button>
         </div>
       </div>
-      <button class="nav-item" data-view="crossStock"><span>⌕</span> Cek stok antar-gudang</button>
-      <button class="nav-item" data-view="scan"><span>⌗</span> Scan inventaris <b class="nav-tag">BARU</b></button>
+      <button class="nav-item" data-view="crossStock"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l5 5M10 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM7 10h6"/></svg></span> Cek stok antar-gudang</button>
+      <button class="nav-item" data-view="scan"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M7 8v8m3-8v8m4-8v8m3-8v8"/></svg></span> Scan inventaris <b class="nav-tag">BARU</b></button>
 
-      <button class="nav-item" data-view="transactions"><span>⇄</span> Transaksi stok</button>
+      <button class="nav-item" data-view="transactions"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-4-4M20 8l-4 4M20 16H4l4-4m-4 4 4 4"/></svg></span> Transaksi stok</button>
       <div class="nav-group" id="wmTransferNavGroup">
-        <button class="nav-item nav-group-toggle" id="wmTransferMenuToggle" type="button" aria-expanded="false" aria-controls="wmTransferSubmenu">
-          <span aria-hidden="true">🚚</span><span class="nav-group-label">Mutasi Barang</span><span class="nav-chevron" aria-hidden="true">⌄</span>
+        <button class="nav-item nav-group-toggle" id="wmTransferMenuToggle" type="button" aria-expanded="false" aria-controls="wmTransferSubmenu"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7M7 18v1m10-1v1"/></svg></span><span class="nav-group-label">Mutasi Barang</span><span class="nav-chevron" aria-hidden="true">⌄</span>
         </button>
         <div class="nav-submenu" id="wmTransferSubmenu" hidden>
-          <button class="nav-item" data-view="shipping"><span aria-hidden="true">➤</span> Pengiriman Barang</button>
-          <button class="nav-item" data-view="receiving"><span aria-hidden="true">⬡</span> Penerimaan Barang</button>
+          <button class="nav-item" data-view="shipping"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v11H3zM13 12h8m-3-3 3 3-3 3"/></svg></span> Pengiriman Barang</button>
+          <button class="nav-item" data-view="receiving"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 7h10v11H11zM3 12h8m-3-3-3 3 3 3"/></svg></span> Penerimaan Barang</button>
         </div>
       </div>
-      <button class="nav-item" type="button" data-view="copotan"><span aria-hidden="true">▥</span> Copotan</button>
-      <button class="nav-item" type="button" data-view="serviceReceived"><span aria-hidden="true">↩</span> Service Diterima</button>
-      <button class="nav-item" data-view="reports"><span>▧</span> Laporan</button>
-      <button class="nav-item" data-view="stockOpname"><span>▣</span> Stock Opname</button>
-      <button class="nav-item" data-view="departments" id="wmDepartmentsNav"><span>▤</span> Kelola Departemen</button>
-      <button class="nav-item" data-view="employeeApprovals" id="wmEmployeeApprovalsNav"><span>✓</span> Persetujuan Karyawan <b class="nav-tag" id="wmPendingEmployeeCount" hidden>0</b></button>
-      <button class="nav-item" data-view="adminCenter" id="wmAdminCenterNav" style="display:none"><span>▣</span> Pusat Kendali Admin Utama</button>
+      <button class="nav-item" type="button" data-view="copotan"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v4h-5a2 2 0 1 0-4 0H5z"/></svg></span> Copotan</button>
+      <button class="nav-item" type="button" data-view="serviceReceived"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg></span> Service Diterima</button>
+      <button class="nav-item" data-view="reports"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM8 17v-3m4 3v-5m4 5v-7"/></svg></span> Laporan</button>
+      <button class="nav-item" data-view="stockOpname"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12l1 1 2-2m2 1h3M8 17h8"/></svg></span> Stock Opname</button>
+      <button class="nav-item" data-view="departments" id="wmDepartmentsNav"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21v-7h5v7m8 0v-7h5v7M9 8h6v4H9zm3 4v4m-7-2v-2h14v2"/></svg></span> Kelola Departemen</button>
+      <button class="nav-item" data-view="employeeApprovals" id="wmEmployeeApprovalsNav"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 20v-3c0-3 3-5 7-5m3 5 2 2 4-5"/></svg></span> Persetujuan Karyawan <b class="nav-tag" id="wmPendingEmployeeCount" hidden>0</b></button>
+      <button class="nav-item" data-view="adminCenter" id="wmAdminCenterNav" style="display:none"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-3 7-9V6l-7-3-7 3v6c0 6 7 9 7 9zM9 12l2 2 4-4"/></svg></span> Pusat Kendali Admin Utama</button>
       <div class="sidebar-bottom"><div class="offline-card"><span class="offline-dot"></span><div><b>Mode perangkat</b><small id="wmDeviceSyncLabel">Memeriksa koneksi</small></div></div><small class="version">PROTOTIPE · V2.2</small></div>
     </aside>
     <main class="main-content">
@@ -1004,9 +1002,9 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
         <div class="page-heading"><div><div class="eyebrow">OPERASIONAL</div><h1>Transaksi stok</h1><p>Semua pencatatan barang masuk, barang keluar, dan perpindahan lokasi tersedia di sini.</p></div></div>
         <select id="txType" class="hidden" aria-hidden="true" tabindex="-1"><option value="in" selected>Barang Masuk</option><option value="out">Barang Keluar</option><option value="move">Pindah Lokasi</option></select>
         <div id="transactionModeNav" class="transaction-mode-nav" role="tablist" aria-label="Pilih halaman transaksi">
-          <button type="button" class="active" role="tab" aria-selected="true" aria-controls="txInPanel" data-tx-mode="in">＋ Barang Masuk</button>
-          <button type="button" role="tab" aria-selected="false" aria-controls="txOutPanel" data-tx-mode="out">－ Barang Keluar</button>
-          <button type="button" role="tab" aria-selected="false" aria-controls="txMovePanel" data-tx-mode="move">⇄ Pindah Lokasi</button>
+          <button type="button" class="active" role="tab" aria-selected="true" aria-controls="txInPanel" data-tx-mode="in"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4-4 4 4 4-4M4 20h16"/></svg></span>Barang Masuk</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="txOutPanel" data-tx-mode="out"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4m-4 4 4-4 4 4M4 20h16"/></svg></span>Barang Keluar</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="txMovePanel" data-tx-mode="move"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-4-4m4 4-4 4m0 4H4l4-4m-4 4 4 4"/></svg></span>Pindah Lokasi</button>
         </div>
         <div id="txInPanel" class="tx-mode-panel"><section class="surface transaction-surface">
           <form id="stockInForm">
@@ -1215,10 +1213,10 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 <section class="view" id="copotan">
   <div class="page-heading"><div><h1>Copotan</h1><p>Saldo barang dari transaksi Barang Keluar yang diizinkan.</p></div></div>
   <div class="transaction-mode-nav" id="wmCopotanTabs" aria-label="Submenu Copotan">
-    <button type="button" data-copotan-tab="category">Kategori Barang</button>
-    <button type="button" data-copotan-tab="service">Service</button>
-    <button type="button" data-copotan-tab="nonService">Non Service</button>
-    <button type="button" data-copotan-tab="addition">Penambahan</button>
+    <button type="button" data-copotan-tab="category"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h9l8 8-8 8-9-9zM7 8h.01"/></svg></span>Kategori Barang</button>
+    <button type="button" data-copotan-tab="service"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5a5 5 0 0 0-6 6l-5 5 4 4 5-5a5 5 0 0 0 6-6l-4 3-2-2z"/></svg></span>Service</button>
+    <button type="button" data-copotan-tab="nonService"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></span>Non Service</button>
+    <button type="button" data-copotan-tab="addition"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M4 12h16"/></svg></span>Penambahan</button>
   </div>
   <section class="surface" id="wmCopotanPanel">
     <div class="form-grid"><label>Cari barang atau dokumen<input id="wmCopotanSearch" type="search"></label><label>Gudang sumber<select id="wmCopotanWarehouse"></select></label></div>
@@ -1228,8 +1226,8 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
 <section class="view" id="serviceReceived">
   <div class="page-heading"><div><h1>Service Diterima</h1><p>Terima barang servis kembali ke inventaris gudang.</p></div></div>
   <div class="transaction-mode-nav" id="wmServiceTabs" aria-label="Submenu Service Diterima">
-    <button type="button" data-service-tab="stock">Stok Barang</button>
-    <button type="button" data-service-tab="consumables">Habis Pakai</button>
+    <button type="button" data-service-tab="stock"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM8 10h8m-8 4h8"/></svg></span>Stok Barang</button>
+    <button type="button" data-service-tab="consumables"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3"/></svg></span>Habis Pakai</button>
   </div>
   <section class="surface" id="wmServiceStock">
     <form id="wmServiceReceiveForm">
@@ -1245,7 +1243,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     </main>
   </div>
 
-  <nav class="mobile-nav"><button class="active" data-view="dashboard"><span>▦</span>Beranda</button><div class="mobile-nav-group"><button type="button" id="wmMobileCatalogToggle" aria-expanded="false" aria-controls="wmMobileCatalogMenu"><span aria-hidden="true">▤</span>Data</button><div id="wmMobileCatalogMenu" class="mobile-nav-menu" hidden><button type="button" data-view="inventory"><span aria-hidden="true">▤</span>Barang</button><button type="button" data-view="locations"><span aria-hidden="true">▥</span>Lokasi</button></div></div><button data-view="crossStock"><span>⌕</span>Cek Stok</button><button data-view="scan"><span class="scan-nav-icon">⌗</span>Scan</button><button data-view="transactions"><span>⇄</span>Stok</button><div class="mobile-nav-group"><button type="button" id="wmMobileTransferToggle" aria-expanded="false" aria-controls="wmMobileTransferMenu"><span aria-hidden="true">🚚</span>Mutasi</button><div id="wmMobileTransferMenu" class="mobile-nav-menu" hidden><button type="button" data-view="shipping"><span aria-hidden="true">➤</span>Pengiriman Barang</button><button type="button" data-view="receiving"><span aria-hidden="true">⬡</span>Penerimaan Barang</button></div></div><div class="mobile-nav-group" id="wmMobileCopotanNav" hidden><button type="button" id="wmMobileCopotanToggle" aria-expanded="false" aria-controls="wmMobileCopotanMenu"><span aria-hidden="true">▥</span>Copotan</button><div id="wmMobileCopotanMenu" class="mobile-nav-menu" hidden><button type="button" data-view="copotan"><span aria-hidden="true">▥</span>Copotan</button><button type="button" data-view="serviceReceived"><span aria-hidden="true">↩</span>Service Diterima</button></div></div><button data-view="stockOpname"><span>▣</span>Opname</button><div class="mobile-nav-group mobile-admin-nav" id="wmMobileAdminNav" hidden><button type="button" id="wmMobileAdminToggle" aria-expanded="false" aria-controls="wmMobileAdminMenu"><span aria-hidden="true">⚙</span>Admin</button><div id="wmMobileAdminMenu" class="mobile-nav-menu" hidden><button type="button" data-view="employeeApprovals"><span aria-hidden="true">✓</span>Persetujuan Karyawan</button><button type="button" data-view="adminCenter"><span aria-hidden="true">▣</span>Pusat Kendali Admin Utama</button></div></div></nav>
+  <nav class="mobile-nav"><button class="active" data-view="dashboard"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.4 12 3l9 7.4M5 9v12h5v-6h4v6h5V9"/></svg></span>Beranda</button><div class="mobile-nav-group"><button type="button" id="wmMobileCatalogToggle" aria-expanded="false" aria-controls="wmMobileCatalogMenu"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h7l2 2h9v11H3zM3 7V5h7l2 2"/></svg></span>Data</button><div id="wmMobileCatalogMenu" class="mobile-nav-menu" hidden><button type="button" data-view="inventory"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM3 4h18v3H3zM9 12h6"/></svg></span>Barang</button><button type="button" data-view="locations"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5 6-11a6 6 0 1 0-12 0c0 6 6 11 6 11zM12 8h.01"/></svg></span>Lokasi</button></div></div><button data-view="crossStock"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15l5 5M10 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM7 10h6"/></svg></span>Cek Stok</button><button data-view="scan"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M7 8v8m3-8v8m4-8v8m3-8v8"/></svg></span>Scan</button><button data-view="transactions"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-4-4M20 8l-4 4M20 16H4l4-4m-4 4 4 4"/></svg></span>Stok</button><div class="mobile-nav-group"><button type="button" id="wmMobileTransferToggle" aria-expanded="false" aria-controls="wmMobileTransferMenu"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7M7 18v1m10-1v1"/></svg></span>Mutasi</button><div id="wmMobileTransferMenu" class="mobile-nav-menu" hidden><button type="button" data-view="shipping"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v11H3zM13 12h8m-3-3 3 3-3 3"/></svg></span>Pengiriman Barang</button><button type="button" data-view="receiving"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 7h10v11H11zM3 12h8m-3-3-3 3 3 3"/></svg></span>Penerimaan Barang</button></div></div><div class="mobile-nav-group" id="wmMobileCopotanNav" hidden><button type="button" id="wmMobileCopotanToggle" aria-expanded="false" aria-controls="wmMobileCopotanMenu"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v4h-5a2 2 0 1 0-4 0H5z"/></svg></span>Copotan</button><div id="wmMobileCopotanMenu" class="mobile-nav-menu" hidden><button type="button" data-view="copotan"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v4h-5a2 2 0 1 0-4 0H5z"/></svg></span>Copotan</button><button type="button" data-view="serviceReceived"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 12l3 3 5-6"/></svg></span>Service Diterima</button></div></div><button data-view="stockOpname"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM8 12l1 1 2-2m2 1h3M8 17h8"/></svg></span>Opname</button><div class="mobile-nav-group mobile-admin-nav" id="wmMobileAdminNav" hidden><button type="button" id="wmMobileAdminToggle" aria-expanded="false" aria-controls="wmMobileAdminMenu"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/></svg></span>Admin</button><div id="wmMobileAdminMenu" class="mobile-nav-menu" hidden><button type="button" data-view="employeeApprovals"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 20v-3c0-3 3-5 7-5m3 5 2 2 4-5"/></svg></span>Persetujuan Karyawan</button><button type="button" data-view="adminCenter"><span class="wm-module-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-3 7-9V6l-7-3-7 3v6c0 6 7 9 7 9zM9 12l2 2 4-4"/></svg></span>Pusat Kendali Admin Utama</button></div></div></nav>
 
   <dialog id="wmMaintenanceNotice" class="app-dialog" aria-labelledby="wmMaintenanceNoticeTitle">
     <h2 id="wmMaintenanceNoticeTitle">Warehouse Manager sedang maintenance</h2>
@@ -2401,7 +2399,7 @@ function render(){
  }));
  locationGrid.querySelectorAll('[data-edit-rack-item]').forEach(btn=>btn.addEventListener('click',()=>{if(window.wmRequirePermission('inventory.item.edit'))openEditItemDialog(btn.dataset.editRackItem,btn.dataset.rackId,'locations')}));
  locationGrid.querySelectorAll('[data-view-rack-qr]').forEach(btn=>btn.addEventListener('click',()=>showQr(btn.dataset.viewRackQr,null,"locations.control.itemView")));
- makeOptions(scanLocation,'Pilih gudang / lemari / rak');
+ makeOptions(scanLocation,'Pilih gudang / lemari / rak',wmSortedRackLocations());
  if(rackId){
    const rackItems=rackBalances.filter(b=>b.locationId===rackId);
    stockRackSummary.textContent=`${rackItems.length} jenis barang · ${rackItems.reduce((n,b)=>n+b.qty,0)} unit`;
@@ -3519,8 +3517,8 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.89";
-const WM_ANDROID_RELEASE_CODE = 5;
+const WM_APP_VERSION = "1.4.10.90";
+const WM_ANDROID_RELEASE_CODE = 6;
 function wmShowAndroidUpdate(){
   const link=document.getElementById("wmAndroidApkButton");
   const installed=Number(navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
@@ -7484,5 +7482,16 @@ forgotForm.addEventListener("submit", async (event) => {
 </style>
 <style id="wm-device-sync-dialog-style">
 </style>
+<style id="wm-module-icons">
+.wm-module-icon{display:inline-flex;vertical-align:middle;justify-content:center;align-items:center;color:#14528b;flex:none;line-height:1}
+.wm-module-icon svg{width:1.15em;height:1.15em;display:block}
+.sidebar button.active .wm-module-icon,.mobile-nav button.active .wm-module-icon{color:#06739e}
+button[data-tx-mode] .wm-module-icon,button[data-copotan-tab] .wm-module-icon,button[data-service-tab] .wm-module-icon{margin-inline-end:.35em;color:inherit}
+@media(max-width:960px){
+ html.wm-android-apk .mobile-nav{padding-top:5px;padding-bottom:2px;bottom:0}
+ html.wm-android-apk .mobile-nav .mobile-nav-menu{bottom:64px}
+}
+</style>
+<script>if(/\bWarehouseManagerAndroid\/\d+/.test(navigator.userAgent))document.documentElement.classList.add("wm-android-apk");</script>
 </body>
 </html>
