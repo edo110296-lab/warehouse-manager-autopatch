@@ -1,15 +1,15 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.92",
-  "to_version": "1.4.10.93",
+  "from_version": "1.4.10.93",
+  "to_version": "1.4.10.94",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js",
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "d03361361ee63d7c46b579868d7b85d9ad271bd3ec8e714ad9b30d535b15858b",
-    "public/sw.js": "b8b1c006aeff9a6d968200e1bd04f7f301c862a02cb217f2cea925368cd14381",
+    "public/index.html": "b70351030d70e00adc6d85678fb2d81ef1f60a36388835fbe540d7089d8cad51",
+    "public/sw.js": "ec7aeee11cab146fdc2b7be9e68ceded872d963b9161173f4fb8d4ebbfea0f05",
     "public/android-release.json": "32df1d218338b24bbbe0ebb182217fdbcfccf4c724bd336a32192ec9a8721d17"
   },
   "android": {
@@ -22,5 +22,5 @@
     "versionCode": 9,
     "versionName": "1.4.10.93"
   },
-  "patch_scope": "Notifikasi permintaan stok minimum di Android dan Akses Cepat Beranda"
+  "patch_scope": "Kunci kode barang dan simpan perubahan master pada identitas yang sama"
 }
