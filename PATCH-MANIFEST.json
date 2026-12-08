@@ -1,22 +1,24 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.86",
-  "to_version": "1.4.10.87",
+  "from_version": "1.4.10.87",
+  "to_version": "1.4.10.88",
   "runtime_patch_files": [
     "public/index.html",
-    "public/sw.js"
+    "public/sw.js",
+    "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "b6428951a568891d413a27fb91b4f3fb6c50ea84e4e8a08e9bed85a3e1788145",
-    "public/sw.js": "58df5206ce4cdb22cfb32cf59ba80382b1ba94c5499477cea5ccf2f83a76656d"
+    "public/index.html": "1a1c61989435b37a11cbc0bfb36ba327a4b200297db0ab03a3bff081c0ce6fe4",
+    "public/sw.js": "b3ce479738ee2be6947e90e24f02bbe8c5923ad4daa6d8e529a4fe2f3e0210f3",
+    "public/android-release.json": "76a2ddf76a27712f01764ad41678721f7e9c43663a56097beb9ad5fcf0050ec8"
   },
   "android": {
-    "sha256": "983abcfbdc738c8bd23268b38df536e4bda35021bbc8c1f4e2b3fe0c362871ad",
+    "sha256": "f29b269f1ea7c213289f41e81f3a3853c6b89c75e935f89dcbca5e1bef09bb77",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.87/warehouse-manager-v1.4.10.87.apk",
-    "filename": "warehouse-manager-v1.4.10.87.apk",
-    "version_code": 3
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.88/warehouse-manager-v1.4.10.88.apk",
+    "filename": "warehouse-manager-v1.4.10.88.apk",
+    "version_code": 4
   },
-  "patch_scope": "Retensi isian Barang Masuk/Keluar per daftar dan pemberitahuan pembaruan APK"
+  "patch_scope": "Versi APK hijau dan notifikasi pembaruan Android"
 }

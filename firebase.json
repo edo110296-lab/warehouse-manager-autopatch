@@ -27,6 +27,15 @@
             "value": "application/manifest+json"
           }
         ]
+      },
+      {
+        "source": "/android-release.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
       }
     ]
   }
