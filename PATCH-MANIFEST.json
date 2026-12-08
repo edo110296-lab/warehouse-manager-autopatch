@@ -1,22 +1,22 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.85",
-  "to_version": "1.4.10.86",
+  "from_version": "1.4.10.86",
+  "to_version": "1.4.10.87",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js"
   ],
   "release_sha256": {
-    "public/index.html": "005bfe66bd294cb7537b45407836c5a4a7d1ba595874e41192dd2d2edb371ce4",
-    "public/sw.js": "f8b5dcc688dcc27118f612fd07c0dfb9a4fe036b94bc03769a6781cf37d37375"
+    "public/index.html": "b6428951a568891d413a27fb91b4f3fb6c50ea84e4e8a08e9bed85a3e1788145",
+    "public/sw.js": "58df5206ce4cdb22cfb32cf59ba80382b1ba94c5499477cea5ccf2f83a76656d"
   },
   "android": {
-    "sha256": "d1353cf0b4fe67a3f26fd0ca8881d2dbd3d6f6edb0cdcef9f4aca1b91b02ff80",
+    "sha256": "983abcfbdc738c8bd23268b38df536e4bda35021bbc8c1f4e2b3fe0c362871ad",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.86/warehouse-manager-v1.4.10.86.apk",
-    "filename": "warehouse-manager-v1.4.10.86.apk",
-    "version_code": 2
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.87/warehouse-manager-v1.4.10.87.apk",
+    "filename": "warehouse-manager-v1.4.10.87.apk",
+    "version_code": 3
   },
-  "patch_scope": "Pemulihan tampilan pemilihan gudang dan penghentian sesi sinkronisasi saat logout"
+  "patch_scope": "Retensi isian Barang Masuk/Keluar per daftar dan pemberitahuan pembaruan APK"
 }
