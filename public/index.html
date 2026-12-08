@@ -74,7 +74,7 @@
 .stockin-photo-box img{width:100%;height:100%;object-fit:contain}
 .stockin-photo-box small{display:block;font-size:10px}
 .stockin-photo-actions{display:flex;flex-direction:column;gap:7px;min-width:0}
-.stockin-photo-actions small,.field-hint{font-size:10px;color:#8194a7;font-weight:400;line-height:1.5}
+.stockin-photo-source{display:flex;flex-wrap:wrap;gap:7px}.stockin-photo-actions small,.field-hint{font-size:10px;color:#8194a7;font-weight:400;line-height:1.5}
 .stockin-file-button{display:inline-flex;align-items:center;justify-content:center;width:max-content;cursor:pointer}
 #stockInPhoto{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .stockin-qr-row{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:10px 0;background:#f7f9fb;border-radius:10px}
@@ -701,7 +701,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.98/warehouse-manager-v1.4.10.98.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.99/warehouse-manager-v1.4.10.99.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -1017,7 +1017,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
             <label>Nama barang<input id="stockInName" placeholder="Nama barang" required></label>
             <div id="stockInPhotoLayout" class="stockin-photo-layout">
               <div class="stockin-photo-box"><img id="stockInPhotoPreview" class="hidden" alt="Foto barang masuk"><div id="stockInPhotoEmpty">▧<small>Foto barang</small></div></div>
-              <div class="stockin-photo-actions"><label class="button button-secondary stockin-file-button" for="stockInPhoto">Pilih / ganti foto</label><input id="stockInPhoto" type="file" accept="image/*" capture="environment"><small id="stockInPhotoHint">Tambahkan foto untuk barang baru.</small></div>
+              <div class="stockin-photo-actions"><div class="stockin-photo-source"><button type="button" class="button button-secondary" id="stockInTakePhoto">Ambil Foto</button><label class="button button-secondary stockin-file-button" for="stockInPhoto">Pilih dari Galeri</label><input id="stockInPhoto" type="file" accept="image/*"></div><small id="stockInPhotoHint">Tambahkan foto untuk barang baru.</small></div>
             </div>
             <div id="stockInQrRow" class="stockin-qr-row"><div id="stockInQrPreview">QR dibuat otomatis setelah barang baru disimpan</div><small id="stockInQrHint">Satu QR permanen untuk satu jenis barang.</small></div>
             <div class="form-grid"><label>Lokasi penyimpanan / rak<select id="stockInLocation" required></select><small id="stockInLocationHint" class="field-hint">Pilih rak penyimpanan.</small></label><label>Jumlah masuk<input id="stockInQty" type="number" min="1" step="1" value="1" required></label></div>
@@ -1290,6 +1290,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
     </div>
   </form>
 </dialog>
+<dialog id="stockInCameraDialog" class="app-dialog"><div class="dialog-title"><h2>Ambil foto barang</h2><button type="button" id="stockInCameraClose" class="close-dialog" aria-label="Tutup kamera">×</button></div><video id="stockInCameraVideo" autoplay muted playsinline style="display:block;width:100%;max-height:55dvh;background:#102a43"></video><div class="dialog-actions"><button type="button" class="button button-primary" id="stockInCapture" disabled>Ambil foto</button></div></dialog>
 <dialog id="itemDialog" class="app-dialog"><form id="itemForm"><div class="dialog-title"><div><div class="eyebrow">KATALOG INVENTARIS</div><h2 id="itemDialogHeading">Daftarkan barang baru</h2></div><button type="button" class="close-dialog" data-close="itemDialog">×</button></div><label>Gunakan katalog barang bersama (opsional)<select id="sharedCatalogPick"><option value="">＋ Daftarkan barang baru</option></select><small class="field-help">Pilih barang yang sudah didaftarkan gudang lain agar tidak perlu input ulang.</small></label><label>Kode barang (buat sendiri)<input id="itemCode" placeholder="Contoh: BRG-0003 atau kode internal Anda" autocomplete="off" required><small class="field-help">Kode harus unik dan dikunci setelah barang terdaftar.</small></label><label>Nama barang<input id="itemName" placeholder="Contoh: Bearing 6205" required></label><div class="form-grid"><label>Kategori<input id="itemCategory" placeholder="Spare part"></label><label>Satuan<select id="itemUnit"><option>pcs</option><option>unit</option><option>set</option><option>meter</option><option>kg</option><option>box</option></select></label></div><label>Lokasi stok<select id="itemLocation" required></select></label><label id="itemQtyLabel">Jumlah stok / jumlah yang dipindahkan<input id="itemQty" type="number" min="0" step="1" value="1" required><small style="display:block;color:#718398;font-weight:400;margin-top:5px">Jika lokasi diganti saat edit, jumlah ini dipindahkan dari rak asal ke rak tujuan. Stok yang tersisa tetap di rak asal.</small></label><label>Foto barang (opsional)<input id="itemPhoto" type="file" accept="image/*"></label><div class="qr-preview-row"><div class="qr-placeholder" id="qrPreview">QR</div><div><b>QR Code dibuat otomatis</b><small>Kode barang Anda isi sendiri. QR berisi Kode Barang dan digunakan sama di seluruh gudang.</small></div></div><div class="dialog-actions"><button type="button" class="button button-secondary" data-close="itemDialog">Batal</button><button class="button button-primary" id="itemSubmitBtn" type="submit">Simpan & buat QR</button></div></form></dialog>
 
   <dialog id="qrDialog" class="app-dialog qr-dialog"><div class="dialog-title"><div><div class="eyebrow">DETAIL BARANG</div><h2>QR Code & foto barang</h2></div><button type="button" class="close-dialog" data-close="qrDialog">×</button></div><div class="print-label"><div class="item-detail-media"><img id="qrItemPhoto" alt="Foto barang" class="item-detail-photo hidden"><div id="qrNoPhoto" class="item-detail-no-photo">▤<small>Belum ada foto barang</small></div><div class="item-detail-qr"><div class="qr-large" id="qrLarge"></div><small>QR permanen barang</small></div></div><div class="item-detail-heading"><b id="qrItemName">Nama barang</b><strong id="qrItemCode">BRG-00001</strong><small id="qrItemLocation">Gudang / Lemari / Rak</small></div></div><div class="item-detail-stock"><div><small>Total stok</small><b id="qrItemTotal">0 pcs</b></div><div><small>Rincian lokasi</small><div id="qrItemLocations" class="qr-location-list"></div></div></div><p class="helper-note">QR mengarah ke identitas barang, bukan jumlah stok atau lokasi. Jika barang berpindah rak, QR tetap sama.</p><div class="dialog-actions"><button class="button button-secondary" data-close="qrDialog">Tutup</button><button class="button button-primary" id="printQrBtn">Cetak label</button></div></dialog>
@@ -3165,7 +3166,7 @@ function stockInSetItem(item){
  stockInPhotoLayout.hidden=stockInQrRow.hidden=Boolean(item);
  wmTxRenderItemPreview(stockInForm.querySelector('.tx-item-tools'),item);
  if(item){
-  stockInPhoto.value='';
+  wmResetStockInPhoto();
   stockInCode.value=item.code||'';stockInName.value=item.name||'';stockInItem.value=item.id;stockInName.readOnly=true;
   stockInItemState.textContent='Barang terdaftar ditemukan.';stockInItemState.className='stockin-state known';
   const activeRacks=wmActiveBarcodeRacks(item);
@@ -3209,7 +3210,74 @@ stockInCode.addEventListener('change',stockInResolveCurrentCode);
 stockInCode.addEventListener('blur',stockInResolveCurrentCode);
 stockInItem.addEventListener('change',()=>{const item=itemById(stockInItem.value);if(item)stockInSetItem(item);else if(!stockInCode.value.trim())stockInSetItem(null)});
 stockInNotePreset.addEventListener('change',()=>{if(stockInNotePreset.value)stockInNote.value=stockInNotePreset.value});
-stockInPhoto.addEventListener('change',async()=>{const f=stockInPhoto.files[0];if(!f)return;try{const data=await compressImageForStorage(f);stockInPhotoPreview.src=data;stockInPhotoPreview.classList.remove('hidden');stockInPhotoEmpty.classList.add('hidden')}catch(e){showToast('Foto tidak dapat dibaca. Pilih foto JPG atau PNG.')}});
+const stockInCameraDialog=document.getElementById('stockInCameraDialog');
+const stockInCameraVideo=document.getElementById('stockInCameraVideo');
+const stockInCapture=document.getElementById('stockInCapture');
+let stockInCameraStream=null,stockInCameraToken=0,stockInPhotoToken=0,stockInPreparedPhoto='',stockInPhotoWorking=false;
+function wmStockInCanUsePhoto(){
+ return !stockInPhotoLayout.hidden&&window.wmCanUsePermissionField('transactions.in.create','photo');
+}
+function wmStopStockInCamera(){
+ stockInCameraToken++;
+ stockInCameraStream?.getTracks().forEach(track=>track.stop());
+ stockInCameraStream=null;
+ stockInCameraVideo.srcObject=null;
+ if(stockInCameraDialog.open)stockInCameraDialog.close();
+}
+function wmResetStockInPhoto(){
+ wmStopStockInCamera();
+ stockInPhotoToken++;
+ stockInPhotoWorking=false;
+ stockInPreparedPhoto='';
+ stockInPhoto.value='';
+ stockInPhotoPreview.removeAttribute('src');
+ stockInPhotoPreview.classList.add('hidden');
+ stockInPhotoEmpty.classList.remove('hidden');
+}
+async function wmPrepareStockInPhoto(file){
+ if(!file||!wmStockInCanUsePhoto())return;
+ const token=++stockInPhotoToken;
+ stockInPhotoWorking=true;
+ try{
+   const data=await compressImageForStorage(file);
+   if(token!==stockInPhotoToken||!wmStockInCanUsePhoto())return;
+   stockInPreparedPhoto=data;
+   stockInPhotoPreview.src=data;
+   stockInPhotoPreview.classList.remove('hidden');
+   stockInPhotoEmpty.classList.add('hidden');
+ }catch(error){if(token===stockInPhotoToken)showToast('Foto tidak dapat dibaca. Coba foto JPG atau PNG.')}
+ finally{if(token===stockInPhotoToken)stockInPhotoWorking=false}
+}
+stockInPhoto.addEventListener('change',()=>wmPrepareStockInPhoto(stockInPhoto.files[0]));
+stockInForm.addEventListener('reset',wmResetStockInPhoto);
+document.getElementById('stockInCameraClose').onclick=wmStopStockInCamera;
+stockInCameraDialog.addEventListener('cancel',event=>{event.preventDefault();wmStopStockInCamera()});
+document.getElementById('stockInTakePhoto').onclick=async()=>{
+ if(!wmStockInCanUsePhoto())return;
+ if(!navigator.mediaDevices?.getUserMedia){showToast('Kamera tidak tersedia. Gunakan Pilih dari Galeri.');return}
+ const token=++stockInCameraToken;
+ stockInCapture.disabled=true;
+ stockInCameraDialog.showModal();
+ try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1600},height:{ideal:1200}}});
+   if(token!==stockInCameraToken){stream.getTracks().forEach(track=>track.stop());return}
+   stockInCameraStream=stream;
+   stockInCameraVideo.srcObject=stream;
+   await stockInCameraVideo.play();
+   if(token===stockInCameraToken)stockInCapture.disabled=false;
+ }catch(error){if(token===stockInCameraToken){wmStopStockInCamera();showToast('Kamera tidak bisa dibuka. Periksa izinnya atau pilih dari galeri.')}}
+};
+stockInCapture.onclick=()=>{
+ if(!stockInCameraVideo.videoWidth||!wmStockInCanUsePhoto())return;
+ const canvas=document.createElement('canvas');
+ canvas.width=stockInCameraVideo.videoWidth;
+ canvas.height=stockInCameraVideo.videoHeight;
+ canvas.getContext('2d').drawImage(stockInCameraVideo,0,0);
+ const token=++stockInPhotoToken; stockInPhotoWorking=true;
+ wmStopStockInCamera();
+ canvas.toBlob(blob=>{if(token!==stockInPhotoToken)return; stockInPhotoWorking=false; if(blob)wmPrepareStockInPhoto(new File([blob],'foto-barang.jpg',{type:'image/jpeg'})); else showToast('Foto gagal diambil. Coba lagi atau pilih dari galeri.')},'image/jpeg',0.9);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stockInCameraStream)wmStopStockInCamera()});
 function stockInMediaFileBase(){return safeDownloadName(stockInCode.value||stockInName.value||'barang')}
 stockInPhotoPreview.addEventListener('click',()=>{
  if(stockInPhotoPreview.classList.contains('hidden')||!stockInPhotoPreview.src||!stockInPhotoPreview.naturalWidth){showToast('Foto barang belum tersedia.');return}
@@ -3280,7 +3348,8 @@ function wmTxResetMoveForm(){transactionForm.reset();fillTransactionSelects();wm
 function wmTxDraftDuplicate(kind,code){return wmTransactionDrafts[kind].some(line=>String(wmTxDraftItem(line).code||"").trim().toUpperCase()===String(code||"").trim().toUpperCase())}
 async function wmAddStockInDraft(){
  if(!window.wmRequirePermission("transactions.in.create"))return;
- const code=stockInCode.value.trim().toUpperCase(),name=stockInName.value.trim(),locationId=stockInLocation.value,qty=Number(stockInQty.value),file=stockInPhoto.files?.[0];
+ const code=stockInCode.value.trim().toUpperCase(),name=stockInName.value.trim(),locationId=stockInLocation.value,qty=Number(stockInQty.value);
+ if(stockInPhotoWorking){showToast('Tunggu sampai foto selesai diproses.');return}
  const activeItem=wmFindStockBarcode(code);
  if(activeItem){const racks=wmActiveBarcodeRacks(activeItem);if(racks.length&&(!locationId||racks.length!==1||racks[0]!==locationId)){showToast(wmRackMessage(activeItem,racks));return}}
  if(!code||!name||!locationId||!Number.isInteger(qty)||qty<1){showToast("Lengkapi kode, nama barang, lokasi, dan jumlah masuk sebelum menambah ke daftar.");return}
@@ -3299,8 +3368,7 @@ async function wmAddStockInDraft(){
   }catch(error){showToast(error.message||"Master Barang Pusat tidak dapat diperiksa.");return}
  }
  if(item&&stockInName.readOnly===false&&String(item.name||"").trim()!==name){showToast("Nama barang terdaftar tidak boleh diubah dari formulir barang masuk.");return}
- let photoData="";
- if(file){try{photoData=await compressImageForStorage(file)}catch(error){showToast("Foto tidak dapat dibaca. Pilih foto JPG atau PNG.");return}}
+ const photoData=wmStockInCanUsePhoto()?stockInPreparedPhoto:"";
  if(newMaster&&!photoData){showToast("Tambahkan foto untuk setiap barang baru sebelum menambahkannya.");return}
  if(!item)item={id:"draft-"+uid(),code,name,category:"",unit:"pcs",photo:photoData,createdAt:new Date().toISOString(),wmDraftMaster:true};
  const previewItem={...item,code,name,photo:photoData||item.photo||""};
@@ -3632,7 +3700,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.98";
+const WM_APP_VERSION = "1.4.10.99";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -7665,14 +7733,14 @@ button[data-tx-mode] .wm-module-icon,button[data-copotan-tab] .wm-module-icon,bu
   const android=/Android|WarehouseManagerAndroid\//i.test(navigator.userAgent);
   const repository="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/";
   const versionPattern=/^\d+(?:\.\d+){2,3}$/;
-  let release={versionCode:14,versionName:"1.4.10.98",apkUrl:link.href};
+  let release={versionCode:15,versionName:"1.4.10.99",apkUrl:link.href};
   let checking=false;
   function render(){
     const native=document.documentElement.dataset;
     const installed=Number(native.wmApkVersionCode||navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
     const name=native.wmApkVersionName||navigator.userAgent.match(/\bWarehouseManagerVersion\/(\d+(?:\.\d+){2,3})\b/)?.[1];
     const current=installed>0&&installed>=release.versionCode;
-    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.98");
+    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.99");
     badge.classList.toggle("wm-android-current",current);
     link.hidden=current;
     link.href=release.apkUrl;
