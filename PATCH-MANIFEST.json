@@ -1,26 +1,26 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.96",
-  "to_version": "1.4.10.97",
+  "from_version": "1.4.10.97",
+  "to_version": "1.4.10.98",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js",
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "fc57f6713509b28e37f3844663eb5fd4f6ac93d575b065be3387dd568be3850e",
-    "public/sw.js": "c7a29dd5fce292076d14805636b3c7651ff94f752f1926bc2b446c478a841f02",
-    "public/android-release.json": "cb1420864bb254e99cc7aad0b3856a46769873dcacf6428903becaa8d6f9c80e"
+    "public/index.html": "bb1dfeb5bc6d7bcffe4fe0031fe2b07f8c138aa1f359d2b2b0e15083958e86dd",
+    "public/sw.js": "9cd58822a3d61138d0ad9761defe1a81a95cc232ced01cfafb0ae283bd53ab58",
+    "public/android-release.json": "4d81b8bc0d1fff79f55f54f63afb5224466ec0d03d52a00fecdc8792b2f91f38"
   },
   "android": {
-    "sha256": "b906b5d7baebfda426f51676c1b3bedf1813124517280cd45b927a72d79739f2",
+    "sha256": "8ede396a8e5d6b49b8198947f3ad53994685b70e4f00c7362b5fbb1f0c149dc0",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.97/warehouse-manager-v1.4.10.97.apk",
-    "filename": "warehouse-manager-v1.4.10.97.apk",
-    "version_code": 13,
-    "versionCode": 13,
-    "versionName": "1.4.10.97"
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.98/warehouse-manager-v1.4.10.98.apk",
+    "filename": "warehouse-manager-v1.4.10.98.apk",
+    "version_code": 14,
+    "versionCode": 14,
+    "versionName": "1.4.10.98"
   },
-  "patch_scope": "Izin edit stok dan lokasi bagi karyawan"
+  "patch_scope": "Penghapusan daftar barang dan riwayat gudang oleh Admin Utama"
 }
