@@ -701,7 +701,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.90/warehouse-manager-v1.4.10.90.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.91/warehouse-manager-v1.4.10.91.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -3518,8 +3518,8 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.90";
-const WM_ANDROID_RELEASE_CODE = 6;
+const WM_APP_VERSION = "1.4.10.91";
+const WM_ANDROID_RELEASE_CODE = 7;
 const WM_ANDROID_APK_REPOSITORY="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/";
 function wmShowAndroidUpdate(release){
   const link=document.getElementById("wmAndroidApkButton");
@@ -3565,8 +3565,9 @@ async function wmIsAdminUser(user) {
   }
 }
 function wmApplyVersionLabel() {
+  const installedVersion=navigator.userAgent.match(/\bWarehouseManagerVersion\/(\d+(?:\.\d+){2,3})\b/)?.[1];
   document.querySelectorAll(".wm-login-version").forEach(el => {
-    el.textContent = `Versi ${WM_APP_VERSION}`;
+    el.textContent = `Versi ${installedVersion||WM_APP_VERSION}`;
   });
   document.querySelectorAll(".sidebar-bottom .version").forEach(el => {
     el.textContent = `WAREHOUSE MANAGER · V${WM_APP_VERSION}`;
