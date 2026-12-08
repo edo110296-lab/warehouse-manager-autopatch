@@ -215,6 +215,7 @@
 
 .wm-auth-brand .wm-login-release-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
 .wm-auth-brand .wm-login-version{margin-top:0}
+.wm-auth-brand .wm-login-version.wm-android-current{color:#176344;background:#eaf8ef;border-color:#a7d9bc}
 .wm-auth-brand .wm-login-apk{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:3px 9px!important;border:1px solid #1769aa!important;border-radius:999px!important;background:#fff!important;color:#1769aa!important;box-shadow:none!important;font:700 10px/1.4 'DM Sans',system-ui,sans-serif!important;cursor:pointer!important;text-decoration:none}
 .wm-auth-brand .wm-login-apk:hover,.wm-auth-brand .wm-login-apk:focus-visible{background:#eaf4ff!important}
 .tx-item-tools[data-tx-lookup="in"] .tx-item-preview,.tx-item-tools[data-tx-lookup="out"] .tx-item-preview{grid-template-columns:minmax(0,1fr) auto}
@@ -699,7 +700,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.87/warehouse-manager-v1.4.10.87.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.88/warehouse-manager-v1.4.10.88.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -3518,13 +3519,15 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.87";
-const WM_ANDROID_RELEASE_CODE = 3;
+const WM_APP_VERSION = "1.4.10.88";
+const WM_ANDROID_RELEASE_CODE = 4;
 function wmShowAndroidUpdate(){
   const link=document.getElementById("wmAndroidApkButton");
   const installed=Number(navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
   if(installed&&installed>=WM_ANDROID_RELEASE_CODE){
-    link.replaceWith(Object.assign(document.createElement("span"),{textContent:"Aplikasi Android sudah terbaru"}));
+    link.hidden=true;
+    link.remove();
+    document.querySelectorAll(".wm-login-version").forEach(label=>label.classList.add("wm-android-current"));
   }else if(installed){
     link.textContent="Update Aplikasi ke v"+WM_APP_VERSION;
   }else if(/Android/i.test(navigator.userAgent)){
