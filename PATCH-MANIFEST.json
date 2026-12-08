@@ -1,26 +1,26 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.97",
-  "to_version": "1.4.10.98",
+  "from_version": "1.4.10.98",
+  "to_version": "1.4.10.99",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js",
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "bb1dfeb5bc6d7bcffe4fe0031fe2b07f8c138aa1f359d2b2b0e15083958e86dd",
-    "public/sw.js": "9cd58822a3d61138d0ad9761defe1a81a95cc232ced01cfafb0ae283bd53ab58",
-    "public/android-release.json": "4d81b8bc0d1fff79f55f54f63afb5224466ec0d03d52a00fecdc8792b2f91f38"
+    "public/index.html": "f63f89f1bbe6b20928bed85f09ebe559c927067a94cd6e6841582718a382d083",
+    "public/sw.js": "36b8ec44db6ae08f39b6e5e4977b7b11d3a88812f79145073a2747bc327e7cc8",
+    "public/android-release.json": "706b7920d824f466e3b0fe0aa39a625f8e9ec2b0f63c715a547476b4a2572993"
   },
   "android": {
-    "sha256": "8ede396a8e5d6b49b8198947f3ad53994685b70e4f00c7362b5fbb1f0c149dc0",
+    "sha256": "60e5e41b84d744d42f33146f7be3b58b56066f00198f3972f200ed9e58643ebb",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.98/warehouse-manager-v1.4.10.98.apk",
-    "filename": "warehouse-manager-v1.4.10.98.apk",
-    "version_code": 14,
-    "versionCode": 14,
-    "versionName": "1.4.10.98"
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.99/warehouse-manager-v1.4.10.99.apk",
+    "filename": "warehouse-manager-v1.4.10.99.apk",
+    "version_code": 15,
+    "versionCode": 15,
+    "versionName": "1.4.10.99"
   },
-  "patch_scope": "Penghapusan daftar barang dan riwayat gudang oleh Admin Utama"
+  "patch_scope": "Kamera dan galeri foto pada transaksi barang masuk"
 }
