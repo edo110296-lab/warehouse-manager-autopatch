@@ -701,7 +701,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.94/warehouse-manager-v1.4.10.94.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.95/warehouse-manager-v1.4.10.95.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -3560,7 +3560,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.94";
+const WM_APP_VERSION = "1.4.10.95";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -4006,6 +4006,9 @@ function wmRenderMinimumDetails(session){
   const loading=session.waiting.size>0;
   wmMinimumStatus.textContent=session.failed?"Batas stok gagal dimuat.":loading?"Memuat stok minimum…":session.routeError?"Status permintaan antar gudang gagal dimuat.":"";
   const rows=loading||session.failed?[]:wmMinimumRows(session);
+  const sourceDepartments=(window.wmActiveDepartments||[]).filter(department=>department.id!==session.department);
+  const sourcesLoading=sourceDepartments.some(department=>!wmCrossStockReady.has(department.id)&&!wmCrossStockErrors.has(department.id));
+  const sourcesFailed=sourceDepartments.some(department=>wmCrossStockErrors.has(department.id));
   wmMinimumExcel.disabled=!rows.length;
   const eligible=new Map();
   const displayed=rows.map(row=>{
@@ -4035,13 +4038,16 @@ function wmRenderMinimumDetails(session){
     const action=route?'<small>'+esc(routeName||route.sourceId)+' · '+(route.status==="PENDING"?"Menunggu pengiriman":"Dalam proses penerimaan")+(route.transferId?' · '+esc(transfer?wmShipmentNumber(transfer):route.transferId):'')+'</small>'
       :selectedIds.has(item.id)?'<small>Termasuk dalam permintaan ini</small>'
       :sources.length?'<small>Stok tersedia di '+esc(sources.map(source=>source.department.name).join(", "))+'</small>'
-      :session.request?'<small>Gudang sumber dengan stok mencukupi belum tersedia.</small>':"";
+      :session.request?(sourcesLoading?'<small>Memeriksa stok gudang sumber…</small>'
+      :sourcesFailed?'<small>Stok sebagian gudang sumber gagal dimuat.</small>'
+      :'<small>Gudang sumber dengan stok mencukupi belum tersedia.</small>'):"";
     return '<article><div><b>'+esc(item.name)+'</b><small>'+esc(item.code)+' · Stok '+stock+' / minimum '+minimum+' '+unit+'</small><small>Jumlah permintaan '+quantity+' '+unit+'</small></div><button type="button" class="button button-secondary" data-restock-view="'+esc(item.id)+'">View</button>'+action+'</article>';
   }).join("")||(!loading&&!session.failed?"<p>Tidak ada barang yang mencapai batas minimum.</p>":"");
 }
 window.wmRenderStockMinimum=function(){
   const access=wmMinimumAccess();
   const department=window.wmCloudDepartmentId;
+  if(access?.request&&document.getElementById("dashboard").classList.contains("active"))window.wmWatchCrossStockView("dashboard");
   const canShip=Boolean(department&&auth.currentUser&&window.wmCanAccessDepartment(department)&&window.wmHasPermission("shipping.view")&&window.wmHasPermission("shipping.create")&&window.wmHasPermission("shipping.dispatch"));
   if(!access&&!canShip){if(wmMinimumSession)wmStopStockMinimum();return}
   const key=JSON.stringify([auth.currentUser.uid,department,access,canShip]);
@@ -5265,6 +5271,17 @@ window.wmInterwarehouseCloud={create:wmCreateInterwarehouseTransfer,receive:wmRe
 
 // Cross-warehouse stock view: read-only realtime snapshots for active departments.
 let wmCrossStockUnsubs=[];
+let wmCrossStockReaderKey="";
+const wmCrossStockReady=new Set();
+const wmCrossStockErrors=new Set();
+function wmStopCrossStockCloudReaders(){
+  wmCrossStockUnsubs.forEach(unsubscribe=>unsubscribe());
+  wmCrossStockUnsubs=[];
+  wmCrossStockReaderKey="";
+  wmCrossStockReady.clear();
+  wmCrossStockErrors.clear();
+  window.wmCrossStockCloudData={};
+}
 window.wmCrossStockCloudData=window.wmCrossStockCloudData||{};
 const wmCopotanCategories={service:"Service",nonService:"Non Service",addition:"Penambahan"};
 let wmCopotanTab="category",wmServiceTab="stock";
@@ -5616,13 +5633,17 @@ wmServiceForm.addEventListener("submit",async event=>{
 });
 
 function wmStartCrossStockCloudReaders(departments){
-  wmCrossStockUnsubs.forEach(fn=>fn());wmCrossStockUnsubs=[];
-  window.wmCrossStockCloudData={};
+  const key=JSON.stringify([auth.currentUser?.uid,window.wmCloudDepartmentId,departments.map(department=>department.id).sort()]);
+  if(key===wmCrossStockReaderKey)return;
+  wmStopCrossStockCloudReaders();
+  wmCrossStockReaderKey=key;
   const backfillStarted=new Set();
   (departments||[]).forEach(department=>{
     if(!department?.id)return;
     const stateRef=doc(firestore,"departments",department.id,"stockView","current");
-    const unsub=onSnapshot(stateRef,async snap=>{
+    const unsub=onSnapshot(stateRef,{includeMetadataChanges:true},async snap=>{
+      if(wmCrossStockReaderKey!==key||snap.metadata.fromCache)return;
+      wmCrossStockReady.add(department.id);
       if(!snap.exists()){
         delete window.wmCrossStockCloudData[department.id];
         if(window.wmIsSuperAdmin===true&&!backfillStarted.has(department.id)){
@@ -5637,10 +5658,14 @@ function wmStartCrossStockCloudReaders(departments){
         }
       }else{
         try{window.wmCrossStockCloudData[department.id]=window.wmDecodeCloudInventory(snap.data().payload);}
-        catch(parseError){console.error("Payload stok lintas gudang rusak:",department.name,parseError);delete window.wmCrossStockCloudData[department.id];}
+        catch(parseError){wmCrossStockErrors.add(department.id);console.error("Payload stok lintas gudang rusak:",department.name,parseError);delete window.wmCrossStockCloudData[department.id];}
       }
       window.dispatchEvent(new CustomEvent("wm-cross-stock-cloud-updated"));
     },error=>{
+      if(wmCrossStockReaderKey!==key)return;
+      wmCrossStockErrors.add(department.id);
+      delete window.wmCrossStockCloudData[department.id];
+      window.dispatchEvent(new CustomEvent("wm-cross-stock-cloud-updated"));
       console.error("Gagal membaca stok gudang "+department.name,error);
       window.dispatchEvent(new CustomEvent("wm-cross-stock-cloud-error",{detail:{department:department.name,code:error?.code||"unknown"}}));
     });
@@ -5648,14 +5673,14 @@ function wmStartCrossStockCloudReaders(departments){
   });
 }
 window.wmWatchCrossStockView=view=>{
-  if(["dashboard","crossStock","copotan","serviceReceived","shipping","receiving"].includes(view)){
-    if(wmCrossStockUnsubs.length)return;
+  if(auth.currentUser&&window.wmCloudDepartmentId&&["dashboard","crossStock","copotan","serviceReceived","shipping","receiving"].includes(view)){
     wmStartCrossStockCloudReaders(window.wmActiveDepartments||[]);
-  }else{
-    wmCrossStockUnsubs.forEach(unsubscribe=>unsubscribe());
-    wmCrossStockUnsubs=[];
-  }
+  }else wmStopCrossStockCloudReaders();
 };
+window.addEventListener("wm-active-departments-updated",()=>{
+  window.wmWatchCrossStockView(document.querySelector(".view.active")?.id);
+  if(wmMinimumSession)wmRenderMinimumDetails(wmMinimumSession);
+});
 window.wmCloudSync={
  get active(){return wmCloudSyncState.active},
  get savingStock(){return wmCloudSyncState.savingStock===true},
@@ -5668,9 +5693,7 @@ window.wmCloudSync={
   session.unsubscribe?.();
   wmTransferUnsubs.forEach(unsubscribe=>unsubscribe());
   wmTransferUnsubs=[];
-  wmCrossStockUnsubs.forEach(unsubscribe=>unsubscribe());
-  wmCrossStockUnsubs=[];
-  window.wmCrossStockCloudData={};
+  wmStopCrossStockCloudReaders();
   wmRenderCloudMode();
  }
 };
@@ -7544,14 +7567,14 @@ button[data-tx-mode] .wm-module-icon,button[data-copotan-tab] .wm-module-icon,bu
   const android=/Android|WarehouseManagerAndroid\//i.test(navigator.userAgent);
   const repository="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/";
   const versionPattern=/^\d+(?:\.\d+){2,3}$/;
-  let release={versionCode:10,versionName:"1.4.10.94",apkUrl:link.href};
+  let release={versionCode:11,versionName:"1.4.10.95",apkUrl:link.href};
   let checking=false;
   function render(){
     const native=document.documentElement.dataset;
     const installed=Number(native.wmApkVersionCode||navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
     const name=native.wmApkVersionName||navigator.userAgent.match(/\bWarehouseManagerVersion\/(\d+(?:\.\d+){2,3})\b/)?.[1];
     const current=installed>0&&installed>=release.versionCode;
-    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.94");
+    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.95");
     badge.classList.toggle("wm-android-current",current);
     link.hidden=current;
     link.href=release.apkUrl;
