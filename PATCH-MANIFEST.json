@@ -1,26 +1,26 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.88",
-  "to_version": "1.4.10.89",
+  "from_version": "1.4.10.89",
+  "to_version": "1.4.10.90",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js",
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "1a82120a20130e6b110eecf4085ef654bc382468be9ad884352eac72c5e6ab0f",
-    "public/sw.js": "fde75cc924550e0c11aaaa5691a7677987234e5233e3f5e6b438a24aed0e0e38",
-    "public/android-release.json": "101835dc58538345015cd465390107bce10a369066c89a4980c46f644efac045"
+    "public/index.html": "38c6f1a8b31f30904b10c9f4a9fd5594839b60a01c7a180b775921cafec3e728",
+    "public/sw.js": "589fe98fb7f423b5c99b04544714d4326e307cfa25a2884f7cc630b2d246fb79",
+    "public/android-release.json": "034fdd6921b13385dbabdf075ca1810d7704722f7ff6943a771c4e62fc4684eb"
   },
   "android": {
-    "sha256": "0a2952a161cfdaae63820e1a7ce989f52e4b525b3243137baf19d63e6931524d",
+    "sha256": "4bcb7ccabe96873bdd0138f543d2088a1c603bddf52d739869031fe8a07d379e",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.89/warehouse-manager-v1.4.10.89.apk",
-    "filename": "warehouse-manager-v1.4.10.89.apk",
-    "version_code": 5,
-    "versionCode": 5,
-    "versionName": "1.4.10.89"
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.90/warehouse-manager-v1.4.10.90.apk",
+    "filename": "warehouse-manager-v1.4.10.90.apk",
+    "version_code": 6,
+    "versionCode": 6,
+    "versionName": "1.4.10.90"
   },
-  "patch_scope": "Perbaikan force close Android saat menjadwalkan pemeriksaan pembaruan"
+  "patch_scope": "Urutan rak Scan, penyesuaian menu bawah APK dan ikon desain A"
 }
