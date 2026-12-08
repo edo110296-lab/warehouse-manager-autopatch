@@ -1,26 +1,26 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.90",
-  "to_version": "1.4.10.91",
+  "from_version": "1.4.10.91",
+  "to_version": "1.4.10.92",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js",
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "6262ae1606a2ce659868bee94e039304ac11b30cecf6d0567321fb721ca551d6",
-    "public/sw.js": "5ffeb2e658062d97075e1c2fc1d1ef7d6a3dc5e3b5d68f6725a8ebb1a417afa3",
-    "public/android-release.json": "35c585d22d364955904c155d1876d02752fe60694e2367bf22b187bb0fcf85ab"
+    "public/index.html": "58e9d605336d337c7ed1797537db445ca2bf34c567e2685586cd4d44d5a36775",
+    "public/sw.js": "070a05f2fccaa6a67fb609412fdfb222317f321158cd3105bf81b53373b79a04",
+    "public/android-release.json": "731f668eed1669b318c6ccc5025ed9605b012f3e8194d5e9c295790125f2c5e8"
   },
   "android": {
-    "sha256": "4770fb7888b31a5ce03e6c5c52786b77593392e8ad9f3c6c8e64622640f307d6",
+    "sha256": "b4aab986d48ebf6a11251496a721ac223f87c27e3f3442308ee7ff4612b1fa5c",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.91/warehouse-manager-v1.4.10.91.apk",
-    "filename": "warehouse-manager-v1.4.10.91.apk",
-    "version_code": 7,
-    "versionCode": 7,
-    "versionName": "1.4.10.91"
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.92/warehouse-manager-v1.4.10.92.apk",
+    "filename": "warehouse-manager-v1.4.10.92.apk",
+    "version_code": 8,
+    "versionCode": 8,
+    "versionName": "1.4.10.92"
   },
-  "patch_scope": "Muat shell web terbaru setelah update APK dan tampilkan versi APK terpasang"
+  "patch_scope": "Kemunculan tombol update Android saat login dibuka kembali dan saat versi lebih baru terbit"
 }
