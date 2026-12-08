@@ -701,7 +701,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.95/warehouse-manager-v1.4.10.95.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.96/warehouse-manager-v1.4.10.96.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -877,7 +877,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
         </div>
         <div class="dashboard-grid">
           <section class="surface recent-panel"><div class="section-heading"><div><h2>Barang terbaru</h2><p>Daftar barang yang sudah didaftarkan</p></div><button class="text-button" data-goto="inventory">Lihat semua →</button></div><div class="table-scroll wm-catalog-scroll" tabindex="0" role="region" aria-label="Daftar barang terbaru"><table><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>LIHAT</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr></tbody></table></div></section>
-          <section class="surface quick-panel"><div class="section-heading"><div><h2>Akses cepat</h2><p>Mulai pekerjaan gudang</p></div></div><button class="quick-action" data-goto="scan"><span class="quick-icon scan-icon">⌗</span><span><b>Scan inventaris</b><small>Daftarkan barang dan stok awal</small></span><i>→</i></button><button class="quick-action" data-open="item"><span class="quick-icon item-icon">＋</span><span><b>Tambah barang</b><small>Masukkan barang secara manual</small></span><i>→</i></button><button class="quick-action" data-goto="transactions"><span class="quick-icon move-icon">⇄</span><span><b>Catat pergerakan</b><small>Barang masuk, keluar, atau pindah</small></span><i>→</i></button><button class="quick-action" data-goto="receiving"><span class="quick-icon item-icon">📦</span><span><b>Penerimaan barang</b><small>Periksa kiriman dari gudang lain</small></span><i>→</i></button><button type="button" class="quick-action" id="wmQuickRestock" hidden><span class="quick-icon move-icon">⇄</span><span><b>Permintaan stok dari gudang lain</b><small id="wmQuickRestockCount"></small></span><i>→</i></button></section>
+          <section class="surface quick-panel"><div class="section-heading"><div><h2>Akses cepat</h2><p>Mulai pekerjaan gudang</p></div></div><button class="quick-action" data-goto="scan"><span class="quick-icon scan-icon">⌗</span><span><b>Scan inventaris</b><small>Daftarkan barang dan stok awal</small></span><i>→</i></button><button class="quick-action" data-open="item"><span class="quick-icon item-icon">＋</span><span><b>Tambah barang</b><small>Masukkan barang secara manual</small></span><i>→</i></button><button class="quick-action" data-goto="transactions"><span class="quick-icon move-icon">⇄</span><span><b>Catat pergerakan</b><small>Barang masuk, keluar, atau pindah</small></span><i>→</i></button><button class="quick-action" data-goto="receiving"><span class="quick-icon item-icon">📦</span><span><b id="wmQuickReceiveTitle">Penerimaan barang</b><small id="wmQuickReceiveStatus" aria-live="polite">Periksa kiriman dari gudang lain</small></span><i>→</i></button><button type="button" class="quick-action" id="wmQuickRestock" hidden><span class="quick-icon move-icon">⇄</span><span><b>Permintaan stok dari gudang lain</b><small id="wmQuickRestockCount"></small></span><i>→</i></button></section>
         </div>
         <section class="surface stock-minimum-panel" id="stockMinimumPanel" hidden>
  <div class="section-heading"><h2>Peringatan Stok Minimum</h2></div>
@@ -2215,8 +2215,24 @@ document.getElementById('shipConfirmApprove').addEventListener('click',async()=>
  await commitShipPlan();
  document.getElementById('shipConfirmDialog').close();
 });
+function wmPendingIncoming(){
+ const department=window.wmCloudDepartmentId;
+ const warehouse=activeWarehouseName();
+ return recvShipments.filter(shipment=>shipment.status==='Menunggu pengecekan'&&
+   (department?shipment.toDepartmentId===department:shipment.to===warehouse));
+}
+function wmRenderQuickReceive(){
+ const title=document.getElementById('wmQuickReceiveTitle');
+ const status=document.getElementById('wmQuickReceiveStatus');
+ const allowed=window.wmCloudDepartmentId&&window.wmHasPermission?.('dashboard.quick.receive')&&window.wmHasPermission?.('receiving.view')&&window.wmHasPermission?.('receiving.control.pending');
+ const count=allowed?wmPendingIncoming().length:0;
+ const label=count?'Cek barang kiriman':'Penerimaan barang';
+ const detail=count?count+' kiriman menunggu pengecekan':'Periksa kiriman dari gudang lain';
+ if(title.textContent!==label)title.textContent=label;
+ if(status.textContent!==detail)status.textContent=detail;
+}
 function visibleIncoming(){const w=activeWarehouseName();return recvShipments.filter(x=>x.to===w&&(recvActiveTab==='history'?x.status!=='Menunggu pengecekan':((recvActiveTab==='pending'&&x.status==='Menunggu pengecekan')||(recvActiveTab==='follow'&&x.status==='Proses tindak lanjut')||(recvActiveTab==='done'&&x.status==='Diterima selesai'))))}
-function renderRecvList(){renderResolutionRequests();const list=visibleIncoming();if(!list.some(x=>x.id===recvSelectedId))recvSelectedId=list[0]?.id||'';document.getElementById('recvShipmentList').innerHTML=list.map(x=>`<div class="recv-shipment ${x.id===recvSelectedId?'selected':''}" data-shipment-id="${esc(x.id)}"><div><b>${esc(wmShipmentNumber(x))}</b>${x.parentTransferId?'<small>Pengiriman susulan</small>':''}<small>${new Date(x.receivedAt||x.createdAt).toLocaleString('id-ID')} · ${x.receivedAt?'Waktu diterima':'Waktu pengiriman'}</small><small>Dari ${esc(x.from)}</small></div><span class="status-pending">${esc(x.status)}</span><strong>${x.items.length} item · ${x.items.reduce((n,it)=>n+it.qty,0)} unit</strong>${x.status!=='Menunggu pengecekan'?`<small class="recv-history-result">Baik ${x.items.reduce((n,it)=>n+(Number(it.good)||0),0)} · Rusak ${x.items.reduce((n,it)=>n+(Number(it.damaged)||0),0)} · Kurang ${x.items.reduce((n,it)=>n+(Number(it.short)||0),0)}</small>`:''}<button type="button" class="button button-secondary recv-view-history" data-view-receive="${esc(x.id)}">Lihat rincian</button></div>`).join('')||'<div class="mini-empty">Tidak ada pengiriman pada kategori ini.</div>';document.querySelectorAll('[data-shipment-id]').forEach(b=>b.addEventListener('click',()=>{recvSelectedId=b.dataset.shipmentId;renderRecvList()}));const all=recvShipments.filter(x=>x.to===activeWarehouseName());document.getElementById('recvPending').textContent=all.filter(x=>x.status==='Menunggu pengecekan').length;document.getElementById('recvFollowCount').textContent=all.filter(x=>x.status==='Proses tindak lanjut').length;document.getElementById('recvDoneCount').textContent=all.filter(x=>x.status==='Diterima selesai').length;document.getElementById('recvNotifCount').textContent=noticeRead().filter(n=>n.to===activeWarehouseName()&&!n.read&&!n.archivedAt&&!['Selesai','Selesai tanpa pengiriman','Disetujui'].includes(n.resolutionStatus)).length;const loc=document.getElementById('recvLocation');loc.innerHTML='<option value="">Pilih lokasi penerimaan</option>'+db.locations.map(l=>`<option value="${esc(l.id)}">${esc(locLabel(l))}</option>`).join('');renderRecvDetail();renderRecvAutoLocations()}
+function renderRecvList(){wmRenderQuickReceive();renderResolutionRequests();const list=visibleIncoming();if(!list.some(x=>x.id===recvSelectedId))recvSelectedId=list[0]?.id||'';document.getElementById('recvShipmentList').innerHTML=list.map(x=>`<div class="recv-shipment ${x.id===recvSelectedId?'selected':''}" data-shipment-id="${esc(x.id)}"><div><b>${esc(wmShipmentNumber(x))}</b>${x.parentTransferId?'<small>Pengiriman susulan</small>':''}<small>${new Date(x.receivedAt||x.createdAt).toLocaleString('id-ID')} · ${x.receivedAt?'Waktu diterima':'Waktu pengiriman'}</small><small>Dari ${esc(x.from)}</small></div><span class="status-pending">${esc(x.status)}</span><strong>${x.items.length} item · ${x.items.reduce((n,it)=>n+it.qty,0)} unit</strong>${x.status!=='Menunggu pengecekan'?`<small class="recv-history-result">Baik ${x.items.reduce((n,it)=>n+(Number(it.good)||0),0)} · Rusak ${x.items.reduce((n,it)=>n+(Number(it.damaged)||0),0)} · Kurang ${x.items.reduce((n,it)=>n+(Number(it.short)||0),0)}</small>`:''}<button type="button" class="button button-secondary recv-view-history" data-view-receive="${esc(x.id)}">Lihat rincian</button></div>`).join('')||'<div class="mini-empty">Tidak ada pengiriman pada kategori ini.</div>';document.querySelectorAll('[data-shipment-id]').forEach(b=>b.addEventListener('click',()=>{recvSelectedId=b.dataset.shipmentId;renderRecvList()}));const all=recvShipments.filter(x=>x.to===activeWarehouseName());document.getElementById('recvPending').textContent=all.filter(x=>x.status==='Menunggu pengecekan').length;document.getElementById('recvFollowCount').textContent=all.filter(x=>x.status==='Proses tindak lanjut').length;document.getElementById('recvDoneCount').textContent=all.filter(x=>x.status==='Diterima selesai').length;document.getElementById('recvNotifCount').textContent=noticeRead().filter(n=>n.to===activeWarehouseName()&&!n.read&&!n.archivedAt&&!['Selesai','Selesai tanpa pengiriman','Disetujui'].includes(n.resolutionStatus)).length;const loc=document.getElementById('recvLocation');loc.innerHTML='<option value="">Pilih lokasi penerimaan</option>'+db.locations.map(l=>`<option value="${esc(l.id)}">${esc(locLabel(l))}</option>`).join('');renderRecvDetail();renderRecvAutoLocations()}
 window.wmApplyTransfers=function(list){
  if(!Array.isArray(list))return;
  const localById=new Map(recvShipments.map(x=>[x.id,x]));
@@ -2273,7 +2289,16 @@ document.getElementById('recvFollowup').addEventListener('click',async()=>{
 document.getElementById('shipTo').addEventListener('change',()=>{});
 function initInterwarehouse(){migrateResolutionApprovals();fillShippingForm();renderShipList();renderRecvList()}
 initInterwarehouse();
- document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{if(b.closest('.quick-panel')){const quickPermission={scan:'dashboard.quick.scan',transactions:'dashboard.quick.transaction',receiving:'dashboard.quick.receive'}[b.dataset.goto];if(quickPermission&&!window.wmRequirePermission(quickPermission))return}showView(b.dataset.goto)}));
+ document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{if(b.closest('.quick-panel')){const quickPermission={scan:'dashboard.quick.scan',transactions:'dashboard.quick.transaction',receiving:'dashboard.quick.receive'}[b.dataset.goto];if(quickPermission&&!window.wmRequirePermission(quickPermission))return;
+ if(b.dataset.goto==='receiving'&&wmPendingIncoming().length&&window.wmHasPermission('receiving.view')&&window.wmHasPermission('receiving.control.pending')){
+   showView('receiving');
+   if(document.getElementById('receiving').classList.contains('active')){
+     document.querySelector('[data-recv-tab=pending]').click();
+     requestAnimationFrame(()=>document.getElementById('recvShipmentList').scrollIntoView({block:'nearest',behavior:'smooth'}));
+   }
+   return;
+ }
+ }showView(b.dataset.goto)}));
  document.querySelectorAll('[data-open="location"]').forEach(button=>button.addEventListener('click',openLocationDialog));
 document.querySelectorAll('[data-open="item"]').forEach(b=>b.addEventListener('click',openItemDialog));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.close);d.close();if(d.id==='itemDialog'){editingItemId=null;editingSourceLocationId=null;}}));
@@ -3560,7 +3585,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.95";
+const WM_APP_VERSION = "1.4.10.96";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -7567,14 +7592,14 @@ button[data-tx-mode] .wm-module-icon,button[data-copotan-tab] .wm-module-icon,bu
   const android=/Android|WarehouseManagerAndroid\//i.test(navigator.userAgent);
   const repository="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/";
   const versionPattern=/^\d+(?:\.\d+){2,3}$/;
-  let release={versionCode:11,versionName:"1.4.10.95",apkUrl:link.href};
+  let release={versionCode:12,versionName:"1.4.10.96",apkUrl:link.href};
   let checking=false;
   function render(){
     const native=document.documentElement.dataset;
     const installed=Number(native.wmApkVersionCode||navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
     const name=native.wmApkVersionName||navigator.userAgent.match(/\bWarehouseManagerVersion\/(\d+(?:\.\d+){2,3})\b/)?.[1];
     const current=installed>0&&installed>=release.versionCode;
-    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.95");
+    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.96");
     badge.classList.toggle("wm-android-current",current);
     link.hidden=current;
     link.href=release.apkUrl;
