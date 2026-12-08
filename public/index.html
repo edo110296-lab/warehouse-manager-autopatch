@@ -701,7 +701,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.92/warehouse-manager-v1.4.10.92.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.93/warehouse-manager-v1.4.10.93.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -877,7 +877,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
         </div>
         <div class="dashboard-grid">
           <section class="surface recent-panel"><div class="section-heading"><div><h2>Barang terbaru</h2><p>Daftar barang yang sudah didaftarkan</p></div><button class="text-button" data-goto="inventory">Lihat semua →</button></div><div class="table-scroll wm-catalog-scroll" tabindex="0" role="region" aria-label="Daftar barang terbaru"><table><thead><tr><th>BARANG</th><th>KODE</th><th>LOKASI</th><th>STOK</th><th>LIHAT</th></tr></thead><tbody id="recentRows"><tr><td colspan="5" class="empty-cell">Belum ada barang. Mulai dengan scan inventaris.</td></tr></tbody></table></div></section>
-          <section class="surface quick-panel"><div class="section-heading"><div><h2>Akses cepat</h2><p>Mulai pekerjaan gudang</p></div></div><button class="quick-action" data-goto="scan"><span class="quick-icon scan-icon">⌗</span><span><b>Scan inventaris</b><small>Daftarkan barang dan stok awal</small></span><i>→</i></button><button class="quick-action" data-open="item"><span class="quick-icon item-icon">＋</span><span><b>Tambah barang</b><small>Masukkan barang secara manual</small></span><i>→</i></button><button class="quick-action" data-goto="transactions"><span class="quick-icon move-icon">⇄</span><span><b>Catat pergerakan</b><small>Barang masuk, keluar, atau pindah</small></span><i>→</i></button><button class="quick-action" data-goto="receiving"><span class="quick-icon item-icon">📦</span><span><b>Penerimaan barang</b><small>Periksa kiriman dari gudang lain</small></span><i>→</i></button></section>
+          <section class="surface quick-panel"><div class="section-heading"><div><h2>Akses cepat</h2><p>Mulai pekerjaan gudang</p></div></div><button class="quick-action" data-goto="scan"><span class="quick-icon scan-icon">⌗</span><span><b>Scan inventaris</b><small>Daftarkan barang dan stok awal</small></span><i>→</i></button><button class="quick-action" data-open="item"><span class="quick-icon item-icon">＋</span><span><b>Tambah barang</b><small>Masukkan barang secara manual</small></span><i>→</i></button><button class="quick-action" data-goto="transactions"><span class="quick-icon move-icon">⇄</span><span><b>Catat pergerakan</b><small>Barang masuk, keluar, atau pindah</small></span><i>→</i></button><button class="quick-action" data-goto="receiving"><span class="quick-icon item-icon">📦</span><span><b>Penerimaan barang</b><small>Periksa kiriman dari gudang lain</small></span><i>→</i></button><button type="button" class="quick-action" id="wmQuickRestock" hidden><span class="quick-icon move-icon">⇄</span><span><b>Permintaan stok dari gudang lain</b><small id="wmQuickRestockCount"></small></span><i>→</i></button></section>
         </div>
         <section class="surface stock-minimum-panel" id="stockMinimumPanel" hidden>
  <div class="section-heading"><h2>Peringatan Stok Minimum</h2></div>
@@ -973,7 +973,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
             <button class="button button-primary" id="shipCreate" type="button">＋ Buat pengiriman</button>
           </div>
         </section>
-        <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Notifikasi selisih</h2><p>Laporan dari gudang penerima untuk ditindaklanjuti.</p></div></div><div id="shipNotifications" class="ship-list"></div></section><section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Permintaan stok dari gudang lain</h2></div></div><div id="shipRestockRequests"></div></section>
+        <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Notifikasi selisih</h2><p>Laporan dari gudang penerima untuk ditindaklanjuti.</p></div></div><div id="shipNotifications" class="ship-list"></div></section><section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Permintaan stok dari gudang lain</h2></div></div><div id="shipRestockRequests" tabindex="-1"></div></section>
         <section class="surface" style="margin-top:14px"><div class="section-heading"><div><h2>Daftar pengiriman</h2><p>Pengiriman dari dan ke gudang ini.</p></div></div><div id="shipList" class="ship-list transfer-list-scroll" tabindex="0" role="region" aria-label="Daftar pengiriman barang"></div></section>
       </section>
 
@@ -3518,7 +3518,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.92";
+const WM_APP_VERSION = "1.4.10.93";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -3675,7 +3675,7 @@ const wmPageControlCatalog = Object.fromEntries(Object.entries(wmPageControls).f
 const WM_PERMISSION_MODULES = [
   {id:"copotan",label:"Copotan",view:"copotan",actions:[["view","Buka Copotan",[]],["category","Kategori Barang",[]],["service","Service",[]],["nonService","Non Service",[]],["addition","Penambahan",[]]]},
   {id:"serviceReceived",label:"Service Diterima",view:"serviceReceived",actions:[["view","Buka Service Diterima",[]],["stock","Stok Barang",[]],["receive","Simpan penerimaan servis",[]],["consumables","Habis Pakai",[]]]},
-  {id:"dashboard",label:"Ringkasan",view:"dashboard",actions:[["view","Lihat ringkasan",[]],["stat.items","Total jenis barang",[]],["stat.units","Total unit stok",[]],["stat.locations","Lokasi penyimpanan",[]],["stat.activity","Aktivitas hari ini",[]],["recent","Barang terbaru",[]],["recent.media","View barang terbaru",[]],["quick.scan","Akses cepat · Scan inventaris",[]],["quick.item","Akses cepat · Daftarkan barang",WM_PERMISSION_FIELDS],["quick.transaction","Akses cepat · Catat pergerakan",[]],["quick.receive","Akses cepat · Penerimaan barang",[]]]},
+  {id:"dashboard",label:"Ringkasan",view:"dashboard",actions:[["view","Lihat ringkasan",[]],["stat.items","Total jenis barang",[]],["stat.units","Total unit stok",[]],["stat.locations","Lokasi penyimpanan",[]],["stat.activity","Aktivitas hari ini",[]],["recent","Barang terbaru",[]],["recent.media","View barang terbaru",[]],["quick.scan","Akses cepat · Scan inventaris",[]],["quick.item","Akses cepat · Daftarkan barang",WM_PERMISSION_FIELDS],["quick.transaction","Akses cepat · Catat pergerakan",[]],["quick.receive","Akses cepat · Penerimaan barang",[]],["quick.restock","Akses cepat · Permintaan stok dari gudang lain",[]]]},
   {id:"inventory",label:"Barang & Lokasi · Inventaris",view:"inventory",actions:[["view","Lihat daftar barang",[]],["item.create","Daftarkan barang baru",WM_PERMISSION_FIELDS],["item.edit","Edit barang",WM_PERMISSION_FIELDS],["item.delete","Hapus barang",[]],["item.view","Lihat foto, barcode & detail barang",[]],["catalog.select","Pilih dari katalog bersama",[]]]},
   {id:"stockMinimum",label:"Stok Minimum",view:"dashboard",actions:[["view","Lihat peringatan stok minimum",[]],["request","Ajukan penambahan stok",[]],["manage","Kelola permintaan gudang sendiri (Admin Gudang)",[]],["configure","Atur Batas Minimum",[]]]},
   {id:"crossStock",label:"Cek stok antar-gudang",view:"crossStock",actions:[["view","Lihat stok gudang lain",[]],["item.view","View foto dan barcode antar-gudang",[]],["filter","Cari dan filter gudang/barang",[]],["scan","Scan barcode barang",[]],["export","Ekspor stok lintas gudang",[]]]},
@@ -3813,7 +3813,7 @@ function wmWatchAccessContext(uid,departmentId,groupId,departmentName,groupStatu
   },()=>invalidate("department-access-unavailable")));
 }
 const wmPermissionAliases={"inventory.item.delete":"inventory.delete","inventory.delete":"inventory.item.delete","locations.location.delete":"locations.delete","locations.delete":"locations.location.delete","backup.export":"reports.backup.export","reports.backup.export":"backup.export"};
-const wmPermissionDefaultViews={
+const wmPermissionDefaultViews={"dashboard.quick.restock":"dashboard.view",
   "scan.item.create.field.save":"scan.item.create",
   "dashboard.stat.items":"dashboard.view","dashboard.stat.units":"dashboard.view",
   "dashboard.stat.locations":"dashboard.view","dashboard.stat.activity":"dashboard.view",
@@ -3914,6 +3914,7 @@ function wmMinimumAccess(){
 function wmStopStockMinimum(){
   wmMinimumSession?.subscriptions.forEach(unsubscribe=>unsubscribe());
   wmMinimumSession=null;
+  wmSyncRestockAlerts();
   wmMinimumPanel.hidden=true;
   wmMinimumSearch.value="";
   wmTxStopScanner();
@@ -3999,10 +4000,10 @@ function wmRenderMinimumDetails(session){
 window.wmRenderStockMinimum=function(){
   const access=wmMinimumAccess();
   const department=window.wmCloudDepartmentId;
-  const canShip=Boolean(department&&auth.currentUser&&window.wmHasPermission("shipping.create")&&window.wmHasPermission("shipping.dispatch"));
+  const canShip=Boolean(department&&auth.currentUser&&window.wmCanAccessDepartment(department)&&window.wmHasPermission("shipping.view")&&window.wmHasPermission("shipping.create")&&window.wmHasPermission("shipping.dispatch"));
   if(!access&&!canShip){if(wmMinimumSession)wmStopStockMinimum();return}
   const key=JSON.stringify([auth.currentUser.uid,department,access,canShip]);
-  if(key===wmMinimumSession?.key){wmRenderMinimumDetails(wmMinimumSession);return}
+  if(key===wmMinimumSession?.key){wmSyncRestockAlerts();wmRenderMinimumDetails(wmMinimumSession);return}
   wmStopStockMinimum();
   const session={...access,department,key,limits:new Map(),incoming:new Map(),outgoing:new Map(),subscriptions:[],waiting:new Set()};
   wmMinimumSession=session;
@@ -4022,14 +4023,14 @@ window.wmRenderStockMinimum=function(){
     }));
   }
   function listen(field,target){
-    session.subscriptions.push(onSnapshot(query(collection(firestore,"warehouseRestockRequests"),where(field,"==",department)),snapshot=>{
+    session.subscriptions.push(onSnapshot(query(collection(firestore,"warehouseRestockRequests"),where(field,"==",department)),{includeMetadataChanges:target==="incoming"},snapshot=>{
       if(wmMinimumSession!==session)return;
       session[target]=new Map(snapshot.docs.map(entry=>[entry.id,entry.data()]));
-      if(target==="incoming")wmRenderRestockShipping();
+      if(target==="incoming"){wmRenderRestockShipping();wmSyncRestockAlerts(snapshot.metadata.fromCache===false)}
       else{session.routeError=false;wmRenderMinimumDetails(session)}
     },()=>{
       if(wmMinimumSession!==session)return;
-      if(target==="incoming")document.getElementById("shipRestockRequests").textContent="Permintaan antar gudang gagal dimuat.";
+      if(target==="incoming"){session.incoming.clear();wmSyncRestockAlerts();document.getElementById("shipRestockRequests").textContent="Permintaan antar gudang gagal dimuat."; }
       else{session.routeError=true;wmRenderMinimumDetails(session)}
     }));
   }
@@ -4135,6 +4136,24 @@ function wmRestockGroups(incoming){
   }
   return [...groups.values()];
 }
+const wmQuickRestock=document.getElementById("wmQuickRestock");
+function wmSyncRestockAlerts(fromServer=false){
+  const groups=wmRestockGroups(wmMinimumSession?.incoming);
+  wmQuickRestock.hidden=!groups.length||!window.wmHasPermission("dashboard.quick.restock");
+  document.getElementById("wmQuickRestockCount").textContent=groups.length+" permintaan menunggu pengiriman";
+  if(fromServer&&groups.length){
+    const ids=groups.map(group=>JSON.stringify([wmMinimumSession.department,group[0].id,group[0].request.requestedAt?.seconds,group[0].request.requestedAt?.nanoseconds]));
+    try{window.WarehouseAndroidRestock?.notifyPending(JSON.stringify(ids))}catch(error){console.warn("Notifikasi permintaan Android gagal",error)}
+  }
+}
+wmQuickRestock.onclick=()=>{
+  if(wmQuickRestock.hidden||!window.wmRequirePermission("dashboard.quick.restock")||!window.wmRequirePermission("shipping.view"))return;
+  showView("shipping");
+  if(!document.getElementById("shipping").classList.contains("active"))return;
+  const list=document.getElementById("shipRestockRequests");
+  list.focus({preventScroll:true});
+  requestAnimationFrame(()=>list.scrollIntoView({block:"center",behavior:"smooth"}));
+};
 function wmRenderRestockShipping(){
   const host=document.getElementById("shipRestockRequests");
   host.innerHTML=wmRestockGroups(wmMinimumSession?.incoming).map(group=>{
@@ -4212,6 +4231,7 @@ const wmPermissionPreviewTargets={
   "dashboard.quick.scan":".quick-action[data-goto=scan]",
   "dashboard.quick.item":".quick-action[data-open=item]",
   "dashboard.quick.transaction":".quick-action[data-goto=transactions]",
+  "dashboard.quick.restock":"#wmQuickRestock",
   "dashboard.quick.receive":".quick-action[data-goto=receiving]",
   "inventory.item.create":"#inventory [data-open=item]", "inventory.item.edit":"#inventoryGrid [data-edititem]",
   "inventory.item.delete":"#inventoryGrid [data-deleteitem]", "inventory.delete":"#inventoryGrid [data-deleteitem]",
@@ -7482,14 +7502,14 @@ button[data-tx-mode] .wm-module-icon,button[data-copotan-tab] .wm-module-icon,bu
   const android=/Android|WarehouseManagerAndroid\//i.test(navigator.userAgent);
   const repository="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/";
   const versionPattern=/^\d+(?:\.\d+){2,3}$/;
-  let release={versionCode:8,versionName:"1.4.10.92",apkUrl:link.href};
+  let release={versionCode:9,versionName:"1.4.10.93",apkUrl:link.href};
   let checking=false;
   function render(){
     const native=document.documentElement.dataset;
     const installed=Number(native.wmApkVersionCode||navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
     const name=native.wmApkVersionName||navigator.userAgent.match(/\bWarehouseManagerVersion\/(\d+(?:\.\d+){2,3})\b/)?.[1];
     const current=installed>0&&installed>=release.versionCode;
-    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.92");
+    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.93");
     badge.classList.toggle("wm-android-current",current);
     link.hidden=current;
     link.href=release.apkUrl;
