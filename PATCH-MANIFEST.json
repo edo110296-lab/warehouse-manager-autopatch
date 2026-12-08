@@ -8,19 +8,19 @@
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "b70351030d70e00adc6d85678fb2d81ef1f60a36388835fbe540d7089d8cad51",
-    "public/sw.js": "ec7aeee11cab146fdc2b7be9e68ceded872d963b9161173f4fb8d4ebbfea0f05",
-    "public/android-release.json": "32df1d218338b24bbbe0ebb182217fdbcfccf4c724bd336a32192ec9a8721d17"
+    "public/index.html": "f9f08bc3f77ec9f7635921e7f3e2847d5793d39a208602ecfb2796e696c1f303",
+    "public/sw.js": "9c8f32c9610774d7d5b346f3d0cfe9bddfa1f2520cbec60a83ce3bfe6e407cd2",
+    "public/android-release.json": "86ee162181d79c93c5faaff7c6dca0e4644bc284e5352c97d9841aace337a271"
   },
   "android": {
-    "sha256": "3e22cbe14556a6588f01e59f635101924133a676e8637ef10e6f28057dcf25f3",
+    "sha256": "6cc561aad86b0f38fdb07a004b658310c146aadb1433fd7a3a2fbf3b1047e4b5",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.93/warehouse-manager-v1.4.10.93.apk",
-    "filename": "warehouse-manager-v1.4.10.93.apk",
-    "version_code": 9,
-    "versionCode": 9,
-    "versionName": "1.4.10.93"
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.94/warehouse-manager-v1.4.10.94.apk",
+    "filename": "warehouse-manager-v1.4.10.94.apk",
+    "version_code": 10,
+    "versionCode": 10,
+    "versionName": "1.4.10.94"
   },
   "patch_scope": "Kunci kode barang dan simpan perubahan master pada identitas yang sama"
 }
