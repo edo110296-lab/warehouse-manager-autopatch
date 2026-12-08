@@ -8,8 +8,8 @@
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "38c6f1a8b31f30904b10c9f4a9fd5594839b60a01c7a180b775921cafec3e728",
-    "public/sw.js": "589fe98fb7f423b5c99b04544714d4326e307cfa25a2884f7cc630b2d246fb79",
+    "public/index.html": "b52269dbcb228446e76b77c85604a80e2d8aaceb2fe4d836b980f5a5b834fcef",
+    "public/sw.js": "12257328e7b457c78408c12517a8fd5e72aec6643d6004ab99b9d142b856b73d",
     "public/android-release.json": "034fdd6921b13385dbabdf075ca1810d7704722f7ff6943a771c4e62fc4684eb"
   },
   "android": {
@@ -22,5 +22,5 @@
     "versionCode": 6,
     "versionName": "1.4.10.90"
   },
-  "patch_scope": "Urutan rak Scan, penyesuaian menu bawah APK dan ikon desain A"
+  "patch_scope": "Urutan rak Scan, penyesuaian menu bawah APK dan ikon desain A; tombol pembaruan Android membaca metadata terbaru"
 }
