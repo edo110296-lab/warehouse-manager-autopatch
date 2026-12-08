@@ -216,6 +216,7 @@
 .wm-auth-brand .wm-login-release-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
 .wm-auth-brand .wm-login-version{margin-top:0}
 .wm-auth-brand .wm-login-version.wm-android-current{color:#176344;background:#eaf8ef;border-color:#a7d9bc}
+.wm-auth-brand .wm-login-apk[hidden]{display:none!important}
 .wm-auth-brand .wm-login-apk{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;min-width:0!important;min-height:0!important;margin:0!important;padding:3px 9px!important;border:1px solid #1769aa!important;border-radius:999px!important;background:#fff!important;color:#1769aa!important;box-shadow:none!important;font:700 10px/1.4 'DM Sans',system-ui,sans-serif!important;cursor:pointer!important;text-decoration:none}
 .wm-auth-brand .wm-login-apk:hover,.wm-auth-brand .wm-login-apk:focus-visible{background:#eaf4ff!important}
 .tx-item-tools[data-tx-lookup="in"] .tx-item-preview,.tx-item-tools[data-tx-lookup="out"] .tx-item-preview{grid-template-columns:minmax(0,1fr) auto}
@@ -3519,17 +3520,36 @@ const firebaseConfig = {
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
 const WM_APP_VERSION = "1.4.10.90";
 const WM_ANDROID_RELEASE_CODE = 6;
-function wmShowAndroidUpdate(){
+const WM_ANDROID_APK_REPOSITORY="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/";
+function wmShowAndroidUpdate(release){
   const link=document.getElementById("wmAndroidApkButton");
   const installed=Number(navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
-  if(installed&&installed>=WM_ANDROID_RELEASE_CODE){
-    link.hidden=true;
-    link.remove();
-    document.querySelectorAll(".wm-login-version").forEach(label=>label.classList.add("wm-android-current"));
-  }else if(installed){
-    link.textContent="Update Aplikasi ke v"+WM_APP_VERSION;
-  }else if(/Android/i.test(navigator.userAgent)){
-    link.textContent="Unduh / Update APK Android";
+  const current=installed>0&&installed>=release.versionCode;
+  link.hidden=current;
+  link.href=release.apkUrl;
+  document.querySelectorAll(".wm-login-version").forEach(label=>label.classList.toggle("wm-android-current",current));
+  if(installed&&!current)link.textContent="Update Aplikasi ke v"+release.versionName;
+  else if(!installed&&/Android/i.test(navigator.userAgent))link.textContent="Unduh / Update APK Android";
+}
+let wmAndroidRelease={
+  versionCode:WM_ANDROID_RELEASE_CODE,
+  versionName:WM_APP_VERSION,
+  apkUrl:document.getElementById("wmAndroidApkButton").href
+};
+async function wmRefreshAndroidUpdate(){
+  if(!/Android/i.test(navigator.userAgent))return;
+  try{
+    const response=await fetch("/android-release.json",{cache:"no-store",signal:AbortSignal.timeout?.(5000)});
+    if(!response.ok)return;
+    const release=await response.json();
+    if(!Number.isSafeInteger(release.versionCode)||release.versionCode<wmAndroidRelease.versionCode
+        ||typeof release.versionName!=="string"||!/^\d+(\.\d+){2,3}$/.test(release.versionName))return;
+    const tag="v"+release.versionName;
+    if(release.apkUrl!==WM_ANDROID_APK_REPOSITORY+tag+"/warehouse-manager-"+tag+".apk")return;
+    wmAndroidRelease=release;
+    wmShowAndroidUpdate(wmAndroidRelease);
+  }catch{
+    // Keep the bundled release information if the endpoint is unavailable.
   }
 }
 async function wmIsAdminUser(user) {
@@ -3553,7 +3573,13 @@ function wmApplyVersionLabel() {
   });
 }
 wmApplyVersionLabel();
-wmShowAndroidUpdate();
+wmShowAndroidUpdate(wmAndroidRelease);
+wmRefreshAndroidUpdate();
+window.addEventListener("pageshow",wmRefreshAndroidUpdate);
+window.addEventListener("online",wmRefreshAndroidUpdate);
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden)wmRefreshAndroidUpdate();
+});
 const firebaseApp = initializeApp(firebaseConfig);
 // Require a fresh login in this page without signing out other tabs.
 const auth = initializeAuth(firebaseApp,{persistence:inMemoryPersistence});
@@ -7178,6 +7204,7 @@ logoutButton?.addEventListener("click", async () => {
     document.getElementById("wmOfflinePreviewGate").classList.remove("active");
     offlineGate.style.removeProperty("display");
     document.getElementById("wmAuthGate").style.display = "flex";
+    wmRefreshAndroidUpdate();
     document.querySelectorAll(".wm-auth-view").forEach(view => {
       view.classList.toggle("active", view.id === "wmLoginView");
     });
