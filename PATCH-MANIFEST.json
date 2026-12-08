@@ -10,7 +10,7 @@
   "release_sha256": {
     "public/index.html": "1a1c61989435b37a11cbc0bfb36ba327a4b200297db0ab03a3bff081c0ce6fe4",
     "public/sw.js": "b3ce479738ee2be6947e90e24f02bbe8c5923ad4daa6d8e529a4fe2f3e0210f3",
-    "public/android-release.json": "76a2ddf76a27712f01764ad41678721f7e9c43663a56097beb9ad5fcf0050ec8"
+    "public/android-release.json": "f7cf703a65e951945a4a70f11633449b7944c5fc7a111d795378b8d99a77df9e"
   },
   "android": {
     "sha256": "f29b269f1ea7c213289f41e81f3a3853c6b89c75e935f89dcbca5e1bef09bb77",
