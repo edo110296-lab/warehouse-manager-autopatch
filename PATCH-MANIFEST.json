@@ -1,26 +1,26 @@
 {
   "product": "Warehouse Manager",
-  "from_version": "1.4.10.98",
-  "to_version": "1.4.10.99",
+  "from_version": "1.4.10.99",
+  "to_version": "1.4.10.100",
   "runtime_patch_files": [
     "public/index.html",
     "public/sw.js",
     "public/android-release.json"
   ],
   "release_sha256": {
-    "public/index.html": "f63f89f1bbe6b20928bed85f09ebe559c927067a94cd6e6841582718a382d083",
-    "public/sw.js": "36b8ec44db6ae08f39b6e5e4977b7b11d3a88812f79145073a2747bc327e7cc8",
-    "public/android-release.json": "706b7920d824f466e3b0fe0aa39a625f8e9ec2b0f63c715a547476b4a2572993"
+    "public/index.html": "3997c7ee4832cea5f1b638820f6d386fda02d8bf6a41bd2ed3e7982a3ed730ca",
+    "public/sw.js": "3751e4e59da1089f3384893a0d4a6dd19b56113748824c42c81526497cfd77d9",
+    "public/android-release.json": "ecb3c4c16c869bc6dd2b3462455f40acb63e9731c42d6af4e08833c09a9aa930"
   },
   "android": {
-    "sha256": "60e5e41b84d744d42f33146f7be3b58b56066f00198f3972f200ed9e58643ebb",
+    "sha256": "8c4949ef039921d8051cb1981027a096eb466b2ce795031c48fafa312ed51236",
     "application_id": "id.warehousemanager.app",
     "min_android": "8.0",
-    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.99/warehouse-manager-v1.4.10.99.apk",
-    "filename": "warehouse-manager-v1.4.10.99.apk",
-    "version_code": 15,
-    "versionCode": 15,
-    "versionName": "1.4.10.99"
+    "url": "https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.100/warehouse-manager-v1.4.10.100.apk",
+    "filename": "warehouse-manager-v1.4.10.100.apk",
+    "version_code": 16,
+    "versionCode": 16,
+    "versionName": "1.4.10.100"
   },
-  "patch_scope": "Kamera dan galeri foto pada transaksi barang masuk"
+  "patch_scope": "Buka kamera bawaan Android untuk foto barang masuk"
 }
