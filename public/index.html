@@ -701,7 +701,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
       <div class="wm-auth-mark">W</div>
       <div><b>WAREHOUSE MANAGER</b><small>Inventory Management System</small><div class="wm-login-release-row">
         <span class="wm-login-version">Versi 1.0</span>
-        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.99/warehouse-manager-v1.4.10.99.apk">Unduh APK Android</a>
+        <a class="wm-login-apk" id="wmAndroidApkButton" href="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/v1.4.10.100/warehouse-manager-v1.4.10.100.apk">Unduh APK Android</a>
       </div></div>
     </div>
 
@@ -1017,7 +1017,7 @@ body.wm-employee-mode #wmOfflinePreviewGate .wm-offline-back{display:none!import
             <label>Nama barang<input id="stockInName" placeholder="Nama barang" required></label>
             <div id="stockInPhotoLayout" class="stockin-photo-layout">
               <div class="stockin-photo-box"><img id="stockInPhotoPreview" class="hidden" alt="Foto barang masuk"><div id="stockInPhotoEmpty">▧<small>Foto barang</small></div></div>
-              <div class="stockin-photo-actions"><div class="stockin-photo-source"><button type="button" class="button button-secondary" id="stockInTakePhoto">Ambil Foto</button><label class="button button-secondary stockin-file-button" for="stockInPhoto">Pilih dari Galeri</label><input id="stockInPhoto" type="file" accept="image/*"></div><small id="stockInPhotoHint">Tambahkan foto untuk barang baru.</small></div>
+              <div class="stockin-photo-actions"><div class="stockin-photo-source"><button type="button" class="button button-secondary" id="stockInTakePhoto">Ambil Foto</button><label class="button button-secondary stockin-file-button" for="stockInPhoto">Pilih dari Galeri</label><input id="stockInPhoto" type="file" accept="image/*"><input id="stockInNativePhoto" type="file" accept="image/*" capture="environment" hidden></div><small id="stockInPhotoHint">Tambahkan foto untuk barang baru.</small></div>
             </div>
             <div id="stockInQrRow" class="stockin-qr-row"><div id="stockInQrPreview">QR dibuat otomatis setelah barang baru disimpan</div><small id="stockInQrHint">Satu QR permanen untuk satu jenis barang.</small></div>
             <div class="form-grid"><label>Lokasi penyimpanan / rak<select id="stockInLocation" required></select><small id="stockInLocationHint" class="field-hint">Pilih rak penyimpanan.</small></label><label>Jumlah masuk<input id="stockInQty" type="number" min="1" step="1" value="1" required></label></div>
@@ -3249,11 +3249,18 @@ async function wmPrepareStockInPhoto(file){
  finally{if(token===stockInPhotoToken)stockInPhotoWorking=false}
 }
 stockInPhoto.addEventListener('change',()=>wmPrepareStockInPhoto(stockInPhoto.files[0]));
+const stockInNativePhoto=document.getElementById('stockInNativePhoto');
+stockInNativePhoto.addEventListener('change',()=>{
+ const file=stockInNativePhoto.files[0];
+ stockInNativePhoto.value='';
+ wmPrepareStockInPhoto(file);
+});
 stockInForm.addEventListener('reset',wmResetStockInPhoto);
 document.getElementById('stockInCameraClose').onclick=wmStopStockInCamera;
 stockInCameraDialog.addEventListener('cancel',event=>{event.preventDefault();wmStopStockInCamera()});
 document.getElementById('stockInTakePhoto').onclick=async()=>{
  if(!wmStockInCanUsePhoto())return;
+ if(/Android/i.test(navigator.userAgent)){stockInNativePhoto.click();return}
  if(!navigator.mediaDevices?.getUserMedia){showToast('Kamera tidak tersedia. Gunakan Pilih dari Galeri.');return}
  const token=++stockInCameraToken;
  stockInCapture.disabled=true;
@@ -3700,7 +3707,7 @@ const firebaseConfig = {
   appId: "1:431600033129:web:e0b7e3f6d4a9f3aeb531f8"
 };
 const ADMIN_UIDS = new Set(["1vcaB6TLo9XX9c0m14vdNZn8r8u2", "67gJMY6NsJTjGZmkzFBGyaw9CUo2"]);
-const WM_APP_VERSION = "1.4.10.99";
+const WM_APP_VERSION = "1.4.10.100";
 async function wmIsAdminUser(user) {
   if (!user) return false;
   // Kompatibilitas sementara: akun Admin awal tetap dapat masuk selama migrasi.
@@ -7733,14 +7740,14 @@ button[data-tx-mode] .wm-module-icon,button[data-copotan-tab] .wm-module-icon,bu
   const android=/Android|WarehouseManagerAndroid\//i.test(navigator.userAgent);
   const repository="https://github.com/edo110296-lab/warehouse-manager-autopatch/releases/download/";
   const versionPattern=/^\d+(?:\.\d+){2,3}$/;
-  let release={versionCode:15,versionName:"1.4.10.99",apkUrl:link.href};
+  let release={versionCode:16,versionName:"1.4.10.100",apkUrl:link.href};
   let checking=false;
   function render(){
     const native=document.documentElement.dataset;
     const installed=Number(native.wmApkVersionCode||navigator.userAgent.match(/\bWarehouseManagerAndroid\/(\d+)\b/)?.[1]||0);
     const name=native.wmApkVersionName||navigator.userAgent.match(/\bWarehouseManagerVersion\/(\d+(?:\.\d+){2,3})\b/)?.[1];
     const current=installed>0&&installed>=release.versionCode;
-    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.99");
+    badge.textContent="Versi "+(name&&versionPattern.test(name)?name:"1.4.10.100");
     badge.classList.toggle("wm-android-current",current);
     link.hidden=current;
     link.href=release.apkUrl;
